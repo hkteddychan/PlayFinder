@@ -79,9 +79,9 @@ jobs:
         run: |
           keytool -genkeypair -v -keystore ci-smoke.jks -alias ci \
             -keyalg RSA -keysize 2048 -validity 1 \
-            -storepass ci -keypass ci \
+            -storepass cismoke -keypass cismoke \
             -dname "CN=CI, O=PlayFinder, C=HK"
-          printf 'storeFile=ci-smoke.jks\nstorePassword=ci\nkeyAlias=ci\nkeyPassword=ci\n' > keystore.properties
+          printf 'storeFile=ci-smoke.jks\nstorePassword=cismoke\nkeyAlias=ci\nkeyPassword=cismoke\n' > keystore.properties
           ./gradlew --no-daemon bundleRelease
           rm -f keystore.properties ci-smoke.jks
 
