@@ -91,7 +91,7 @@ fun SettingsScreen(vm: SettingsViewModel = hiltViewModel()) {
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Text(
-                        "完整私隱政策見專案內 PRIVACY.md。",
+                        "完整私隱政策：https://hkteddychan.github.io/smartplay-live/privacy/",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
