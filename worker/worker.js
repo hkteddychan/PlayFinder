@@ -23,6 +23,11 @@ const ESP_SPORTS = ['badminton', 'basketball', 'volleyball', 'tennis', 'turf-soc
 const ESP_ICONS = { badminton: '🏸', basketball: '🏀', volleyball: '🏐', tennis: '🎾', 'turf-soccer-pitch': '⚽' };
 const REPO = 'hkteddychan/smartplay-live';
 const BRANCH = 'main';
+// 數據分家（#140 D3）：data/ 同 esp32/ 嘅 JSON feed 雙寫去 orphan `data` branch，
+// 令 main 唔再每分鐘因數據 commit 而肥大。過渡期兩邊都寫；cutover（見 #140 之五）先停 main。
+const DATA_BRANCH = 'data';
+// 讀取端過渡期雙讀順序：data 先（新），main 後（舊，雙寫期仍最新）
+const READ_REFS = [DATA_BRANCH, BRANCH];
 const GITHUB_API = 'https://api.github.com';
 const PAGES_WF_ID = '390903074';
 const EVE_START_MIN = 18 * 60;
@@ -842,7 +847,7 @@ async function mirror(env, hkMin) {
   // 🧹 audit fix：notif.json 已剷（無 consumer；網站 analyze 用 notif-state.json）
   espFiles['esp32/notif-state.json'] = JSON.stringify(notifState);
 
-  // 3. blobs (data + esp32 feeds in ONE commit)
+  // 3. blobs (data + esp32 feeds in ONE commit) — 一次生成，兩個 branch 共用
   const entries = [];
   for (const [path, content] of Object.entries({ ...files, ...espFiles })) {
     const blob = await gh(env, 'POST', `/repos/${REPO}/git/blobs`, { content, encoding: 'utf-8' });
@@ -850,35 +855,48 @@ async function mirror(env, hkMin) {
   }
 
   // 4+5. tree → commit → push（帶 retry：head 被其他人推走就 re-read 再試）
-  let pushed = null;
-  let curTree = oldTreeSha;
-  let curHead = headSha;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try {
-      const tree = await gh(env, 'POST', `/repos/${REPO}/git/trees`, { base_tree: curTree, tree: entries });
-      if (tree.sha === curTree) {
-        console.log('no data change, skip commit');
-        return 'no-change';
+  // 雙寫（#140 D3）：同一批 blobs push 去兩個 branch。main 繼續寫（cutover 前唔停），
+  // data（orphan）同步寫入 — 讀取端可先切 data，對比一致先停 main。
+  const msg = `🔄 SmartPLAY mirror ${new Date().toISOString()} [v2 inline-esp]`;
+  const pushBranch = async (branch) => {
+    const r = await gh(env, 'GET', `/repos/${REPO}/git/ref/heads/${branch}`);
+    let curHead = r.object.sha;
+    const hc = await gh(env, 'GET', `/repos/${REPO}/git/commits/${curHead}`);
+    let curTree = hc.tree.sha;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const tree = await gh(env, 'POST', `/repos/${REPO}/git/trees`, { base_tree: curTree, tree: entries });
+        if (tree.sha === curTree) {
+          console.log(`no data change, skip commit (${branch})`);
+          return 'no-change';
+        }
+        const newCommit = await gh(env, 'POST', `/repos/${REPO}/git/commits`, {
+          message: msg,
+          tree: tree.sha,
+          parents: [curHead],
+        });
+        await gh(env, 'PATCH', `/repos/${REPO}/git/refs/heads/${branch}`, { sha: newCommit.sha, force: false });
+        return newCommit.sha;
+      } catch (e) {
+        console.log(`commit push ${branch} attempt`, attempt + 1, 'failed:', e.message.slice(0, 140));
+        if (attempt === 2) throw e;
+        await new Promise(r => setTimeout(r, 1500));
+        const ref2 = await gh(env, 'GET', `/repos/${REPO}/git/ref/heads/${branch}`);
+        curHead = ref2.object.sha;
+        const hc2 = await gh(env, 'GET', `/repos/${REPO}/git/commits/${curHead}`);
+        curTree = hc2.tree.sha;
       }
-      const newCommit = await gh(env, 'POST', `/repos/${REPO}/git/commits`, {
-        message: `🔄 SmartPLAY mirror ${new Date().toISOString()} [v2 inline-esp]`,
-        tree: tree.sha,
-        parents: [curHead],
-      });
-      await gh(env, 'PATCH', `/repos/${REPO}/git/refs/heads/${BRANCH}`, { sha: newCommit.sha, force: false });
-      pushed = newCommit.sha;
-      break;
-    } catch (e) {
-      console.log('commit push attempt', attempt + 1, 'failed:', e.message.slice(0, 140));
-      if (attempt === 2) throw e;
-      await new Promise(r => setTimeout(r, 1500));
-      const ref2 = await gh(env, 'GET', `/repos/${REPO}/git/ref/heads/${BRANCH}`);
-      curHead = ref2.object.sha;
-      const hc2 = await gh(env, 'GET', `/repos/${REPO}/git/commits/${curHead}`);
-      curTree = hc2.tree.sha;
     }
+  };
+  const pushed = await pushBranch(BRANCH);
+  let pushedData = null;
+  try {
+    pushedData = await pushBranch(DATA_BRANCH);
+  } catch (e) {
+    // data push 失敗唔可拖垮 main commit（雙寫過渡期 main 仍係權威）
+    console.log('data branch push FAILED (main already committed):', e.message.slice(0, 140));
   }
-  console.log(`committed ${pushed} (${total} records) in ${(Date.now() - t0) / 1000}s`);
+  console.log(`committed main=${pushed} data=${pushedData} (${total} records) in ${(Date.now() - t0) / 1000}s`);
 
   // 6. dispatch Pages deploy（PAT push 觸發 push: workflows，dispatch 保險即刻 deploy）
   // Pages deploy 由 PAT push 自動觸發（on:push）— 唔使 dispatch（避免雙 run 撞車）

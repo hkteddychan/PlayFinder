@@ -55,7 +55,15 @@
 // ---------------- OTA ----------------
 // 開機 + 每 6 小時 GET firmware.json；版本新過 FIRMWARE_VERSION → 自動下載 .bin 更新 + reboot
 const char* FIRMWARE_VERSION = "3.4.0";
-const char* URL_FIRMWARE = "https://hkteddychan.github.io/smartplay-live/esp32/firmware.json";
+// 數據分家（#140 D3）：feed 已搬去 orphan `data` branch。過渡期雙讀 —
+// 先試 data branch raw，404 再回落舊 github.io（Pages 由 main deploy）。cutover 後可只留 DATA_BASE。
+const char* DATA_BASE = "https://raw.githubusercontent.com/hkteddychan/smartplay-live/data/";
+const char* LEGACY_BASE = "https://hkteddychan.github.io/smartplay-live/";
+const char* URL_FIRMWARE = "esp32/firmware.json";
+const char* URL_BROWSE = "esp32/browse.json";
+const char* URL_CHANGES_EVE = "esp32/changes-eve.json";
+// firmware.json 冇搬（OTA bin 喺 Releases／gh-pages，唔喺 data branch）— 仍由 legacy github.io 讀
+String firmwareUrl() { return String(LEGACY_BASE) + URL_FIRMWARE; }
 const unsigned long OTA_CHECK_MS = 6UL * 3600 * 1000;
 unsigned long lastOtaCheck = 0;
 
@@ -63,8 +71,6 @@ unsigned long lastOtaCheck = 0;
 const char* WIFI_SSID = "YOUR_WIFI_SSID";
 const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";
 
-const char* URL_BROWSE = "https://hkteddychan.github.io/smartplay-live/esp32/browse.json";
-const char* URL_CHANGES_EVE = "https://hkteddychan.github.io/smartplay-live/esp32/changes-eve.json";
 static const char* URL_REPORT = "https://smartplay-live-mirror.teddy-spot.workers.dev/esp/report";
 
 // 🔒 audit fix 2026-11-12：/esp/report 而家要 device key（同 RUN_KEY 一致）— build 時用 -DREPORT_KEY= 帶入
@@ -144,6 +150,14 @@ bool httpGetString(const char* url, String& out) {
   }
   http.end();
   return true;
+}
+
+// 雙讀（#140 D3）：先 data branch raw，404 再回落舊 github.io
+bool httpGetFeed(const char* feedPath, String& out) {
+  String dataUrl = String(DATA_BASE) + feedPath;
+  if (httpGetString(dataUrl.c_str(), out)) return true;
+  String legacyUrl = String(LEGACY_BASE) + feedPath;
+  return httpGetString(legacyUrl.c_str(), out);
 }
 
 // ================= Data model =================
@@ -379,7 +393,7 @@ void otaScreen(const char* msg) {
 
 void checkOTA() {
   HTTPClient http;
-  http.begin(URL_FIRMWARE);
+  http.begin(firmwareUrl());
   http.setTimeout(10000);
   http.setUserAgent("SmartPlayLive-CYD-OTA");
   int code = http.GET();
@@ -441,7 +455,7 @@ void loop() {
   if (nRows == 0 || now - lastBrowsePull >= BROWSE_REFRESH_MS) {
     if (!wifiOk && now - lastWifiTry > WIFI_RETRY_MS) { connectWiFi(); lastWifiTry = now; }
     String body;
-    if (wifiOk && httpGetString(URL_BROWSE, body) && parseBrowse(body)) {
+    if (wifiOk && httpGetFeed(URL_BROWSE, body) && parseBrowse(body)) {
       lastBrowsePull = now;
       if (curDistrict >= nDistricts) curDistrict = 0;
       drawPage();
@@ -453,7 +467,7 @@ void loop() {
   if (wifiOk && now - lastEvePoll >= EVE_POLL_MS) {
     lastEvePoll = now;
     String body;
-    if (httpGetString(URL_CHANGES_EVE, body)) processEveChanges(body);
+    if (httpGetFeed(URL_CHANGES_EVE, body)) processEveChanges(body);
   }
 
   // OTA check（每 6 小時）
