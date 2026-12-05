@@ -178,7 +178,7 @@ Secret 只放 **Infisical／GitHub Actions secret／Wrangler secret**。Repo、i
 
 - `smartplay-live`（public，main `5079a74`）：`index.html`、`privacy/`、`ads.txt`；`poller/`＋`tests/`（11 個 pytest）＋`ops/*.service`；`esp32/`（2 個 `.ino`＋feed JSON）＋ Release `esp32-fw`；`data/*.json` 約 50 MB 喺 git。
 - Branch：`playfinder`（Android app 全部喺度，未 merge 入 main）、`design/2026-11-28-web-apk`（Web＋APK proposal 設計稿）、`feature/browse-page`（夾雜 `driver/` pgdrive APK，**唔屬 SmartPLAY**）、`feature/rebuild-v5`、`add-privacy-page`。
-- Workflow 5 條（main）：Pages deploy（`update-data.yml`）、ESP32 Firmware、ESP32 Feed、ESP32 OTA（另見 `playfinder` branch 嘅 `android-apk.yml`）。
+- Workflow 5 條（main）：Pages deploy（`update-data.yml`）、Android APK（`android-apk.yml`）、ESP32 OTA／Firmware（`esp32-ota.yml`，編譯＋OTA manifest）、ESP32 Feed 手動 backup（`esp32-feed.yml`）、Worker deploy（`worker-deploy.yml`）。每條有 `paths:` filter（手動 backup 除外），見 #308。
 - `smartplay-live-vault`（private，2026-11-12 後冇改）：`worker/worker.js`＋`wrangler.toml` 係 mirror worker 唯一源碼；`site/`、`esp32/` 係主 repo 舊版複本；`audit/audit-2026-11-12.md` 安全審計。
 - `smartplay-ops-backup`（private）：277 個檔，大部分係 n8n workflow JSON，同 SmartPLAY 無關；SmartPLAY 相關只有舊 data 快照、`hermes/worker*.js`（v1/v2 歷史版）、`phase2-v2/`（n8n feed API＋worker v4.0）。
 - Production：Pages 200 🟢；mirror `/health` 200 🟢、mirror `/` 404 🔴；`smartplay-live.teddy-spot.workers.dev` 全 404 🔴。
@@ -204,9 +204,9 @@ Secret 只放 **Infisical／GitHub Actions secret／Wrangler secret**。Repo、i
 
 ### D4 — 12-07（一）Build／CI（#308）
 
-- [ ] 5 條 workflow 改 `paths:` filter（每 component 獨立觸發）。
-- [ ] Android CI 出 debug APK＋signed release APK（keystore 缺失 → 只出 debug，寫 BLOCKED）。
-- [ ] Worker `wrangler deploy` 經 Actions。
+- [x] 5 條 workflow 改 `paths:` filter（每 component 獨立觸發；`esp32-feed.yml` 手動 backup only，唔加）。
+- [x] Android CI 出 debug APK＋signed release APK（keystore 缺失 → 只出 debug，寫 BLOCKED）。
+- [x] Worker `wrangler deploy` 經 Actions（`worker-deploy.yml`；secret 名 `CLOUDFLARE_API_TOKEN`）。
 - 驗收：各 workflow 只喺自己路徑有改動先跑；Release 有 `.apk`。
 
 ### D5 — 12-08（二）Test（#309 部分）
