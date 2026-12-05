@@ -3,3 +3,4 @@ __pycache__/
 state.db*
 .env
 cookies.json
+.pages-out/

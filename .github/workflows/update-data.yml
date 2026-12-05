@@ -27,10 +27,21 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
+      # [monorepo #306] 網站源碼搬去 web/；但對外 Pages URL 唔變
+      # （ESP32 firmware 硬編碼 /smartplay-live/esp32/*.json，web 用相對 data/*.json）
+      # → stage 一個只含 web/ + data/ + esp32/ 嘅 artifact
+      - name: Stage Pages artifact (web/ -> root)
+        run: |
+          rm -rf .pages-out
+          mkdir -p .pages-out
+          cp -r web/. .pages-out/
+          cp -r data .pages-out/data
+          cp -r esp32 .pages-out/esp32
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: '.pages-out'
 
       # deploy-pages@v4 對 in-progress deployment 會 400 — retry 包住等 Pages 閒
       - name: Deploy to Pages (attempt 1)
