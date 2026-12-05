@@ -3,6 +3,8 @@ name: Build ESP32 Feed
 # [v2] ESP32 feeds 而家由 Cloudflare Worker inline 生成（同一個 commit 內 data/ + esp32/）。
 # 呢個 workflow 淨係做手動 backup — worker 壞咗先 dispatch 用（Actions tab → Build ESP32 Feed → Run workflow）。
 # 佢會用 git history diff 重新生成所有 esp32/*.json。
+# [#308 D4] 手動 backup only（workflow_dispatch），paths filter 只適用於
+# push／PR trigger，所以呢條唔加 paths filter。
 
 on:
   workflow_dispatch:
