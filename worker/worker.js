@@ -28,6 +28,10 @@ const BRANCH = 'main';
 const DATA_BRANCH = 'data';
 // 讀取端過渡期雙讀順序：data 先（新），main 後（舊，雙寫期仍最新）
 const READ_REFS = [DATA_BRANCH, BRANCH];
+// ⛔ ESP32 停用開關（Teddy Sir 2026-12-05 指示：Stop esp32 until my order）
+// '1' = 啟用；其餘（預設）= 停止生成／更新所有 esp32/* feed 同 Telegram 放場通知。
+// 停用時只停止「生成」，已存在嘅 esp32/*.json 保留，網站讀舊檔照常運作。
+const ESP32_ENABLED = (env_) => String((env_ && env_.ESP32_ENABLED) ?? '0') === '1';
 const GITHUB_API = 'https://api.github.com';
 const PAGES_WF_ID = '390903074';
 const EVE_START_MIN = 18 * 60;
@@ -793,59 +797,64 @@ async function mirror(env, hkMin) {
 
   console.log(`fetched ${total} records in ${(Date.now() - t0) / 1000}s`);
 
-  // 2. build ESP32 feeds inline
+  // 2~2c. ESP32 feeds + 放場通知（受 ESP32_ENABLED 開關控制）
   let espFiles = {};
-  try {
-    espFiles = buildEspFeeds(files, prevAvail, genHk, prevSessions);
-    console.log('esp feeds:', Object.entries(espFiles).map(([k, v]) => `${k.split('/')[1]}:${(v.length / 1024).toFixed(1)}KB`).join(' '));
-  } catch (e) {
-    console.log('esp feed build failed (data still committed):', e.message);
-  }
-  // 2a-bis. ⏰ 搶場大戰（06:50-07:35 先啟動，其他時間 no-op）— 回傳 files 原子寫入同一個 commit
-  try {
-    const gr = await grabRadar(env, files, genHk, hkMin, headSha);
-    if (gr && gr.files) Object.assign(espFiles, gr.files);
-  } catch (e) { console.log('grabRadar err:', e.message); }
-  // 2b. ESP32 屏狀態 feeds（上報 state → status.json + status-history.json）
-  try {
-    const espState = await ghReadJson(env, ESP_STATE_PATH);
-    const stFiles = buildEspStatusFeeds(espState);
-    Object.assign(espFiles, stFiles);
-  } catch (e) {
-    console.log('esp status feeds skipped:', e.message);
-  }
-  // 2c. 📜 放場通知歷史（notif-state.json + notif.json 同一個 commit 寫入 → 免 head 競態）
-  let notifPrev = { b: [] };
-  try {
-    notifPrev = await ghReadJson(env, NOTIF_STATE_PATH);
-  } catch (e) {
-    console.log('notif state read skipped:', e.message);
-  }
-  const notifState = {
-    g: genHk,
-    b: Array.isArray(notifPrev.b) ? notifPrev.b : [],
-    fp: notifPrev.fp || '',
-  };
-  // 🎯 Telegram 放場通知（diff 基於 prev avail）→ 同時收集放場記錄批次
-  if (espFiles.__changes) {
-    const newBatch = await notifyReleases(env, espFiles.__changes, genHk, notifState);
-    delete espFiles.__changes;
-    if (newBatch) {
-      const lastB = notifState.b[notifState.b.length - 1];
-      if (!lastB || lastB.t !== newBatch.t) {
-        const { fp, ...batch } = newBatch;   // fp 唔入 batch（只留頂層）
-        notifState.b.push(batch);
-        while (notifState.b.length > NOTIF_HISTORY_MAX) notifState.b.shift();
-      }
-      notifState.fp = newBatch.fp;
-      notifState.g = genHk;
-      // 📊 永久歷史：有新批先聚合（月度檔案，另用 ghWriteJson 獨立 commit — 唔阻塞主 mirror commit）
-      await histUpdate(env, notifState, genHk);
+  if (ESP32_ENABLED(env)) {
+    // 2. build ESP32 feeds inline（重用 outer espFiles，避免 shadow）
+    try {
+      espFiles = buildEspFeeds(files, prevAvail, genHk, prevSessions);
+      console.log('esp feeds:', Object.entries(espFiles).map(([k, v]) => `${k.split('/')[1]}:${(v.length / 1024).toFixed(1)}KB`).join(' '));
+    } catch (e) {
+      console.log('esp feed build failed (data still committed):', e.message);
     }
+    // 2a-bis. ⏰ 搶場大戰（06:50-07:35 先啟動，其他時間 no-op）— 回傳 files 原子寫入同一個 commit
+    try {
+      const gr = await grabRadar(env, files, genHk, hkMin, headSha);
+      if (gr && gr.files) Object.assign(espFiles, gr.files);
+    } catch (e) { console.log('grabRadar err:', e.message); }
+    // 2b. ESP32 屏狀態 feeds（上報 state → status.json + status-history.json）
+    try {
+      const espState = await ghReadJson(env, ESP_STATE_PATH);
+      const stFiles = buildEspStatusFeeds(espState);
+      Object.assign(espFiles, stFiles);
+    } catch (e) {
+      console.log('esp status feeds skipped:', e.message);
+    }
+    // 2c. 📜 放場通知歷史（notif-state.json + notif.json 同一個 commit 寫入 → 免 head 競態）
+    let notifPrev = { b: [] };
+    try {
+      notifPrev = await ghReadJson(env, NOTIF_STATE_PATH);
+    } catch (e) {
+      console.log('notif state read skipped:', e.message);
+    }
+    const notifState = {
+      g: genHk,
+      b: Array.isArray(notifPrev.b) ? notifPrev.b : [],
+      fp: notifPrev.fp || '',
+    };
+    // 🎯 Telegram 放場通知（diff 基於 prev avail）→ 同時收集放場記錄批次
+    if (espFiles.__changes) {
+      const newBatch = await notifyReleases(env, espFiles.__changes, genHk, notifState);
+      delete espFiles.__changes;
+      if (newBatch) {
+        const lastB = notifState.b[notifState.b.length - 1];
+        if (!lastB || lastB.t !== newBatch.t) {
+          const { fp, ...batch } = newBatch;   // fp 唔入 batch（只留頂層）
+          notifState.b.push(batch);
+          while (notifState.b.length > NOTIF_HISTORY_MAX) notifState.b.shift();
+        }
+        notifState.fp = newBatch.fp;
+        notifState.g = genHk;
+        // 📊 永久歷史：有新批先聚合（月度檔案，另用 ghWriteJson 獨立 commit — 唔阻塞主 mirror commit）
+        await histUpdate(env, notifState, genHk);
+      }
+    }
+    // 📜 通知 state（同一個 commit → CYD 一次過載入到最新）
+    // 🧹 audit fix：notif.json 已剷（無 consumer；網站 analyze 用 notif-state.json）
+    espFiles['esp32/notif-state.json'] = JSON.stringify(notifState);
+  } else {
+    console.log('ESP32 disabled (ESP32_ENABLED=0) — skip esp32 feeds / notifications; data only');
   }
-  // 📜 通知 state（同一個 commit → CYD 一次過載入到最新）
-  // 🧹 audit fix：notif.json 已剷（無 consumer；網站 analyze 用 notif-state.json）
-  espFiles['esp32/notif-state.json'] = JSON.stringify(notifState);
 
   // 3. blobs (data + esp32 feeds in ONE commit) — 一次生成，兩個 branch 共用
   const entries = [];
@@ -857,7 +866,7 @@ async function mirror(env, hkMin) {
   // 4+5. tree → commit → push（帶 retry：head 被其他人推走就 re-read 再試）
   // 雙寫（#140 D3）：同一批 blobs push 去兩個 branch。main 繼續寫（cutover 前唔停），
   // data（orphan）同步寫入 — 讀取端可先切 data，對比一致先停 main。
-  const msg = `🔄 SmartPLAY mirror ${new Date().toISOString()} [v2 inline-esp]`;
+  const msg = `🔄 SmartPLAY mirror ${new Date().toISOString()}${ESP32_ENABLED(env) ? ' [v2 inline-esp]' : ' [esp32-off]'}`;
   const pushBranch = async (branch) => {
     const r = await gh(env, 'GET', `/repos/${REPO}/git/ref/heads/${branch}`);
     let curHead = r.object.sha;
