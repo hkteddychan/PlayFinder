@@ -518,11 +518,9 @@ function histBatches(months) {
 async function loadAnalyze(force) {
   const btn = document.getElementById('an-refresh');
   if (btn) btn.textContent = '⏳ 分析中…';
-  const t = Date.now();
   // notif-state（最新 60 批）— 獨立 try，hist 失敗都唔影響
   try {
-    const r = await fetch(`esp32/notif-state.json?t=${t}`, { cache: 'no-store' });
-    analyzeData = r.ok ? await r.json() : null;
+    analyzeData = await fetchFeed('esp32/notif-state.json');
   } catch (e) { analyzeData = null; }
   // hist 永久檔（由本月倒返落去，直到 404）— 失敗唔會清走 notif-state
   try {
@@ -532,9 +530,8 @@ async function loadAnalyze(force) {
       const d0 = new Date(now.getFullYear(), now.getMonth() - i, 1);
       const m = `${d0.getFullYear()}-${String(d0.getMonth()+1).padStart(2,'0')}`;
       try {
-        const r = await fetch(`esp32/hist/${m}.json?t=${t}`, { cache: 'no-store' });
-        if (!r.ok) break;   // 冇更舊 → 停
-        months.push(await r.json());
+        const mjson = await fetchFeed(`esp32/hist/${m}.json`);
+        months.push(mjson);
       } catch (e) { break; }
     }
     months.reverse();
@@ -544,9 +541,7 @@ async function loadAnalyze(force) {
   } catch (e) { histMonths = []; }
   // ⏰ 搶場大戰數據（同 fetch 任何 range）
   try {
-    const t2 = Date.now();
-    const r2 = await fetch(`esp32/grab.json?t=${t2}`, { cache: 'no-store' });
-    grabData = r2.ok ? await r2.json() : null;
+    grabData = await fetchFeed('esp32/grab.json');
   } catch (e) { grabData = null; }
   renderAnalyze();
   renderGrab();
@@ -1034,14 +1029,28 @@ function initPeriodPills() {
   });
 }
 
+// ---------- FEED 讀取（#140 D3 過渡期雙讀） ----------
+// 數據分家後 feed 喺 orphan `data` branch。過渡期先試 data branch raw，404 再回落
+// 本地相對路徑（Pages 由 main deploy，雙寫期仍最新）。cutover 後可只留 raw URL。
+const DATA_BASE = 'https://raw.githubusercontent.com/hkteddychan/smartplay-live/data/';
+async function fetchFeed(path) {
+  const t = Date.now();
+  try {
+    const r = await fetch(DATA_BASE + path + '?t=' + t, { cache: 'no-store' });
+    if (r.ok) return await r.json();
+  } catch (e) { /* 網絡／CORS 失敗 → 回落 */ }
+  const r = await fetch(path + '?t=' + t, { cache: 'no-store' });
+  if (!r.ok) throw new Error(r.status);
+  return await r.json();
+}
+
 // ---------- LOAD DATA ----------
 const loadedSports = new Set();   // 懶載入：已拉嘅運動
 async function loadSportData(k) {
   if (loadedSports.has(k)) return;
   try {
-    const r = await fetch(`data/${k}.json?t=${Date.now()}`, { cache: 'no-store' });
-    if (!r.ok) throw new Error(r.status);
-    all[k] = await r.json();
+    const data = await fetchFeed(`data/${k}.json`);
+    all[k] = data;
     all[k].forEach(x => {
       for (const key of ['District_Name_TC','Venue_Name_TC','Facility_Type_Name_TC','Facility_Location_Name_TC','Venue_Address_TC']) {
         if (typeof x[key] === 'string') x[key] = x[key].trim();
@@ -1073,13 +1082,10 @@ async function loadAll(forceAll) {
   }));
   if (sessionsData) renderSessions();   // VENUE_DIST 齊咗，重繪放場記錄（district filter 先準）
   try {
-    const metaR = await fetch(`data/meta.json?t=${Date.now()}`, { cache: 'no-store' });
-    if (metaR.ok) {
-      const meta = await metaR.json();
-      const t = new Date(meta.generated_utc);
-      $('#upd-time').textContent = '更新於 ' + t.toLocaleString('zh-HK', { hour12: false, timeZone: 'Asia/Hong_Kong' });
-      $('#foot-time').textContent = '數據更新：' + t.toLocaleString('zh-HK', { hour12: false, timeZone: 'Asia/Hong_Kong' });
-    }
+    const meta = await fetchFeed('data/meta.json');
+    const t = new Date(meta.generated_utc);
+    $('#upd-time').textContent = '更新於 ' + t.toLocaleString('zh-HK', { hour12: false, timeZone: 'Asia/Hong_Kong' });
+    $('#foot-time').textContent = '數據更新：' + t.toLocaleString('zh-HK', { hour12: false, timeZone: 'Asia/Hong_Kong' });
   } catch (e) { console.warn('⚠️ meta.json 載入失敗: ' + e.message); }
   initSports();
   initDistricts();
@@ -1300,8 +1306,7 @@ function fmtMin(m) { return String(Math.floor(m/60)).padStart(2,'0') + ':' + Str
 
 async function loadChanges() {
   try {
-    const r = await fetch(`esp32/changes.json?t=${Date.now()}`, { cache: 'no-store' });
-    changesData = await r.json();
+    changesData = await fetchFeed('esp32/changes.json');
   } catch (e) {
     changesData = { g: null, prev: {}, sports: {} };
   }
@@ -1389,8 +1394,8 @@ let espBrowse = null;
 async function loadEspFeeds() {
   $('#e-refresh').textContent = '⏳ 拉緊...';
   const [eve, browse] = await Promise.all([
-    fetch(`esp32/changes-eve.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => r.json()).catch(() => null),
-    fetch(`esp32/browse.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => r.json()).catch(() => null),
+    fetchFeed('esp32/changes-eve.json').catch(() => null),
+    fetchFeed('esp32/browse.json').catch(() => null),
   ]);
   espEve = eve; espBrowse = browse;
   $('#e-refresh').textContent = '🔄 重新拉 ESP32 feed';
@@ -1451,12 +1456,11 @@ let cydStatus = null, cydHistory = null;
 async function loadCyds(force) {
   if (!force && cydStatus !== null) { renderCyds(); return; }
   try {
-    const t = Date.now();
     const pulls = [
-      fetch(`esp32/status.json?t=${t}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
-      fetch(`esp32/status-history.json?t=${t}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetchFeed('esp32/status.json').catch(() => null),
+      fetchFeed('esp32/status-history.json').catch(() => null),
     ];
-    if (!espBrowse) pulls.push(fetch(`esp32/browse.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null));
+    if (!espBrowse) pulls.push(fetchFeed('esp32/browse.json').catch(() => null));
     const [sR, hR, bR] = await Promise.all(pulls);
     cydStatus = sR; cydHistory = hR;
     if (bR) espBrowse = bR;
@@ -1542,9 +1546,7 @@ $('#ec-refresh').addEventListener('click', () => loadCyds(true));
 let activityData = [];
 async function loadActivity() {
   try {
-    const r = await fetch(`data/activity-prog.json?t=${Date.now()}`, { cache: 'no-store' });
-    if (!r.ok) throw new Error(r.status);
-    activityData = await r.json();
+    activityData = await fetchFeed('data/activity-prog.json');
   } catch (e) {
     console.warn('⚠️ activity-prog.json 載入失敗: ' + e.message);
     activityData = [];
@@ -1647,9 +1649,7 @@ async function loadSessions() {
     Object.keys(SPORTS).forEach(k => sel.add(new Option(SPORTS[k].icon + ' ' + SPORTS[k].name, k)));
   }
   try {
-    const r = await fetch(`esp32/sessions.json?t=${Date.now()}`, { cache: 'no-store' });
-    if (!r.ok) throw new Error(r.status);
-    sessionsData = await r.json();
+    sessionsData = await fetchFeed('esp32/sessions.json');
     renderSessions();
   } catch (e) {
     console.warn('⚠️ sessions.json 載入失敗: ' + e.message);
@@ -1803,9 +1803,7 @@ const POLL_MS = 2 * 60 * 1000; // 2 分鐘
 async function pollMeta() {
   if (document.hidden) return;                       // 背景 tab 慳資源
   try {
-    const r = await fetch(`data/meta.json?t=${Date.now()}`, { cache: 'no-store' });
-    if (!r.ok) return;
-    const meta = await r.json();
+    const meta = await fetchFeed('data/meta.json');
     if (!meta.generated_utc) return;
     if (myMetaUtc === null) { myMetaUtc = meta.generated_utc; return; }  // first read = baseline
     if (meta.generated_utc !== myMetaUtc && meta.generated_utc !== dismissedUtc) {
@@ -1828,7 +1826,7 @@ setInterval(pollMeta, POLL_MS);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pollMeta(); });
 $('#ub-dismiss').onclick = () => {
   // 記低目前最新版本，同一版本唔再煩
-  fetch(`data/meta.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => r.json()).then(m => { dismissedUtc = m.generated_utc; }).catch(() => {});
+  fetchFeed('data/meta.json').then(m => { dismissedUtc = m.generated_utc; }).catch(() => {});
   $('#update-banner').classList.remove('show');
 };
 

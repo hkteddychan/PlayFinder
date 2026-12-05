@@ -30,14 +30,17 @@
 // ---------------- OTA ----------------
 // 開機 + 每 6 小時 GET firmware.json；版本新過 FIRMWARE_VERSION → 自動下載 .bin 更新 + reboot
 const char* FIRMWARE_VERSION = "2.2.0";
-const char* URL_FIRMWARE = "https://hkteddychan.github.io/smartplay-live/esp32/firmware.json";
+// 數據分家（#140 D3）：feed 已搬去 orphan `data` branch。過渡期雙讀 —
+// 先試 data branch raw，404 再回落舊 github.io。cutover 後可只留 DATA_BASE。
+const char* DATA_BASE = "https://raw.githubusercontent.com/hkteddychan/smartplay-live/data/";
+const char* LEGACY_BASE = "https://hkteddychan.github.io/smartplay-live/";
+const char* URL_FIRMWARE = "esp32/firmware.json";
+const char* FEED_CHANGES_EVE = "esp32/changes-eve.json";
 const unsigned long OTA_CHECK_MS = 6UL * 3600 * 1000;   // 6 小時 check 一次
 unsigned long lastOtaCheck = 0;
 
 const char* WIFI_SSID = "YOUR_WIFI_SSID";
 const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";
-
-const char* FEED_CHANGES_EVE = "https://hkteddychan.github.io/smartplay-live/esp32/changes-eve.json";
 const unsigned long EVE_POLL_MS = 90UL * 1000UL;   // 90 秒 poll 一次（mirror */2 加密後，延遲 ≤ 3 分鐘）
 
 const int LED_PIN    = 2;    // 內置 LED：poll 成功閃 1 下，失敗長閃 5 下
@@ -108,6 +111,14 @@ bool httpGet(const char* url, String& out) {
   return true;
 }
 
+// 雙讀（#140 D3）：先 data branch raw，404 再回落舊 github.io
+bool httpGetFeed(const char* feedPath, String& out) {
+  String dataUrl = String(DATA_BASE) + feedPath;
+  if (httpGet(dataUrl.c_str(), out)) return true;
+  String legacyUrl = String(LEGACY_BASE) + feedPath;
+  return httpGet(legacyUrl.c_str(), out);
+}
+
 void fmtTime(int minutes, char* buf, size_t n) {
   snprintf(buf, n, "%02d:%02d", minutes / 60, minutes % 60);
 }
@@ -168,7 +179,8 @@ void processEveChanges(const String& body) {
 // ================= OTA =================
 void checkOTA() {
   HTTPClient http;
-  http.begin(URL_FIRMWARE);
+  String fwUrl = String(LEGACY_BASE) + URL_FIRMWARE;   // firmware.json 唔喺 data branch — 仍由 github.io 讀
+  http.begin(fwUrl.c_str());
   http.setTimeout(10000);
   http.setUserAgent("SmartPlayLive-ESP32-OTA");
   int code = http.GET();
@@ -220,7 +232,7 @@ void loop() {
     if (WiFi.status() != WL_CONNECTED) connectWiFi();
     String body;
     Serial.printf("\n[poll] changes-eve.json\n");
-    if (httpGet(FEED_CHANGES_EVE, body)) {
+    if (httpGetFeed(FEED_CHANGES_EVE, body)) {
       processEveChanges(body);
       blink(1);                      // poll OK
     } else {
