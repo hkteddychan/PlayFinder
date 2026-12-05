@@ -1,0 +1,9 @@
+name = "smartplay-live-mirror"
+main = "worker.js"
+compatibility_date = "2024-09-01"
+
+# 單一 cron（免費 plan 上限 5 triggers/account 已滿）— worker 內 shouldRunNow() 按時段 gate：
+#   cron */1 每分鐘 fire；mirror() 內 commit lock 防重疊（last commit <90s → skip）→ 實際每 ~60s 跑一次
+#   活動 activity-prog（11MB/29s）每 30 分鐘先 fetch（mirror 93s < 120s 唔會重疊）
+[triggers]
+crons = ["* * * * *"]

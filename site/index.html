@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartPLAY Live — 康文署場地即時餘額</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #1db954; --dark: #0e1117; --card: #161b22; --line: #30363d;
+  --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff; --yellow: #f0b429;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif; background: var(--dark); color: var(--text); }
+.container { max-width: 1200px; margin: 0 auto; padding: 16px; }
+header { display: flex; align-items: center; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.logo { font-size: 24px; }
+h1 { font-size: 20px; font-weight: 700; }
+h1 span { color: var(--green); }
+.meta { margin-left: auto; font-size: 12px; color: var(--muted); }
+.tabs { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+.tab { background: var(--card); border: 1px solid var(--line); color: var(--text); padding: 8px 18px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; }
+.tab.active { background: var(--green); border-color: var(--green); color: #000; }
+.panel { display: none; }
+.panel.active { display: block; }
+.filters { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 14px; }
+.f-group { display: flex; flex-direction: column; gap: 4px; }
+.f-group label { font-size: 12px; color: var(--muted); }
+select, input[type=text], input[type=date], input[type=time] { background: var(--dark); border: 1px solid var(--line); color: var(--text); padding: 8px 10px; border-radius: 6px; font-size: 14px; min-width: 130px; }
+button { background: var(--accent); color: #000; border: none; padding: 9px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; }
+button.secondary { background: var(--card); border: 1px solid var(--line); color: var(--text); }
+button.export { background: #2ea043; color: #fff; }
+.stats { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 16px; }
+.stat b { font-size: 20px; display: block; }
+.stat span { font-size: 12px; color: var(--muted); }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; max-height: 65vh; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead { position: sticky; top: 0; background: var(--card); z-index: 2; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; }
+tr:hover td { background: rgba(88,166,255,.08); }
+.courts { font-weight: 700; }
+.c0 { color: #f85149; } .c1 { color: var(--yellow); } .c2 { color: #a5d6ff; } .c3 { color: var(--green); }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+.tag.sport { background: rgba(88,166,255,.15); color: var(--accent); }
+#map { height: 62vh; border-radius: 10px; border: 1px solid var(--line); }
+.hint { color: var(--muted); font-size: 12px; margin-top: 8px; }
+.sport-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.pill { background: var(--card); border: 1px solid var(--line); padding: 6px 12px; border-radius: 20px; font-size: 13px; cursor: pointer; }
+.pill.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+.date-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { background: var(--card); border: 1px solid var(--line); padding: 5px 11px; border-radius: 16px; font-size: 13px; cursor: pointer; user-select: none; white-space: nowrap; }
+.f-check { display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; white-space: nowrap; padding-top: 18px; }
+.f-check input { accent-color: var(--green); cursor: pointer; }
+.dist-dd { position: relative; }
+.dist-dd-btn { background: var(--card); border: 1px solid var(--line); color: var(--text); padding: 7px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; min-width: 150px; text-align: left; }
+.dist-dd-btn:hover { border-color: var(--accent); }
+.dist-dd-panel { position: absolute; top: calc(100% + 4px); left: 0; z-index: 500; background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.5); min-width: 240px; max-width: 300px; }
+.dist-dd-actions { display: flex; gap: 6px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.dist-dd-mini { background: transparent; border: 1px solid var(--line); color: var(--accent); border-radius: 6px; padding: 2px 8px; font-size: 12px; cursor: pointer; }
+.dist-dd-mini:hover { border-color: var(--accent); }
+.dist-dd-list { max-height: 280px; overflow-y: auto; padding: 4px 0; }
+.dist-dd-list label { display: flex; align-items: center; gap: 8px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+.dist-dd-list label:hover { background: rgba(88,166,255,.08); }
+.dist-dd-list input[type=checkbox] { accent-color: var(--accent); cursor: pointer; }
+.dist-dd-list .cnt { color: var(--muted); font-size: 11px; margin-left: auto; }
+.chip.active { background: var(--green); border-color: var(--green); color: #000; font-weight: 600; }
+.chip .sm { color: var(--muted); font-size: 11px; }
+.chip.active .sm { color: rgba(0,0,0,.6); }
+/* 時段 pills — 統一琥珀橙色（同日期綠 / 運動藍分開） */
+.chip.p-am.active, .chip.p-pm.active, .chip.p-eve.active { background: #f0b429; border-color: #f0b429; }
+/* 時段 pills 手機緊湊：隱藏時間範圍 */
+@media (max-width: 700px) {
+  #f-period-pills .chip .sm { display: none; }
+  .f-inline-row { flex-wrap: wrap; }
+}
+/* 時段 + 開始時間合併一行 */
+.f-inline-row { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+.f-inline-row .f-group { margin: 0; }
+/* 新數據 update banner */
+#update-banner {
+  position: fixed; right: 20px; bottom: 20px; z-index: 9999;
+  background: var(--card); border: 1px solid var(--green); border-radius: 10px;
+  padding: 12px 16px; display: none; align-items: center; gap: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.5); max-width: 92vw;
+  animation: banner-in .3s ease;
+}
+#update-banner.show { display: flex; }
+@keyframes banner-in { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+#update-banner .msg { font-size: 13px; }
+#update-banner .msg b { color: var(--green); }
+#update-banner button { padding: 7px 14px; font-size: 13px; }
+#update-banner .dismiss { background: var(--card); border: 1px solid var(--line); color: var(--muted); font-weight: 400; }
+@media (max-width: 700px) {
+  #update-banner { right: 10px; bottom: 10px; left: 10px; flex-wrap: wrap; }
+}
+footer { margin-top: 20px; border-top: 1px solid var(--line); padding: 14px 0; font-size: 12px; color: var(--muted); }
+.loading { text-align: center; padding: 40px; color: var(--muted); }
+.spinner { display: inline-block; width: 18px; height: 18px; border: 3px solid var(--line); border-top-color: var(--green); border-radius: 50%; animation: spin 1s linear infinite; vertical-align: middle; margin-right: 8px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <span class="logo">🎯</span>
+    <h1>SmartPLAY <span>Live</span></h1>
+    <div class="meta">康文署場地即時餘額 · <span id="upd-time">—</span></div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="facility">🏸 設施餘額</button>
+    <button class="tab" data-tab="changes">🔔 最新改變</button>
+    <button class="tab" data-tab="esp">🤖 ESP32 視角</button>
+    <button class="tab" data-tab="activity">🏊 活動搜尋</button>
+    <button class="tab" data-tab="map">🗺️ 地圖</button>
+      <button class="tab" data-tab="session">📜 放場記錄</button>
+  </div>
+
+  <!-- ============ FACILITY TAB ============ -->
+  <div class="panel active" id="panel-facility">
+    <div class="filters">
+      <div class="f-group">
+        <label>運動類型</label>
+        <div class="sport-pills" id="sport-pills"></div>
+      </div>
+      <div class="f-group">
+        <label>地區（可多選）</label>
+        <div class="dist-dd" id="dist-dd">
+          <button type="button" class="dist-dd-btn" id="f-district-btn">全部地區 ▾</button>
+          <div class="dist-dd-panel" id="f-district-panel" style="display:none">
+            <div class="dist-dd-actions">
+              <span id="f-district-count" class="sm"></span>
+              <span style="flex:1"></span>
+              <button type="button" class="dist-dd-mini" id="f-district-all">全部</button>
+              <button type="button" class="dist-dd-mini" id="f-district-none">清除</button>
+            </div>
+            <div class="dist-dd-list" id="f-district-list"></div>
+          </div>
+        </div>
+      </div>
+      <div class="f-group">
+        <label>關鍵字</label>
+        <input type="text" id="f-search" placeholder="場地名 / 地址...">
+      </div>
+      <div class="f-group">
+        <label>日期</label>
+        <div class="date-chips" id="f-date-chips"></div>
+        <div class="f-group">
+          <label>時段</label>
+          <div class="date-chips" id="f-period-pills"></div>
+        </div>
+        <div class="f-group">
+          <label>開始時間 ≥</label>
+          <input type="time" id="f-time" value="00:00">
+        </div>
+      </div>
+      <div class="f-group">
+        <label>&nbsp;</label>
+        <label><input type="checkbox" id="f-only" checked> 淨係顯示有餘額</label>
+      </div>
+      <button id="f-export">⬇️ 保存 CSV</button>
+    </div>
+    <div class="stats" id="f-stats"></div>
+    <div class="table-wrap">
+      <table id="f-table">
+        <thead><tr><th>運動</th><th>地區</th><th>場地</th><th>設施</th><th>日期</th><th>時段</th><th>剩餘名額</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="hint">💡 點「⬇️ 保存 CSV」即可下載當前過濾結果（Excel 可直接開）。數據每 15 分鐘自動更新。</div>
+  </div>
+
+  <!-- ============ CHANGES TAB（最新改變） ============ -->
+  <div class="panel" id="panel-changes">
+    <div class="filters">
+      <div class="f-group">
+        <label>運動類型</label>
+        <select id="c-sport"><option value="">全部運動</option></select>
+      </div>
+      <div class="f-group">
+        <label>改變類型</label>
+        <select id="c-kind">
+          <option value="">全部</option>
+          <option value="new">🆕 新增時段</option>
+          <option value="gone">❌ 消失</option>
+          <option value="chg">🔄 餘額變動</option>
+          <option value="up">📈 放場（餘額增加）</option>
+        </select>
+      </div>
+      <div class="f-group">
+        <label>關鍵字</label>
+        <input type="text" id="c-search" placeholder="場地名...">
+      </div>
+      <button id="c-export">⬇️ 保存 CSV</button>
+    </div>
+    <div class="stats" id="c-stats"></div>
+    <div class="table-wrap">
+      <table id="c-table">
+        <thead><tr><th>運動</th><th>日期</th><th>場地</th><th>設施</th><th>時段</th><th>改變</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="hint">💡 對比今次 vs 上一次數據鏡像（約 15 分鐘前）。<b style="color:#f85149">📉 畿人訂咗</b> · <b style="color:#2ea043">📈 放咗場</b> · <b style="color:#58a6ff">🆕 新時段</b> · ❌ 成個時段消失。</div>
+  </div>
+
+  <!-- ============ ESP32 TAB（裝置視角驗證） ============ -->
+  <div class="panel" id="panel-esp">
+    <div class="filters">
+      <div class="f-group">
+        <label>&nbsp;</label>
+        <button class="secondary" id="e-refresh">🔄 重新拉 ESP32 feed</button>
+      </div>
+      <div class="f-group">
+        <label>&nbsp;</label>
+        <span class="hint" style="margin:0">ESP32 v2.1 = 純放場通知器：淨係呢度顯示嘅 📈 先會 beep</span>
+      </div>
+    </div>
+    <div class="stats" id="e-stats"></div>
+    <div class="table-wrap">
+      <table id="e-table">
+        <thead><tr><th>運動</th><th>日期</th><th>場地</th><th>設施</th><th>時段</th><th>變化</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="hint">💡 呢個 tab = <b>changes-eve.json</b>（ESP32 每 3 分鐘 poll 嘅放場偵測 feed）。📈 放場/新增 → ESP32 <b>beep</b> 🔔；📉 被訂走/❌ 消失 → 靜默。ESP32 唔再顯示一般場次清單 — 想睇今晚有咩場用「設施餘額」tab。</div>
+
+    <hr style="border-color:var(--border);margin:18px 0">
+    <h3 style="margin:0 0 6px">📺 觸屏瀏覽模擬（browse.json — ESP32 CYD 屏顯示緊嘅嘢）</h3>
+    <div class="f-group" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <label>區份 <select id="eb-district" style="min-width:120px"></select></label>
+      <label>日期 <select id="eb-date"><option value="">全部日子</option></select></label>
+      <span class="hint" style="margin:0">屏上部=上一區 · 下部=下一區 · 中部=換日期 · 每 5 秒自動翻頁</span>
+    </div>
+    <div style="background:#000;border:2px solid #333;border-radius:10px;max-width:420px;padding:10px;font-family:monospace" id="eb-screen">
+      <div style="color:#00e5ff;font-size:13px" id="eb-hdr"></div>
+      <hr style="border-color:#333">
+      <div id="eb-rows" style="min-height:180px"></div>
+      <hr style="border-color:#333">
+      <div style="color:#555;font-size:11px" id="eb-foot"></div>
+    </div>
+    <div class="hint">💡 <b>browse.json</b>（~6KB）= 5 項運動合併、可預訂日（今日..+5）晚上 18:00+ 場次。ESP32 按區分頁自動輪播。</div>
+
+    <hr style="border-color:var(--line);margin:18px 0">
+    <h3 style="margin:0 0 6px">📡 CYD 實機狀態（部屏而家顯示緊嘅嘢 + 歷史）</h3>
+    <div class="filters" style="margin-bottom:10px">
+      <div class="f-group">
+        <label>歷史時段</label>
+        <select id="ec-range">
+          <option value="6">最近 6 小時</option>
+          <option value="12" selected>最近 12 小時</option>
+          <option value="24">最近 24 小時</option>
+          <option value="0">全部</option>
+        </select>
+      </div>
+      <div class="f-group">
+        <label>&nbsp;</label>
+        <button class="secondary" id="ec-refresh">🔄 更新</button>
+      </div>
+    </div>
+    <div class="stats" id="ec-stats"></div>
+    <div style="display:grid; grid-template-columns: 320px 1fr; gap: 16px; align-items: start;">
+      <div>
+        <div id="ec-screen" style="background:#000;border:10px solid #222;border-radius:14px;max-width:320px;aspect-ratio:3/4;display:flex;flex-direction:column;font-family:monospace;box-shadow:0 4px 20px rgba(0,0,0,.6)">
+          <div style="display:flex;justify-content:space-between;padding:8px 10px;color:#00e5ff;font-size:12px;border-bottom:1px solid #333" id="ec-hdr"><span>—</span><span></span></div>
+          <div style="flex:1;padding:10px;overflow:hidden" id="ec-body"><div style="color:#555;text-align:center;margin-top:40%">未有報告</div></div>
+          <div style="display:flex;justify-content:space-between;padding:6px 10px;color:#666;font-size:10px;border-top:1px solid #333" id="ec-foot"><span></span><span></span></div>
+        </div>
+        <div class="hint">🖥️ 1:1 重演 CYD 屏畫面（240×320 landscape 顯示）</div>
+      </div>
+      <div>
+        <div class="table-wrap" style="max-height:52vh">
+          <table id="ec-table">
+            <thead><tr><th>報告時間</th><th>區份</th><th>日期</th><th>頁</th><th>畫面首行</th><th>場次</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="hint">📡 CYD 每 3 分鐘 POST 畫面快照；畫面冇變唔會重複記錄。超過 10 分鐘冇報告 = 離線 🔴。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ ACTIVITY TAB ============ -->
+  <div class="panel" id="panel-activity">
+    <div class="filters">
+      <div class="f-group">
+        <label>關鍵字</label>
+        <input type="text" id="a-search" placeholder="活動名 / 場地...">
+      </div>
+      <div class="f-group">
+        <label>地區</label>
+        <select id="a-district"><option value="">全部地區</option></select>
+      </div>
+      <div class="f-group">
+        <label>活動類型</label>
+        <select id="a-type"><option value="">全部類型</option></select>
+      </div>
+      <div class="f-group">
+        <label>開始日期 ≥</label>
+        <input type="date" id="a-date">
+      </div>
+      <label class="f-check"><input type="checkbox" id="a-only"> 仍有餘額</label>
+      <button id="a-export">⬇️ 保存 CSV</button>
+    </div>
+    <div class="stats" id="a-stats"></div>
+    <div class="table-wrap">
+      <table id="a-table">
+        <thead><tr><th>編號</th><th>活動名稱</th><th>類型</th><th>地區</th><th>開始</th><th>結束</th><th>時間</th><th>場地</th><th>費用</th><th>剩餘名額</th><th>對象</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="hint">💡 全港康體活動搜尋（名額/報名以官方為準）。</div>
+  </div>
+
+  <!-- ============ MAP TAB ============ -->
+  <div class="panel" id="panel-session">
+      <div class="filters">
+        <div class="f-group">
+          <label>運動</label>
+          <select id="s-sport"><option value="">全部運動</option></select>
+        </div>
+        <div class="f-group">
+          <label>狀態</label>
+          <select id="s-status">
+            <option value="">全部</option>
+            <option value="released">🟢 放場中</option>
+            <option value="taken">🔴 已訂滿</option>
+          </select>
+        </div>
+        <div class="f-group">
+          <label>關鍵字</label>
+          <input type="text" id="s-search" placeholder="場地名...">
+        </div>
+        <div class="f-group">
+          <label>記錄由</label>
+          <input type="date" id="s-dfrom">
+        </div>
+        <div class="f-group">
+          <label>至</label>
+          <input type="date" id="s-dto">
+        </div>
+        <div class="f-group">
+          <label>地區</label>
+          <div class="dist-dd" id="s-dist-dd">
+            <button type="button" class="dist-dd-btn" id="s-dist-btn">全部地區 ▾</button>
+            <div class="dist-dd-panel" id="s-dist-panel" style="display:none">
+              <div class="dist-dd-actions">
+                <span id="s-dist-count" class="dist-dd-count"></span>
+                <button type="button" class="dist-dd-mini" id="s-dist-all">全部</button>
+                <button type="button" class="dist-dd-mini" id="s-dist-clear">清除</button>
+              </div>
+              <div class="dist-dd-list" id="s-dist-list"></div>
+            </div>
+          </div>
+        </div>
+        <div class="f-group">
+          <label>時段</label>
+          <div class="time-pills" id="s-time-pills">
+            <button type="button" class="pill active" data-p="am">早</button>
+            <button type="button" class="pill active" data-p="pm">午</button>
+            <button type="button" class="pill active" data-p="eve">晚</button>
+          </div>
+        </div>
+        <button id="s-export">⬇️ 保存 CSV</button>
+      </div>
+      <div class="stats" id="s-stats"></div>
+      <div class="table-wrap">
+        <table id="s-table">
+          <thead><tr><th>運動</th><th>場地</th><th>日期/時段</th><th>狀態</th><th>事件時間線</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel" id="panel-map">
+    <div class="filters">
+      <div class="f-group">
+        <label>運動類型</label>
+        <div class="sport-pills" id="map-sport-pills"></div>
+      </div>
+      <div class="f-group">
+        <label>日期</label>
+        <input type="date" id="m-date">
+      </div>
+      <div class="f-group">
+        <label>&nbsp;</label>
+        <label><input type="checkbox" id="m-only" checked> 淨係顯示有餘額</label>
+      </div>
+      <div class="f-group">
+        <label>&nbsp;</label>
+        <button class="secondary" id="m-refresh">🔄 重繪地圖</button>
+      </div>
+    </div>
+    <div id="map"></div>
+    <div class="hint">💡 每個圓點 = 一個場地；顏色 = 當日可訂場次數量。點入去睇時段詳情。</div>
+  </div>
+
+  <footer>
+    📊 數據來源：<a href="https://data.smartplay.lcsd.gov.hk" style="color:var(--accent)">LCSD SmartPLAY 開放數據</a>（每 15 分鐘鏡像）· 由 Teddy Sir 製作 · <span id="foot-time"></span>
+    <br>⚠️ 餘額以官方 App 最終確認作準，本網站僅供參考。
+  </footer>
+</div>
+
+<div id="update-banner">
+  <span class="msg">🔄 有新數據（<b id="ub-time">—</b> 鏡像更新）</span>
+  <button id="ub-refresh">立即更新</button>
+  <button class="dismiss" id="ub-dismiss">✕</button>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const SPORTS = {
+  badminton: { icon: '🏸', name: '羽毛球', color: '#58a6ff' },
+  basketball: { icon: '🏀', name: '籃球', color: '#f0883e' },
+  volleyball: { icon: '🏐', name: '排球', color: '#f0b429' },
+  tennis: { icon: '🎾', name: '網球', color: '#a5d6ff' },
+  'turf-soccer-pitch': { icon: '⚽', name: '足球場', color: '#2ea043' },
+};
+const all = {};
+const VENUE_DIST = {}; // sport -> array
+let mapObj = null;
+let currentSport = 'badminton';
+
+const $ = s => document.querySelector(s);
+
+// ---------- HKT date helper（今日以香港時間計，唔用 UTC） ----------
+function hkToday() {
+  // toLocaleDateString with en-CA gives YYYY-MM-DD in the target tz
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Hong_Kong' });
+}
+function hkAddDays(iso, n) {
+  const d = new Date(iso + 'T12:00:00+08:00');  // noon HKT avoids DST/edge issues
+  d.setDate(d.getDate() + n);
+  return d.toLocaleDateString('en-CA', { timeZone: 'Asia/Hong_Kong' });
+}
+const DAY_CN = ['日', '一', '二', '三', '四', '五', '六'];
+function weekdayCN(iso) {
+  const d = new Date(iso + 'T12:00:00+08:00');
+  return '星期' + DAY_CN[d.getDay()];
+}
+function weekdayShortCN(iso) {   // 短版：三 四 五（date chips 用）
+  const d = new Date(iso + 'T12:00:00+08:00');
+  return DAY_CN[d.getDay()];
+}
+
+// ---------- DATE CHIPS + PERIOD PILLS state ----------
+const DATES = (() => {          // 7 days starting today (HKT)
+  const t = hkToday();
+  return Array.from({length: 7}, (_, i) => hkAddDays(t, i));
+})();
+let selDates = new Set(DATES);                   // chips mode: default ALL 7 selected
+let selPeriods = new Set(['am', 'pm', 'eve']);   // default all selected
+let selDists = new Set();
+let sSelDists = new Set();   // 放場記錄 tab district 多選（要喺 loadFilters() 之前宣告）                        // 地區多選：空 = 全部
+
+// ---------- FILTER PERSISTENCE（reload 後還原 filter，唔好全部重設） ----------
+const FS_KEY = 'spl_filters_v1';
+function saveFilters() {
+  try {
+    localStorage.setItem(FS_KEY, JSON.stringify({
+      sport: currentSport,
+      dates: [...selDates],
+      periods: [...selPeriods],
+      search: $('#f-search').value,
+      dists: [...selDists],
+      time: $('#f-time').value,
+      only: $('#f-only').checked,
+      aOnly: $('#a-only') ? $('#a-only').checked : true,
+      sDists: [...sSelDists],
+      sFrom: $('#s-dfrom') ? $('#s-dfrom').value : '',
+      sTo: $('#s-dto') ? $('#s-dto').value : '',
+      sPeriods: $('#s-time-pills') ? [...document.querySelectorAll('#s-time-pills .pill')].map(b => b.classList.contains('active')) : [true, true, true],
+    }));
+  } catch (e) { /* private mode 等 — 靜默 */ }
+}
+function loadFilters() {
+  try {
+    const f = JSON.parse(localStorage.getItem(FS_KEY) || 'null');
+    if (!f) return;
+    if (SPORTS[f.sport]) currentSport = f.sport;
+    if (Array.isArray(f.dates)) selDates = new Set(f.dates.filter(d => DATES.includes(d)));
+    if (selDates.size === 0) selDates = new Set(DATES);   // 過晒期就重設返全部
+    if (Array.isArray(f.periods)) {
+      const valid = f.periods.filter(k => PERIODS.some(p => p.k === k));
+      if (valid.length) selPeriods = new Set(valid);      // 全部清空就保持預設全選
+    }
+    if (f.search) $('#f-search').value = f.search;
+    if (f.time) $('#f-time').value = f.time;
+    $('#f-only').checked = (f.only !== false);
+    if ($('#a-only')) $('#a-only').checked = (f.aOnly !== false);
+    // 地區多選還原喺 initDistricts() 入面做（options 填好先 set）
+    // 放場記錄 filters 還原（dropdown options 填好後喺 initSDistDropdown→syncSDistUI set dists）
+    if (Array.isArray(f.sDists)) sSelDists = new Set(f.sDists);   // ALL_DISTS 嗰時未填，唔好 filter；initSDistDropdown 會對返清單
+    if ($('#s-dfrom') && f.sFrom) $('#s-dfrom').value = f.sFrom;
+    if ($('#s-dto') && f.sTo) $('#s-dto').value = f.sTo;
+    if ($('#s-time-pills') && Array.isArray(f.sPeriods) && f.sPeriods.length === 3) {
+      document.querySelectorAll('#s-time-pills .pill').forEach((b, i) => {
+        b.classList.toggle('active', f.sPeriods[i] !== false);
+      });
+    }
+  } catch (e) { /* 壞 JSON — 當冇存過 */ }
+}
+// 攔截所有會觸發 render 嘅互動，順手 saveFilters（包一次就夠）
+['#f-search','#f-time'].forEach(s => $(s).addEventListener('input', saveFilters));
+$('#f-only').addEventListener('change', saveFilters);
+
+setInterval(saveFilters, 3000);   // 兜底：chips/pills/mode 點擊冇 hook，每 3 秒 snapshot 一次
+window.addEventListener('beforeunload', saveFilters);
+const PERIODS = [
+  { k: 'am',  label: '🌅 早上', range: '07:00-11:59', from: 7*60,  to: 12*60-1 },
+  { k: 'pm',  label: '☀️ 下午', range: '12:00-17:59', from: 12*60, to: 18*60-1 },
+  { k: 'eve', label: '🌙 晚上', range: '18:00+',     from: 18*60, to: 24*60   },
+];
+loadFilters();   // reload 後還原 filter（要喺 initSports/initDateChips 之前；PERIODS 之後避免 TDZ）
+
+function initDateChips() {
+  const wrap = $('#f-date-chips');
+  wrap.innerHTML = '';
+  DATES.forEach((iso, i) => {
+    const c = document.createElement('span');
+    c.className = 'chip' + (selDates.has(iso) ? ' active' : '');
+    const wd = weekdayShortCN(iso);   // 三 四 五...（chips 短版）
+    const label = i === 0 ? '今日' : (i === 1 ? '聽日' : `${wd} ${iso.slice(5).replace('-', '/')}`);
+    c.innerHTML = `${label} <span class="sm">${i < 2 ? iso.slice(5) + ' ' + wd : ''}</span>`;
+    c.dataset.date = iso;
+    c.onclick = () => {
+      if (selDates.has(iso)) selDates.delete(iso); else selDates.add(iso);
+      c.classList.toggle('active');
+      renderFacility();
+      renderMap();
+    };
+    wrap.appendChild(c);
+  });
+}
+
+function initPeriodPills() {
+  const wrap = $('#f-period-pills');
+  wrap.innerHTML = '';
+  PERIODS.forEach(p => {
+    const c = document.createElement('span');
+    c.className = 'chip p-' + p.k + (selPeriods.has(p.k) ? ' active' : '');
+    c.innerHTML = `${p.label} <span class="sm">${p.range}</span>`;
+    c.title = p.range;   // 手機 sm 隱藏時 hover/long-press 都睇到範圍
+    c.dataset.p = p.k;
+    c.onclick = () => {
+      if (selPeriods.has(p.k)) selPeriods.delete(p.k); else selPeriods.add(p.k);
+      c.classList.toggle('active');
+      renderFacility();
+      renderMap();
+    };
+    wrap.appendChild(c);
+  });
+}
+
+// ---------- LOAD DATA ----------
+async function loadAll() {
+  const promos = Object.keys(SPORTS).map(async k => {
+    try {
+      const r = await fetch(`data/${k}.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status);
+      all[k] = await r.json();
+      // strip trailing spaces
+      all[k].forEach(x => {
+        for (const key of ['District_Name_TC','Venue_Name_TC','Facility_Type_Name_TC','Facility_Location_Name_TC','Venue_Address_TC']) {
+          if (typeof x[key] === 'string') x[key] = x[key].trim();
+        }
+        x._sport = k;
+      });
+    } catch (e) {
+      console.warn(`⚠️ ${k}.json 載入失敗: ${e.message}`);
+      all[k] = [];
+    }
+  });
+  await Promise.all(promos);
+  // 場地 → 地區 map（放場記錄 district filter 用）
+  Object.values(all).forEach(arr => arr.forEach(x => {
+    if (x.Venue_Name_TC && x.District_Name_TC) VENUE_DIST[x.Venue_Name_TC.trim()] = x.District_Name_TC.trim();
+  }));
+  if (sessionsData) renderSessions();   // VENUE_DIST 齊咗，重繪放場記錄（district filter 先準）
+  try {
+    const metaR = await fetch(`data/meta.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (metaR.ok) {
+      const meta = await metaR.json();
+      const t = new Date(meta.generated_utc);
+      $('#upd-time').textContent = '更新於 ' + t.toLocaleString('zh-HK', { hour12: false });
+      $('#foot-time').textContent = '數據更新：' + t.toLocaleString('zh-HK', { hour12: false });
+    }
+  } catch (e) { console.warn('⚠️ meta.json 載入失敗: ' + e.message); }
+  initSports();
+  initDistricts();
+  initDateChips();
+  initPeriodPills();
+  initSessionFilters();
+  renderFacility();
+}
+
+// ---------- SPORT PILLS ----------
+function initSports() {
+  const mk = (wrapId, active) => {
+    const wrap = $(wrapId);
+    wrap.innerHTML = '';
+    Object.keys(SPORTS).forEach(k => {
+      const b = document.createElement('span');
+      b.className = 'pill' + (k === currentSport ? ' active' : '');
+      b.textContent = SPORTS[k].icon + ' ' + SPORTS[k].name;
+      b.onclick = () => {
+        document.querySelectorAll(wrapId + ' .pill').forEach(p => p.classList.remove('active'));
+        b.classList.add('active');
+        currentSport = k;
+        if (wrapId === '#sport-pills') {
+          $('#map-sport-pills .pill').forEach ? 0 : 0;
+          document.querySelectorAll('#map-sport-pills .pill').forEach(p => p.classList.toggle('active', p.getAttribute('data-k') === k));
+        } else {
+          document.querySelectorAll('#sport-pills .pill').forEach(p => p.classList.toggle('active', p.getAttribute('data-k') === k));
+        }
+        renderFacility();
+      };
+      b.setAttribute('data-k', k);
+      wrap.appendChild(b);
+    });
+  };
+  mk('#sport-pills');
+  mk('#map-sport-pills');
+}
+
+// ---------- FILTERS ----------
+function initDistricts() {
+  const dists = new Set();
+  Object.values(all).forEach(arr => arr.forEach(x => dists.add(x.District_Name_TC)));
+  const sorted = [...dists].sort();
+  const aSel = $('#a-district');
+  sorted.forEach(d => aSel.add(new Option(d, d)));
+  initDistDropdown(sorted);
+  // 還原 localStorage 存嘅選擇
+  try {
+    const f = JSON.parse(localStorage.getItem(FS_KEY) || 'null');
+    if (f && Array.isArray(f.dists) && f.dists.length) {
+      selDists = new Set(f.dists.filter(d => sorted.includes(d)));
+      syncDistUI();
+    }
+  } catch (e) {}
+}
+function distLabel() {
+  if (selDists.size === 0) return '全部地區';
+  if (selDists.size <= 2) return [...selDists].join('、');
+  return `已揀 ${selDists.size} 區`;
+}
+function syncDistUI() {
+  $('#f-district-btn').textContent = distLabel() + ' ▾';
+  $('#f-district-count').textContent = selDists.size === 0 ? '全部 18 區' : `${selDists.size} / 18 區`;
+  document.querySelectorAll('#f-district-list input[type=checkbox]').forEach(cb => {
+    cb.checked = selDists.has(cb.dataset.d);
+  });
+}
+let ALL_DISTS = [];
+function initDistDropdown(sorted) {
+  ALL_DISTS = sorted;
+  const list = $('#f-district-list');
+  list.innerHTML = '';
+  sorted.forEach(d => {
+    const lb = document.createElement('label');
+    lb.innerHTML = `<input type="checkbox" data-d="${d}"> ${d}`;
+    lb.querySelector('input').addEventListener('change', ev => {
+      if (ev.target.checked) selDists.add(d); else selDists.delete(d);
+      syncDistUI(); saveFilters(); renderFacility(); renderMap();
+    });
+    list.appendChild(lb);
+  });
+  syncDistUI();
+  $('#f-district-btn').onclick = () => {
+    const p = $('#f-district-panel');
+    p.style.display = p.style.display === 'none' ? 'block' : 'none';
+  };
+  document.addEventListener('click', ev => {
+    if (!ev.target.closest('.dist-dd')) $('#f-district-panel').style.display = 'none';
+  });
+  $('#f-district-all').onclick = () => { selDists = new Set(ALL_DISTS); syncDistUI(); saveFilters(); renderFacility(); renderMap(); };
+  $('#f-district-none').onclick = () => { selDists = new Set(); syncDistUI(); saveFilters(); renderFacility(); renderMap(); };
+}
+
+// ---------- 放場記錄 filters（Start/End date + District 多選 + 早午晚） ----------
+function sDistLabel() {
+  if (sSelDists.size === 0) return '全部地區';
+  if (sSelDists.size <= 2) return [...sSelDists].join('、');
+  return `已揀 ${sSelDists.size} 區`;
+}
+function syncSDistUI() {
+  $('#s-dist-btn').textContent = sDistLabel() + ' ▾';
+  $('#s-dist-count').textContent = sSelDists.size === 0 ? '全部 18 區' : `${sSelDists.size} / 18 區`;
+  document.querySelectorAll('#s-dist-list input[type=checkbox]').forEach(cb => {
+    cb.checked = sSelDists.has(cb.dataset.d);
+  });
+}
+function initSDistDropdown(sorted) {
+  const list = $('#s-dist-list');
+  list.innerHTML = '';
+  sorted.forEach(d => {
+    const lb = document.createElement('label');
+    lb.innerHTML = `<input type="checkbox" data-d="${d}"> ${d}`;
+    lb.querySelector('input').addEventListener('change', ev => {
+      if (ev.target.checked) sSelDists.add(d); else sSelDists.delete(d);
+      syncSDistUI(); saveFilters(); renderSessions();
+    });
+    list.appendChild(lb);
+  });
+  syncSDistUI();
+  $('#s-dist-btn').onclick = () => {
+    const p = $('#s-dist-panel');
+    p.style.display = p.style.display === 'none' ? 'block' : 'none';
+  };
+  document.addEventListener('click', ev => {
+    if (!ev.target.closest('#s-dist-dd')) $('#s-dist-panel').style.display = 'none';
+  });
+  $('#s-dist-all').onclick = () => { sSelDists = new Set(ALL_DISTS); syncSDistUI(); saveFilters(); renderSessions(); };
+  $('#s-dist-clear').onclick = () => { sSelDists = new Set(); syncSDistUI(); saveFilters(); renderSessions(); };
+}
+function initSessionFilters() {
+  if (ALL_DISTS.length) initSDistDropdown(ALL_DISTS);
+  $('#s-time-pills').querySelectorAll('.pill').forEach(b => {
+    b.onclick = () => { b.classList.toggle('active'); saveFilters(); renderSessions(); };
+  });
+  ['#s-dfrom', '#s-dto'].forEach(sel => {
+    $(sel).addEventListener('change', () => { saveFilters(); renderSessions(); });
+  });
+  ['#s-sport', '#s-status', '#s-search'].forEach(sel => {
+    $(sel).addEventListener('change', () => { saveFilters(); renderSessions(); });
+    $(sel).addEventListener('input', () => { saveFilters(); renderSessions(); });
+  });
+}
+
+function facilityFilter() {
+  const q = $('#f-search').value.trim().toLowerCase();
+  const dist = null; // 地區多選改用 selDists（下面）
+  const time = $('#f-time').value || '00:00';
+  const only = $('#f-only').checked;
+  // active dates: chips mode = selected set; range mode = [from, to]
+  let activeDates;
+  activeDates = DATES.filter(d => selDates.has(d));
+  const dateSet = new Set(activeDates);
+  const activePeriods = PERIODS.filter(p => selPeriods.has(p.k));
+  const rows = [];
+  const arr = all[currentSport] || [];
+  for (const x of arr) {
+    if (selDists.size > 0 && !selDists.has(x.District_Name_TC)) continue;
+    if (!dateSet.has(x.Available_Date)) continue;
+    // period filter: session START time decides the period
+    if (activePeriods.length < PERIODS.length) {
+      const [hh, mm] = x.Session_Start_Time.split(':').map(Number);
+      const sm = hh * 60 + mm;
+      if (!activePeriods.some(p => sm >= p.from && sm < p.to)) continue;
+    }
+    if (x.Session_Start_Time < time) continue;
+    if (only && parseInt(x.Available_Courts || '0') <= 0) continue;
+    if (q) {
+      const hay = (x.Venue_Name_TC + ' ' + (x.Venue_Address_TC||'') + ' ' + (x.Facility_Location_Name_TC||'')).toLowerCase();
+      if (!hay.includes(q)) continue;
+    }
+    rows.push(x);
+  }
+  rows.sort((a,b) => a.Venue_Name_TC.localeCompare(b.Venue_Name_TC) || a.Available_Date.localeCompare(b.Available_Date) || a.Session_Start_Time.localeCompare(b.Session_Start_Time));
+  rows._activeDates = activeDates;
+  return rows;
+}
+
+function renderFacility() {
+  const rows = facilityFilter();
+  const tbody = $('#f-table tbody');
+  tbody.innerHTML = '';
+  const s = SPORTS[currentSport];
+  const distinctVenues = new Set(rows.map(r => r.Venue_Name_TC)).size;
+  const totalSlots = rows.length;
+  const nDates = (rows._activeDates || []).length;
+  rows.slice(0, 500).forEach(x => {
+    const c = parseInt(x.Available_Courts || '0');
+    const dISO = x.Available_Date || '';
+    const dWd = dISO ? weekdayCN(dISO) : '';   // 星期幾
+    const dateLabel = dISO ? dISO.slice(5) + ' ' + dWd : '';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><span class="tag sport">${s.icon} ${s.name}</span></td>
+      <td>${x.District_Name_TC||''}</td>
+      <td>${x.Venue_Name_TC||''}</td>
+      <td>${x.Facility_Type_Name_TC||''}</td>
+      <td>${dateLabel}</td>
+      <td>${x.Session_Start_Time}-${x.Session_End_Time}</td>
+      <td class="courts c${Math.min(c,3)}">${c} 場</td>`;
+    tbody.appendChild(tr);
+  });
+  $('#f-stats').innerHTML = `
+    <div class="stat"><b>${nDates}</b><span>揀咗幾多日</span></div>
+    <div class="stat"><b>${rows.length}</b><span>符合時段${rows.length > 500 ? '（顯示首 500）' : ''}</span></div>
+    <div class="stat"><b>${distinctVenues}</b><span>場地數</span></div>
+    <div class="stat"><b>${totalSlots}</b><span>總時段</span></div>`;
+}
+
+// ---------- CHANGES（最新改變） ----------
+let changesData = null;   // {g, prev:{sport:ts}, sports:{sport:[[date,venue,loc,startMin,endMin,kind,old,new],...]}}
+
+function fmtMin(m) { return String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0'); }
+
+async function loadChanges() {
+  try {
+    const r = await fetch(`esp32/changes.json?t=${Date.now()}`, { cache: 'no-store' });
+    changesData = await r.json();
+  } catch (e) {
+    changesData = { g: null, prev: {}, sports: {} };
+  }
+  // sport dropdown
+  const sel = $('#c-sport');
+  Object.keys(SPORTS).forEach(k => {
+    if (changesData.sports && changesData.sports[k] !== undefined)
+      sel.add(new Option(SPORTS[k].icon + ' ' + SPORTS[k].name, k));
+  });
+  renderChanges();
+}
+
+function changesFilter() {
+  const out = [];
+  if (!changesData || !changesData.sports) return out;
+  const sport = $('#c-sport').value;
+  const kind = $('#c-kind').value;
+  const q = $('#c-search').value.trim().toLowerCase();
+  const sports = sport ? [sport] : Object.keys(changesData.sports);
+  for (const sp of sports) {
+    for (const c of (changesData.sports[sp] || [])) {
+      const [date, venue, loc, sm, em, kd, oldC, newC] = c;
+      if (kind === 'up') { if (!(kd === 'chg' && newC > oldC) && kd !== 'new') continue; }
+      else if (kind && kd !== kind) continue;
+      if (q && !(venue + ' ' + loc).toLowerCase().includes(q)) continue;
+      out.push({ sp, date, venue, loc, sm, em, kd, oldC, newC });
+    }
+  }
+  // sort: newest date first? keep API order (date asc) but put 'up'/'new' on top when no filter
+  return out;
+}
+
+function renderChanges() {
+  const rows = changesFilter();
+  const tbody = $('#c-table tbody');
+  tbody.innerHTML = '';
+  let nNew = 0, nGone = 0, nUp = 0, nDown = 0;
+  rows.slice(0, 500).forEach(x => {
+    const s = SPORTS[x.sp] || { icon: '•', name: x.sp };
+    const d = new Date(x.date + 'T00:00:00');
+    const wd = '星期' + '日一二三四五六'[d.getDay()];
+    const dateLabel = x.date.slice(5).replace('-', '-') + ' ' + wd;
+    let changeHtml, cls;
+    if (x.kd === 'new')      { changeHtml = `🆕 新增 <b>${x.newC} 場</b>`;  cls = 'c3'; nNew++; }
+    else if (x.kd === 'gone'){ changeHtml = `❌ 消失（原本 ${x.oldC} 場）`; cls = 'c0'; nGone++; }
+    else if (x.newC > x.oldC){ changeHtml = `📈 ${x.oldC}→${x.newC} 場`;   cls = 'c3'; nUp++; }
+    else                     { changeHtml = `📉 ${x.oldC}→${x.newC} 場`;   cls = 'c0'; nDown++; }
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><span class="tag sport">${s.icon} ${s.name}</span></td>
+      <td>${dateLabel}</td>
+      <td>${x.venue}</td>
+      <td>${x.loc || ''}</td>
+      <td>${fmtMin(x.sm)}-${fmtMin(x.em)}</td>
+      <td class="courts ${cls}">${changeHtml}</td>`;
+    tbody.appendChild(tr);
+  });
+  const prevTs = changesData && changesData.prev ? Object.values(changesData.prev)[0] : null;
+  const genTs = changesData && changesData.g;
+  $('#c-stats').innerHTML = `
+    <div class="stat"><b style="color:#2ea043">${nUp + nNew}</b><span>📈 放場/新增 🔥</span></div>
+    <div class="stat"><b style="color:#f85149">${nDown + nGone}</b><span>📉 畿訂/消失</span></div>
+    <div class="stat"><b>${rows.length}</b><span>總改變${rows.length > 500 ? '（顯示首 500）' : ''}</span></div>
+    <div class="stat"><b style="font-size:13px">${prevTs ? prevTs : '—'} → ${genTs || '—'}</b><span>對比窗口 (HKT)</span></div>`;
+}
+
+function exportChanges() {
+  const rows = changesFilter();
+  const hdrs = ['Sport','Date','Venue','Facility','Start','End','Kind','CourtsBefore','CourtsAfter'];
+  const kn = { new: 'NEW', gone: 'GONE', chg: 'CHANGED' };
+  const out = rows.map(x => [SPORTS[x.sp]?.name||x.sp, x.date, x.venue, x.loc, fmtMin(x.sm), fmtMin(x.em), kn[x.kd]||x.kd, x.oldC, x.newC]);
+  download(`smartplay-changes-${new Date().toISOString().slice(0,10)}.csv`, toCSV(out, hdrs));
+}
+
+// ---------- ESP32 視角（放場通知器 — 純 changes-eve.json 對照） ----------
+// ESP32 v2.1 唔再看 today.json 場次清單 — 純粹 beep-on-release。
+// 呢個 tab 顯示 changes-eve.json 內容 = ESP32 會 beep 嘅嘢。
+let espEve = null;
+
+let espBrowse = null;
+async function loadEspFeeds() {
+  $('#e-refresh').textContent = '⏳ 拉緊...';
+  const [eve, browse] = await Promise.all([
+    fetch('esp32/changes-eve.json', { cache: 'no-store' }).then(r => r.json()).catch(() => null),
+    fetch('esp32/browse.json', { cache: 'no-store' }).then(r => r.json()).catch(() => null),
+  ]);
+  espEve = eve; espBrowse = browse;
+  $('#e-refresh').textContent = '🔄 重新拉 ESP32 feed';
+  renderEsp();
+  initEbSim();
+}
+
+function renderEsp() {
+  const tbody = $('#e-table tbody');
+  tbody.innerHTML = '';
+  let nRelease = 0, nLost = 0;
+  const dateWd = iso => iso ? iso.slice(5) + ' ' + weekdayCN(iso) : '?';
+
+  if (espEve && espEve.sports) {
+    for (const [sp, changes] of Object.entries(espEve.sports)) {
+      const s = SPORTS[sp] || { icon: '•', name: sp };
+      for (const c of (changes || [])) {
+        const [date, venue, loc, sm, em, kind, oldC, newC] = c;
+        const isRelease = (kind === 'chg' && newC > oldC) || kind === 'new';
+        if (isRelease) nRelease++; else nLost++;
+        let chHtml;
+        if (isRelease)            chHtml = `📈 ${oldC}→${newC} 場 🔔 beep`;
+        else if (kind === 'gone') chHtml = `❌ 消失（原本 ${oldC}）`;
+        else                      chHtml = `📉 ${oldC}→${newC} 場`;
+        const cls = isRelease ? 'c3' : 'c0';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td><span class="tag sport">${s.icon} ${s.name}</span></td>
+          <td>${dateWd(date)}</td>
+          <td>${venue}</td>
+          <td>${loc || '—'}</td>
+          <td>${fmtMin(sm)}-${fmtMin(em)}</td>
+          <td class="courts ${cls}">${chHtml}</td>`;
+        tbody.appendChild(tr);
+      }
+    }
+  }
+  if (tbody.children.length === 0) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td colspan="6" style="text-align:center;color:var(--muted);padding:24px">
+      而家冇任何放場／變化 — ESP32 會保持靜默 ✅<br>
+      <small>有人取消／放返場出嚟嗰刻，呢度會即刻出現一行 📈，同時 ESP32 beep</small></td>`;
+    tbody.appendChild(tr);
+  }
+
+  const cGen = espEve ? espEve.g : '❌ 載入失敗';
+  const prevTs = espEve && espEve.prev ? Object.values(espEve.prev)[0] : null;
+  $('#e-stats').innerHTML = `
+    <div class="stat"><b style="color:#2ea043">${nRelease}</b><span>📈 會 beep 🔔</span></div>
+    <div class="stat"><b style="color:#f85149">${nLost}</b><span>📉 唔會 beep</span></div>
+    <div class="stat"><b style="font-size:13px">${prevTs || '—'}</b><span>對比上一鏡像 (HKT)</span></div>
+    <div class="stat"><b style="font-size:13px">${cGen}</b><span>changes-eve 生成 (HKT)</span></div>`;
+}
+
+$('#e-refresh').addEventListener('click', loadEspFeeds);
+
+// ---------- ESP32 browse 模擬器 ----------
+let ebDistricts = [], ebState = { d: 0, date: 0 };
+function initEbSim() {
+  if (!espBrowse) return;
+  const selD = $('#eb-district'), selDate = $('#eb-date');
+  ebDistricts = [...new Set(espBrowse.v.map(v => v.split('|')[1]))].sort();
+  if (selD.children.length === 0) {
+    ebDistricts.forEach((d, i) => selD.add(new Option(d, String(i))));
+    espBrowse.d.forEach((dl, i) => selDate.add(new Option(dl, String(i))));
+    selD.onchange = () => { ebState.d = parseInt(selD.value) || 0; renderEb(); };
+    selDate.onchange = () => { ebState.date = selDate.value === '' ? -1 : parseInt(selDate.value); renderEb(); };
+  }
+  renderEb();
+}
+function renderEb() {
+  if (!espBrowse) return;
+  const dist = ebDistricts[ebState.d];
+  const iconOf = si => (espBrowse.k || ['🏸','🏀','🏐','🎾','⚽'])[si] || '•';
+  const rows = espBrowse.r
+    .map((r, idx) => ({ r, venue: espBrowse.v[r[0]] }))
+    .filter(x => x.venue.endsWith('|' + dist) && (ebState.date < 0 || x.r[2] === ebState.date));
+  $('#eb-hdr').textContent = `${dist} · ${ebState.date < 0 ? '全部日子' : espBrowse.d[ebState.date]} · ${rows.length} 場`;
+  const per = 4;
+  const pages = Math.max(1, Math.ceil(rows.length / per));
+  let html = '';
+  if (rows.length === 0) {
+    html = '<div style="color:#555;padding:40px;text-align:center">呢個時段冇場</div>';
+  } else {
+    html = rows.slice(0, 8).map(x => {
+      const [vi, si, di, sm, em, courts] = x.r;
+      const venue = x.venue.split('|')[0];
+      return `<div style="padding:6px 0;border-bottom:1px solid #1a1a1a">
+        <span style="color:#b5e853">${iconOf(si)}</span>
+        <span style="color:#e6e6e6">${venue}</span><br>
+        <span style="color:#ffd75e;padding-left:18px">${fmtMin(sm)}-${fmtMin(em)} · ${courts} 場 · ${espBrowse.d[di]}</span>
+      </div>`;
+    }).join('');
+    if (rows.length > 8) html += `<div style="color:#666;padding:6px">…仲有 ${rows.length - 8} 場（屏上每頁 4 場自動翻）</div>`;
+  }
+  $('#eb-rows').innerHTML = html;
+  $('#eb-foot').textContent = `第 ${(ebState.d + 1)}/${ebDistricts.length} 區 · 生成 ${espBrowse.g} HKT`;
+}
+
+// ---------- CYD 實機狀態（ESP32 屏上報 → status.json / status-history.json） ----------
+let cydStatus = null, cydHistory = null;
+
+async function loadCyds(force) {
+  if (!force && cydStatus !== null) { renderCyds(); return; }
+  try {
+    const t = Date.now();
+    const pulls = [
+      fetch(`esp32/status.json?t=${t}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch(`esp32/status-history.json?t=${t}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
+    ];
+    if (!espBrowse) pulls.push(fetch('esp32/browse.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null));
+    const [sR, hR, bR] = await Promise.all(pulls);
+    cydStatus = sR; cydHistory = hR;
+    if (bR) espBrowse = bR;
+  } catch (e) {}
+  renderCyds();
+}
+
+function renderCyds() {
+  const hasData = !!(cydStatus && cydStatus.ts);
+  const staleMin = hasData ? (Date.now() - new Date(cydStatus.ts).getTime()) / 60000 : Infinity;
+  const online = staleMin < 10;
+  $('#ec-stats').innerHTML = `
+    <div class="stat"><b style="color:${hasData ? (online ? '#2ea043' : '#f85149') : 'var(--muted)'}">${hasData ? (online ? '🟢 在線' : '🔴 離線 ' + Math.round(staleMin) + ' 分') : '— 未有報告'}</b><span>連線狀態</span></div>
+    <div class="stat"><b>${cydStatus ? (cydStatus.district || '—') : '—'}</b><span>目前區份</span></div>
+    <div class="stat"><b>${cydStatus ? (cydStatus.rows || 0) : 0}</b><span>符合場次</span></div>
+    <div class="stat"><b>${cydHistory ? cydHistory.n : 0}</b><span>歷史記錄</span></div>
+    ${cydStatus && cydStatus.rssi ? `<div class="stat"><b>${cydStatus.rssi} dBm</b><span>WiFi 訊號</span></div>` : ''}
+    ${cydStatus && cydStatus.fw ? `<div class="stat"><b style="font-size:13px">${cydStatus.fw}</b><span>韌體</span></div>` : ''}`;
+
+  // 屏重演 — 用 CYD 上報嘅 filter 套返落 browse.json（同 CYD drawPage 同一數據源）
+  const body = $('#ec-body'), hdr = $('#ec-hdr'), foot = $('#ec-foot');
+  if (!hasData) {
+    body.innerHTML = '<div style="color:#555;text-align:center;margin-top:40%">未有報告<br><small style="color:#444">等 ESP32 v3.3 首次上線報告</small></div>';
+    hdr.innerHTML = '<span>—</span><span></span>';
+    foot.innerHTML = '<span></span><span></span>';
+  } else {
+    const dateLabel = cydStatus.date === 'ALL' ? '全部日子' : (cydStatus.date || '');
+    hdr.innerHTML = `<span>${cydStatus.district || '—'}</span><span>${dateLabel}</span>`;
+    foot.innerHTML = `<span>頁 ${(cydStatus.page || 0) + 1}/${cydStatus.pages || 1}</span><span>${(cydStatus.g || '').slice(11)}</span>`;
+    let rows = [];
+    if (espBrowse && espBrowse.r) {
+      rows = espBrowse.r.filter(r => {
+        const vd = (espBrowse.v[r[0]] || '').split('|')[1];
+        if (cydStatus.district && vd !== cydStatus.district) return false;
+        if (cydStatus.date !== 'ALL' && dateLabel && espBrowse.d[r[2]] !== dateLabel) return false;
+        return true;
+      });
+    }
+    if (rows.length === 0) {
+      body.innerHTML = '<div style="color:#555;text-align:center;margin-top:40%">呢個時段冇場</div>';
+    } else {
+      const totalPages = Math.max(1, Math.ceil(rows.length / 4));
+      const page = (cydStatus.page || 0) % totalPages;
+      const iconOf = si => (espBrowse.k || [])[si] || '•';
+      body.innerHTML = rows.slice(page * 4, page * 4 + 4).map(r => {
+        const [vi, si, di, sm, em, courts] = r;
+        const venue = (espBrowse.v[vi] || '').split('|')[0];
+        return `<div style="margin-bottom:12px">
+          <div style="color:#b5e853;font-size:11px">${iconOf(si)} ${espBrowse.d[di] || ''}</div>
+          <div style="color:#fff;font-size:13px;font-weight:600">${venue}</div>
+          <div style="color:#ffd75e;font-size:12px">${fmtMin(sm)} · ${courts} 場</div>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  // 歷史表
+  const rangeH = parseInt($('#ec-range').value);
+  const now = Date.now();
+  let h = (cydHistory && cydHistory.h) || [];
+  if (rangeH > 0) h = h.filter(x => now - new Date(x.ts).getTime() <= rangeH * 3600 * 1000);
+  const tb = $('#ec-table tbody');
+  tb.innerHTML = h.length === 0
+    ? '<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:20px">冇記錄</td></tr>'
+    : h.slice().reverse().map(x => `<tr>
+        <td>${x.hk || x.ts}</td>
+        <td>${x.district || ''}</td>
+        <td>${x.date === 'ALL' ? '全部日子' : (x.date || '')}</td>
+        <td>${(x.page || 0) + 1}/${x.pages || 1}</td>
+        <td>${x.line || ''}</td>
+        <td class="courts">${x.rows || 0}</td>
+      </tr>`).join('');
+}
+
+$('#ec-range').addEventListener('change', () => renderCyds());
+$('#ec-refresh').addEventListener('click', () => loadCyds(true));
+
+// ---------- ACTIVITY ----------
+let activityData = [];
+async function loadActivity() {
+  try {
+    const r = await fetch(`data/activity-prog.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    activityData = await r.json();
+  } catch (e) {
+    console.warn('⚠️ activity-prog.json 載入失敗: ' + e.message);
+    activityData = [];
+  }
+  const types = new Set();
+  activityData.forEach(x => {
+    for (const k of ['TC_PGM_NAME','TC_ACT_TYPE_NAME','TC_DISTRICT','TC_VENUE']) {
+      if (typeof x[k] === 'string') x[k] = x[k].trim();
+    }
+    if (x.TC_ACT_TYPE_NAME) types.add(x.TC_ACT_TYPE_NAME);
+  });
+  const tSel = $('#a-type');
+  [...types].sort().forEach(t => tSel.add(new Option(t, t)));
+  const aDate = $('#a-date');
+  aDate.min = hkToday();
+  if (!aDate.value) aDate.value = hkToday();
+  renderActivity();
+}
+
+function activityFilter() {
+  const q = $('#a-search').value.trim().toLowerCase();
+  const dist = $('#a-district').value;
+  const type = $('#a-type').value;
+  const date = $('#a-date').value;
+  const only = $('#a-only').checked;
+  return activityData.filter(x => {
+    if (dist && x.TC_DISTRICT !== dist) return false;
+    if (type && x.TC_ACT_TYPE_NAME !== type) return false;
+    if (date && (!x.PGM_START_DATE || x.PGM_START_DATE < date)) return false;
+    if (only && (parseInt(x.PLACES_LEFT || '0') <= 0)) return false;
+    if (q) {
+      const hay = ((x.TC_PGM_NAME||'') + ' ' + (x.TC_VENUE||'') + ' ' + (x.EN_PGM_NAME||'')).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderActivity() {
+  const rows = activityFilter();
+  const tbody = $('#a-table tbody');
+  tbody.innerHTML = '';
+  rows.slice(0, 500).forEach(x => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${x.ACTIVITY_NO||''}</td>
+      <td>${x.TC_PGM_NAME||''}</td>
+      <td>${x.TC_ACT_TYPE_NAME||''}</td>
+      <td>${x.TC_DISTRICT||''}</td>
+      <td>${x.PGM_START_DATE||''}</td>
+      <td>${x.PGM_END_DATE||''}</td>
+      <td>${x.TC_DAY||''}<br>${x.PGM_START_TIME||''}-${x.PGM_END_TIME||''}</td>
+      <td>${x.TC_VENUE||''}</td>
+      <td>$${x.FEE !== undefined && x.FEE !== null ? x.FEE : '—'}</td>
+      <td class="courts ${parseInt(x.PLACES_LEFT||'0') > 0 ? 'c3' : 'c0'}">${x.PLACES_LEFT !== undefined && x.PLACES_LEFT !== null ? x.PLACES_LEFT + '/' + (x.QUOTA ?? '—') : '—'}</td>
+      <td>${x.TC_TARGET_GRP||''}</td>`;
+    tbody.appendChild(tr);
+  });
+  const nLeft = rows.filter(x => parseInt(x.PLACES_LEFT||'0') > 0).length;
+  $('#a-stats').innerHTML = `<div class="stat"><b>${rows.length}</b><span>符合活動${rows.length > 500 ? '（顯示首 500）' : ''}</span></div>
+    <div class="stat"><b style="color:#2ea043">${nLeft}</b><span>仍有餘額</span></div>`;
+}
+
+// ---------- MAP ----------
+function courtColor(n) {
+  if (n <= 0) return '#f85149';
+  if (n <= 2) return '#f0b429';
+  if (n <= 5) return '#a5d6ff';
+  return '#2ea043';
+}
+
+function renderMap() {
+  const date = $('#m-date').value;
+  const only = $('#m-only').checked;
+  const time = $('#f-time').value || '00:00';
+  const activePeriods = PERIODS.filter(p => selPeriods.has(p.k));
+  const arr = all[currentSport] || [];
+  const byVenue = {};
+  arr.forEach(x => {
+    if (date && x.Available_Date !== date) return;
+    if (selDists.size > 0 && !selDists.has(x.District_Name_TC)) return;
+    const c = parseInt(x.Available_Courts || '0');
+    if (only && c <= 0) return;
+    // period + start-time filters（同設施 tab 一致）
+    if (activePeriods.length < PERIODS.length) {
+      const [hh, mm] = x.Session_Start_Time.split(':').map(Number);
+      const sm = hh * 60 + mm;
+      if (!activePeriods.some(p => sm >= p.from && sm < p.to)) return;
+    }
+    if (x.Session_Start_Time < time) return;
+    const lat = parseFloat(x.Venue_Latitude), lng = parseFloat(x.Venue_Longitude);
+    if (!lat || !lng) return;
+    const key = x.Venue_Name_TC + '|' + lat + '|' + lng;
+    if (!byVenue[key]) {
+      byVenue[key] = { name: x.Venue_Name_TC, dist: x.District_Name_TC, lat, lng, total: 0, count: 0, sessions: [] };
+    }
+    byVenue[key].total += c;
+    byVenue[key].count += 1;
+    if (byVenue[key].sessions.length < 8) {
+      byVenue[key].sessions.push(`${x.Session_Start_Time}-${x.Session_End_Time} (${c}場)`);
+    }
+  });
+
+  if (!mapObj) {
+    mapObj = L.map('map').setView([22.35, 114.15], 11);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap', maxZoom: 19
+    }).addTo(mapObj);
+    const mDate = $('#m-date');
+    mDate.min = hkToday();
+    if (!mDate.value) mDate.value = hkToday();
+  }
+  mapObj.eachLayer(l => { if (l instanceof L.CircleMarker) mapObj.removeLayer(l); });
+
+  const s = SPORTS[currentSport];
+  Object.values(byVenue).forEach(v => {
+    L.circleMarker([v.lat, v.lng], {
+      radius: 8 + Math.min(v.total * 2, 22),
+      color: '#0e1117', weight: 1,
+      fillColor: courtColor(v.total), fillOpacity: 0.8
+    }).bindPopup(`<b>${s.icon} ${v.name}</b><br>${v.dist}<br>可訂時段 ${v.count} 個 / 共 ${v.total} 場<br><small>${v.sessions.join('<br>')}</small>`).addTo(mapObj);
+  });
+}
+
+
+// ---------- SESSION HISTORY（放場記錄 14 日） ----------
+let sessionsData = null;
+
+async function loadSessions() {
+  const sel = $('#s-sport');
+  if (sel.options.length <= 1) {
+    Object.keys(SPORTS).forEach(k => sel.add(new Option(SPORTS[k].icon + ' ' + SPORTS[k].name, k)));
+  }
+  try {
+    const r = await fetch(`esp32/sessions.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    sessionsData = await r.json();
+    renderSessions();
+  } catch (e) {
+    console.warn('⚠️ sessions.json 載入失敗: ' + e.message);
+    sessionsData = { g: null, s: [] };
+  }
+}
+
+function sessionFilter() {
+  if (!sessionsData) return [];
+  const sport = $('#s-sport').value;
+  const status = $('#s-status').value;
+  const q = $('#s-search').value.trim().toLowerCase();
+  const dfrom = $('#s-dfrom').value;
+  const dto = $('#s-dto').value;
+  const periods = new Set([...document.querySelectorAll('#s-time-pills .pill.active')].map(b => b.dataset.p));
+  return sessionsData.s.filter(x => {
+    if (sport && x.sport !== sport) return false;
+    if (status && x.status !== status) return false;
+    if (q && !(x.v + ' ' + x.loc).toLowerCase().includes(q)) return false;
+    // 記錄時間 range（released 嗰日）
+    const rdate = (x.released || '').slice(0, 10);
+    if (dfrom && rdate && rdate < dfrom) return false;
+    if (dto && rdate && rdate > dto) return false;
+    // District 多選（OR）
+    if (sSelDists.size) {
+      const dist = VENUE_DIST[x.v] || '';
+      if (!dist || !sSelDists.has(dist)) return false;
+    }
+    // 早午晚（以場次開始時間 st 判定：早 <12:00、午 12-18、晚 >=18:00）
+    if (periods.size < 3 && x.st) {
+      const hh = parseInt(x.st, 10);
+      const p = hh < 12 ? 'am' : (hh < 18 ? 'pm' : 'eve');
+      if (!periods.has(p)) return false;
+    }
+    return true;
+  });
+}
+
+function renderSessions() {
+  if (!sessionsData) return;
+  const rows = sessionFilter();
+  const SPORT_ICONS = { badminton: '🏸', basketball: '🏀', volleyball: '🏐', tennis: '🎾', 'turf-soccer-pitch': '⚽' };
+  const EV = {
+    rel: (e) => `📈 ${e.t.slice(11)} 放場 ${e.c} 場`,
+    re:  (e) => `🔄 ${e.t.slice(11)} 再放 ${e.c} 場`,
+    chg: (e) => `📶 ${e.t.slice(11)} ${e.o}→${e.c} 場`,
+    ptake: (e) => `📉 ${e.t.slice(11)} 訂走 ${e.o - e.c} 場（剩 ${e.c}）`,
+    take: (e) => `🔴 ${e.t.slice(11)} 訂滿${e.alive != null ? ' · ⏱ 存活 ' + e.alive + ' 分鐘' : ''}`,
+  };
+  $('#s-table tbody').innerHTML = rows.slice(0, 500).map(x => {
+    const lastEv = x.events && x.events.length ? x.events[x.events.length - 1] : null;
+    const badge = x.status === 'taken' ? '🔴 已訂滿' : (x.status === 'released' ? '🟢 放場中' : 'ℹ️ 變動');
+    const tl = (x.events || []).map(e => EV[e.k] ? EV[e.k](e) : '').filter(Boolean).join('<br>');
+    return `
+      <tr>
+        <td>${SPORT_ICONS[x.sport] || ''} ${SPORTS[x.sport] ? SPORTS[x.sport].name : x.sport}</td>
+        <td>${x.v}<br><small>${x.loc || ''}</small></td>
+        <td>${x.d.slice(5)} ${weekdayShortCN(x.d)}<br><small>${x.st}-${x.en}</small></td>
+        <td>${badge}<br><small>再放 ×${x.reCount || 0}</small></td>
+        <td><small>${tl || '—'}</small></td>
+      </tr>`;
+  }).join('');
+  const nRel = rows.filter(x => x.status === 'released').length;
+  const nTaken = rows.filter(x => x.status === 'taken').length;
+  const alives = rows.map(x => x.alive).filter(v => v != null);
+  const avgAlive = alives.length ? Math.round(alives.reduce((a, b) => a + b, 0) / alives.length) : null;
+  $('#s-stats').innerHTML = `
+    <div class="stat"><b>${rows.length}</b><span>中途放場（365 日）</span></div>
+    <div class="stat"><b style="color:#2ea043">${nRel}</b><span>放場中</span></div>
+    <div class="stat"><b style="color:#f85149">${nTaken}</b><span>已訂滿</span></div>
+    <div class="stat"><b style="color:#f0b429">${avgAlive != null ? avgAlive + ' 分' : '—'}</b><span>平均存活</span></div>`;
+}
+
+function exportSessions() {
+  const rows = sessionFilter();
+  const hdrs = ['Sport','Venue','Location','Date','Start','End','Status','Count','ReleasedAt','TakenAt','AliveMin','ReReleases'];
+  const out = rows.map(x => [SPORTS[x.sport]?.name || x.sport, x.v, x.loc, x.d, x.st, x.en, x.status, x.count, x.released, x.taken, x.alive, x.reCount]);
+  download(`smartplay-sessions-${new Date().toISOString().slice(0,10)}.csv`, toCSV(out, hdrs));
+}
+
+$('#s-export').addEventListener('click', exportSessions);
+
+// ---------- EXPORT CSV ----------
+function toCSV(rows, headers) {
+  const esc = v => { const s = (v === null || v === undefined) ? '' : String(v); return '"' + s.replaceAll('"','""') + '"'; };
+  const lines = [headers.map(esc).join(',')];
+  rows.forEach(r => lines.push(r.map(esc).join(',')));
+  return lines.join('\n');
+}
+function download(name, content, type='text/csv;charset=utf-8') {
+  const blob = new Blob(['\ufeff' + content], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function exportFacility() {
+  const rows = facilityFilter();
+  const hdrs = ['Sport','District','Venue','FacilityType','Date','Start','End','Courts','Address','Phone'];
+  const out = rows.map(x => [SPORTS[x._sport]?.name||x._sport, x.District_Name_TC, x.Venue_Name_TC, x.Facility_Type_Name_TC, x.Available_Date, x.Session_Start_Time, x.Session_End_Time, x.Available_Courts, x.Venue_Address_TC, x.Venue_Phone_No]);
+  download(`smartplay-${currentSport}-${new Date().toISOString().slice(0,10)}.csv`, toCSV(out, hdrs));
+}
+function exportActivity() {
+  const rows = activityFilter();
+  const hdrs = ['ActivityNo','Name','Type','District','Start','End','Day','Time','Venue','Fee','PlacesLeft','Quota','Target'];
+  const out = rows.map(x => [x.ACTIVITY_NO, x.TC_PGM_NAME, x.TC_ACT_TYPE_NAME, x.TC_DISTRICT, x.PGM_START_DATE, x.PGM_END_DATE, x.TC_DAY, x.PGM_START_TIME+'-'+x.PGM_END_TIME, x.TC_VENUE, x.FEE, x.PLACES_LEFT, x.QUOTA, x.TC_TARGET_GRP]);
+  download(`smartplay-activities-${new Date().toISOString().slice(0,10)}.csv`, toCSV(out, hdrs));
+}
+
+// ---------- EVENTS ----------
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById('panel-' + b.dataset.tab).classList.add('active');
+  if (b.dataset.tab === 'map') setTimeout(renderMap, 50);
+  if (b.dataset.tab === 'activity' && activityData.length === 0) loadActivity();
+  if (b.dataset.tab === 'changes' && changesData === null) loadChanges();
+  if (b.dataset.tab === 'esp' && espEve === null) loadEspFeeds();
+  if (b.dataset.tab === 'esp') loadCyds();
+  if (b.dataset.tab === 'session' && sessionsData === null) loadSessions();
+});
+['#f-search','#f-time'].forEach(s => $(s).addEventListener('input', () => { renderFacility(); renderMap(); }));
+$('#f-only').addEventListener('change', renderFacility);
+$('#f-export').addEventListener('click', exportFacility);
+['#c-sport','#c-kind','#c-search'].forEach(s => $(s).addEventListener('input', renderChanges));
+$('#c-export').addEventListener('click', exportChanges);
+['#a-search','#a-district','#a-type','#a-date'].forEach(s => $(s).addEventListener('input', renderActivity));
+$('#a-only').addEventListener('change', () => { saveFilters(); renderActivity(); });
+$('#a-export').addEventListener('click', exportActivity);
+$('#m-only').addEventListener('change', renderMap);
+$('#m-refresh').addEventListener('click', renderMap);
+$('#m-date').addEventListener('change', renderMap);
+
+// ---------- NEW-DATA POLL（meta.json version check + update banner） ----------
+let myMetaUtc = null;          // page load 時嘅版本
+let dismissedUtc = null;       // 用戶閂咗 banner 時嘅版本 — 同版本唔再彈
+const POLL_MS = 2 * 60 * 1000; // 2 分鐘
+
+async function pollMeta() {
+  if (document.hidden) return;                       // 背景 tab 慳資源
+  try {
+    const r = await fetch('data/meta.json', { cache: 'no-store' });
+    if (!r.ok) return;
+    const meta = await r.json();
+    if (!meta.generated_utc) return;
+    if (myMetaUtc === null) { myMetaUtc = meta.generated_utc; return; }  // first read = baseline
+    if (meta.generated_utc !== myMetaUtc && meta.generated_utc !== dismissedUtc) {
+      const t = new Date(meta.generated_utc);
+      $('#ub-time').textContent = t.toLocaleTimeString('zh-HK', { hour: '2-digit', minute: '2-digit', hour12: false });
+      $('#update-banner').classList.add('show');
+    }
+  } catch (e) { /* 靜默 — poll 失敗唔好嘈 */ }
+}
+setInterval(pollMeta, POLL_MS);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pollMeta(); });
+$('#ub-refresh').onclick = () => location.reload();
+$('#ub-dismiss').onclick = () => {
+  // 記低目前最新版本，同一版本唔再煩
+  fetch('data/meta.json', { cache: 'no-store' }).then(r => r.json()).then(m => { dismissedUtc = m.generated_utc; }).catch(() => {});
+  $('#update-banner').classList.remove('show');
+};
+
+loadAll();
+</script>
+</body>
+</html>
