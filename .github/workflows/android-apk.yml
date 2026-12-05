@@ -1,9 +1,11 @@
 name: Build Android APK
 
 # Builds and unit-tests the PlayFinder Android app on every change that
-# touches it. The signed release bundle is produced separately (see
-# docs/designs/2026-11-26-playfinder-android-plan.md, Task 14) because it
-# needs the upload keystore, which is never committed.
+# touches it. [#308 D4] A signed release APK is also built here, but only
+# when the real keystore is available as repo secrets (KEYSTORE_B64 /
+# KEYSTORE_PASS / KEY_ALIAS / KEY_PASS); without them only the debug APK is
+# produced and a BLOCKED note is written. The throwaway-keystore release
+# smoke test below still exercises R8 / resource shrinking.
 
 on:
   push:
@@ -95,3 +97,51 @@ jobs:
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 7
+
+      # [#308 D4] Signed release APK — only when the real keystore is
+      # available as repo secrets. No keystore → debug APK only + BLOCKED
+      # note below. Secrets are named only, never printed.
+      - name: Check signing secrets
+        id: signing
+        run: |
+          if [ -n "${{ secrets.KEYSTORE_B64 }}" ] && [ -n "${{ secrets.KEYSTORE_PASS }}" ] && [ -n "${{ secrets.KEY_ALIAS }}" ] && [ -n "${{ secrets.KEY_PASS }}" ]; then
+            echo "has_keystore=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_keystore=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Signed release APK
+        if: steps.signing.outputs.has_keystore == 'true'
+        working-directory: android
+        env:
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+        run: |
+          echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > release-signing.jks
+          printf 'storeFile=release-signing.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KEYSTORE_PASS" "$KEY_ALIAS" "$KEY_PASS" > keystore.properties
+          ./gradlew --no-daemon assembleRelease
+
+      - name: Upload signed release APK
+        if: steps.signing.outputs.has_keystore == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playfinder-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Remove signing material
+        if: always() && steps.signing.outputs.has_keystore == 'true'
+        working-directory: android
+        run: rm -f keystore.properties release-signing.jks
+
+      - name: Signing BLOCKED note
+        if: steps.signing.outputs.has_keystore == 'false'
+        run: |
+          {
+            echo "### BLOCKED — signed release APK"
+            echo "未設定 keystore secrets（`KEYSTORE_B64`／`KEYSTORE_PASS`／`KEY_ALIAS`／`KEY_PASS`），只出 debug APK。"
+            echo "等 Teddy 提供 keystore 後加做 repo secret，再跑 workflow 就會出 signed release APK（IamTeddy #308）。"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "BLOCKED: no keystore secrets — debug APK only (IamTeddy #308)"

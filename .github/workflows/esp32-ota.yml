@@ -1,5 +1,7 @@
 name: ESP32 OTA Build
 
+# [#308 D4] 呢條 workflow 同時係 #140 嗰 list 嘅「ESP32 Firmware」＋「ESP32 OTA」——
+# 編譯 .ino → .bin 上 Release esp32-fw → 更新 firmware.json（OTA manifest）。
 # 兩塊板嘅 firmware 自動編譯：
 #   - smartplay_live_esp32.ino（notifier）
 #   - smartplay_live_cyd.ino（CYD 觸屏）
@@ -12,6 +14,7 @@ on:
   push:
     paths:
       - 'esp32/*.ino'
+      - '.github/workflows/esp32-ota.yml'
     branches: [main]
   workflow_dispatch:
 

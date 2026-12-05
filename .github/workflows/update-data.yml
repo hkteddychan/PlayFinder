@@ -7,6 +7,11 @@ name: Deploy Pages
 on:
   push:
     branches: [main]
+    paths:
+      - 'web/**'
+      - 'data/**'
+      - 'esp32/**'
+      - '.github/workflows/update-data.yml'
   workflow_dispatch:          # 手動觸發
 
 permissions:

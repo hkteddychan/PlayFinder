@@ -1,0 +1,67 @@
+name: Deploy Worker
+
+# [#308 D4] Deploy the Cloudflare Worker (smartplay-live-mirror) from worker/
+# via Actions. Runs on push to worker/** or manual dispatch. The deploy
+# credential is the repo secret CLOUDFLARE_API_TOKEN (the value lives in
+# Infisical Main prod under the same name; only the name is written here).
+# Worker runtime secrets (GITHUB_PAT / RUN_KEY / TG_BOT_TOKEN) already live on
+# the Cloudflare side and are NOT touched here — wrangler deploy preserves
+# them. If the token secret is missing, the workflow writes a BLOCKED note
+# instead of failing: deploy then waits for the secret to be added.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'worker/**'
+      - '.github/workflows/worker-deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check deploy secret
+        id: deploy-secret
+        run: |
+          if [ -n "${{ secrets.CLOUDFLARE_API_TOKEN }}" ]; then
+            echo "has_token=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_token=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.deploy-secret.outputs.has_token == 'true'
+        with:
+          node-version: '20'
+
+      - name: Wrangler deploy
+        if: steps.deploy-secret.outputs.has_token == 'true'
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx -y wrangler@4 deploy
+
+      - name: Smoke check /health
+        if: steps.deploy-secret.outputs.has_token == 'true'
+        run: |
+          curl -fsS --max-time 30 https://smartplay-live-mirror.teddy-spot.workers.dev/health
+
+      - name: Deploy BLOCKED note
+        if: steps.deploy-secret.outputs.has_token == 'false'
+        run: |
+          {
+            echo "### BLOCKED — worker deploy"
+            echo "未設定 repo secret \`CLOUDFLARE_API_TOKEN\`（Infisical Main prod 有同名變數），worker 未 deploy。"
+            echo "加咗 secret 之後手動 dispatch 呢個 workflow 就會 deploy（IamTeddy #308）。"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "BLOCKED: no CLOUDFLARE_API_TOKEN repo secret — worker not deployed (IamTeddy #308)"
