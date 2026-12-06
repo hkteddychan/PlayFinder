@@ -6,6 +6,15 @@ name: Build Android APK
 # KEYSTORE_PASS / KEY_ALIAS / KEY_PASS); without them only the debug APK is
 # produced and a BLOCKED note is written. The throwaway-keystore release
 # smoke test below still exercises R8 / resource shrinking.
+#
+# [#27] This is now the single Android pipeline. On a push to main (or a
+# manual dispatch on main) the debug APK built here is published straight to
+# the stable Release tag `app-debug`, so the download link
+# `releases/latest/download/app-debug.apk` always serves the newest build.
+# The old android-apk-release.yml was merged in: the same push used to run
+# gradle twice (once here, once there). The publish job reuses the artifact
+# from the build job above and therefore only ever runs after the unit
+# tests have passed.
 
 on:
   push:
@@ -34,25 +43,28 @@ on:
 permissions:
   contents: read
 
+# cancel-in-progress: false — the publish job writes the stable Release
+# tag `app-debug`; cancelling a run mid-publish could leave the tag/asset
+# torn. (This was `true` back when the workflow only built artifacts.)
 concurrency:
   group: android-apk-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v4
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
 
       - name: Gradle cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
             ~/.gradle/caches
@@ -60,6 +72,7 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-${{ runner.os }}-
 
+      # 測試先行：單測失敗，APK 唔會出，publish job 亦唔會行。
       - name: Unit tests
         working-directory: android
         run: ./gradlew --no-daemon testDebugUnitTest
@@ -68,11 +81,18 @@ jobs:
         working-directory: android
         run: ./gradlew --no-daemon assembleDebug
 
+      # [#25] SHA256 checksum 隨 APK 一齊 publish，用戶可以 sha256sum -c 驗檔。
+      - name: SHA256 checksum
+        working-directory: android/app/build/outputs/apk/debug
+        run: |
+          sha256sum app-debug.apk > app-debug.apk.sha256
+          cat app-debug.apk.sha256
+
       - name: Upload APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: playfinder-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/app-debug.*
           if-no-files-found: error
           retention-days: 14
 
@@ -91,7 +111,7 @@ jobs:
           rm -f keystore.properties ci-smoke.jks
 
       - name: Upload release bundle (unsigned artifact of the smoke test)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: playfinder-release-aab-smoke
           path: android/app/build/outputs/bundle/release/app-release.aab
@@ -124,7 +144,7 @@ jobs:
 
       - name: Upload signed release APK
         if: steps.signing.outputs.has_keystore == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: playfinder-release-apk
           path: android/app/build/outputs/apk/release/app-release.apk
@@ -145,3 +165,40 @@ jobs:
             echo "等 Teddy 提供 keystore 後加做 repo secret，再跑 workflow 就會出 signed release APK（IamTeddy #308）。"
           } >> "$GITHUB_STEP_SUMMARY"
           echo "BLOCKED: no keystore secrets — debug APK only (IamTeddy #308)"
+
+  # [#27] Publish the debug APK built above to the stable Release tag.
+  # Single gradle build per push: this job only downloads the artifact and
+  # uploads it — no second checkout/gradle run. Runs only for pushes to
+  # main and manual dispatches on main, never for pull_request events.
+  # contents: write is scoped to this job alone (the build job stays read).
+  publish:
+    needs: build
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download APK artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: playfinder-debug-apk
+          path: apk
+
+      - name: Publish to stable Release tag (app-debug)
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          tag_name: app-debug
+          name: PlayFinder debug APK
+          body: |
+            PlayFinder（SmartPLAY Live）Android debug APK — 自動更新。
+
+            - 下載：下方 `app-debug.apk`
+            - 穩定連結：`releases/latest/download/app-debug.apk`
+            - 驗證：下埋 `app-debug.apk.sha256`，行 `sha256sum -c app-debug.apk.sha256`，應該出 `app-debug.apk: OK`
+            - debug 簽名，僅供側載測試；安裝時允許「未知來源」
+          files: |
+            apk/app-debug.apk
+            apk/app-debug.apk.sha256
+          make_latest: true

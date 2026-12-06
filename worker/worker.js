@@ -903,6 +903,22 @@ async function mirror(env, hkMin) {
   return newCommit.sha;
 }
 
+// [#28] RUN_KEY／REPORT_KEY 比較改 timing-safe：雙方 SHA-256 之後逐 byte 比對。
+// 固定 32 byte、唔會因長度或內容提早 return（等效 crypto.subtle.timingSafeEqual，
+// 但只用標準 API，任何 runtime 都得）。hash 亦順便唔會洩漏 key 長度。
+async function keyOk(provided, expected) {
+  if (!expected) return false;
+  const enc = new TextEncoder();
+  const [pd, ed] = await Promise.all([
+    crypto.subtle.digest('SHA-256', enc.encode(provided || '')),
+    crypto.subtle.digest('SHA-256', enc.encode(expected)),
+  ]);
+  const a = new Uint8Array(pd), b = new Uint8Array(ed);
+  let diff = 0;
+  for (let i = 0; i < 32; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+
 export default {
   async scheduled(controller, env, ctx) {
     const cron = controller.cron;
@@ -925,11 +941,24 @@ export default {
         headers: { 'Content-Type': 'application/json' },
       });
     }
+    if (url.pathname === '/') {
+      // #309 d3：根路徑回 200（之前跌入尾部 404；/health 以外嘅健康檢查用）
+      return new Response(JSON.stringify({
+        ok: true,
+        service: 'smartplay-live-mirror',
+        version: 'v2',
+        time: new Date().toISOString(),
+        endpoints: ['/health', '/run', '/esp/report'],
+      }), {
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
     if (url.pathname === '/tg-test') {
       // 驗證 TG secret + thread 發送 — 返回 getMe + sendMessage 結果（診斷用）
       // 🔒 audit fix 2026-11-12：加 RUN_KEY auth（之前無鎖，任何人 GET 觸發 TG message + bot username 偵察）
-      const key = url.searchParams.get('key') || request.headers.get('x-run-key') || '';
-      if (!env.RUN_KEY || key !== env.RUN_KEY) return new Response('unauthorized', { status: 401 });
+      // [#28] 改 header-only（?key= 會入 CDN／access log）＋ timing-safe 比較（keyOk）
+      const key = request.headers.get('x-run-key') || '';
+      if (!env.RUN_KEY || !(await keyOk(key, env.RUN_KEY))) return new Response('unauthorized', { status: 401 });
       const me = await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/getMe`).then(r => r.json()).catch(e => ({ err: e.message }));
       const sm = await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/sendMessage`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -938,9 +967,10 @@ export default {
       return new Response(JSON.stringify({ bot: me.ok ? me.result.username : me, send: sm.ok ? { delivered: true, mid: sm.result.message_id, thread: sm.result.message_thread_id } : sm }), { headers: { 'Content-Type': 'application/json' } });
     }
     if (url.pathname === '/run') {
-      // manual trigger — bypasses window gate (testing / catch-up); requires secret key
-      const key = url.searchParams.get('key') || request.headers.get('x-run-key') || '';
-      if (!env.RUN_KEY || key !== env.RUN_KEY) return new Response('unauthorized', { status: 401 });
+      // manual trigger — bypasses window gate (testing / catch-up)
+      // [#28] auth 改 header-only（x-run-key；?key= 已移除—query 會入 log）＋ timing-safe 比較
+      const key = request.headers.get('x-run-key') || '';
+      if (!env.RUN_KEY || !(await keyOk(key, env.RUN_KEY))) return new Response('unauthorized', { status: 401 });
       const d = new Date(Date.now() + 8 * 3600 * 1000);
       const hkMin = d.getUTCHours() * 60 + d.getUTCMinutes();
       ctx.waitUntil(mirror(env, hkMin).then(r => console.log('manual done:', r)).catch(e => console.error('manual failed:', e)));
@@ -948,9 +978,10 @@ export default {
     }
     if (url.pathname === '/esp/report' && request.method === 'POST') {
       // sync await — fetch handler waitUntil 喺呢個 account 被早斬（/run 同款問題），GitHub PUT 會死
-      // 🔒 audit fix 2026-11-12：加 device key auth（ESP32 帶 ?key=，防偽造報告寫入 repo）
-      const key = url.searchParams.get('key') || request.headers.get('x-device-key') || '';
-      if (!env.RUN_KEY || key !== env.RUN_KEY) return new Response('unauthorized', { status: 401 });
+      // 🔒 audit fix 2026-11-12：加 device key auth（ESP32 帶 key，防偽造報告寫入 repo）
+      // [#28] 改 header-only（x-device-key；?key= 已移除—query 會入 log）＋ timing-safe 比較
+      const key = request.headers.get('x-device-key') || '';
+      if (!env.RUN_KEY || !(await keyOk(key, env.RUN_KEY))) return new Response('unauthorized', { status: 401 });
       const ok = await handleEspReport(env, request).catch(e => ({ err: e.message }));
       return new Response(JSON.stringify({ ok: !ok || !ok.err ? true : false, ...ok }), { headers: { 'Content-Type': 'application/json' } });
     }

@@ -479,6 +479,10 @@ footer a:hover { text-decoration: underline; }
              style="display:inline-block;background:#fff;color:#0a7a35;font-weight:700;font-size:15px;padding:12px 26px;border-radius:10px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)">
             ⬇️ 下載 APK
           </a>
+          <button id="share-app" type="button" aria-label="分享 PlayFinder（用手機原生分享，或複製下載連結）"
+             style="display:inline-block;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:15px;padding:12px 22px;border-radius:10px;border:2px solid rgba(255,255,255,.55);cursor:pointer">
+            📤 分享
+          </button>
         </div>
       </div>
       <div style="padding:20px 24px">
@@ -1424,8 +1428,8 @@ function renderChanges() {
     const tr = document.createElement('tr');
     tr.innerHTML = `<td><span class="tag sport">${s.icon} ${s.name}</span></td>
       <td>${dateLabel}</td>
-      <td>${x.venue}</td>
-      <td>${x.loc || ''}</td>
+      <td>${esc(x.venue)}</td>
+      <td>${esc(x.loc || '')}</td>
       <td>${fmtMin(x.sm)}-${fmtMin(x.em)}</td>
       <td class="courts ${cls}">${changeHtml}</td>`;
     tbody.appendChild(tr);
@@ -1774,7 +1778,7 @@ function renderSessions() {
     return `
       <tr>
         <td>${SPORT_ICONS[x.sport] || ''} ${SPORTS[x.sport] ? SPORTS[x.sport].name : x.sport}</td>
-        <td>${x.v}<br><small>${x.loc || ''}</small></td>
+        <td>${esc(x.v)}<br><small>${esc(x.loc || '')}</small></td>
         <td>${x.d.slice(5)} ${weekdayShortCN(x.d)}<br><small>${x.st}-${x.en}</small></td>
         <td>${badge}<br><small>再放 ×${x.reCount || 0}</small></td>
         <td><small>${tl || '—'}</small></td>
@@ -1894,6 +1898,28 @@ $('#ub-dismiss').onclick = () => {
 };
 
 loadAll();
+
+// ============================================================
+// 📤 PlayFinder 分享 — Web Share API（手機原生），fallback 複製 link
+// ============================================================
+const APP_URL = 'https://hkteddychan.github.io/smartplay-live/';
+const APK_URL = 'https://github.com/hkteddychan/smartplay-live/releases/latest/download/app-debug.apk';
+async function shareApp(btn) {
+  const data = { title: 'PlayFinder — SmartPLAY Live 官方 Android App', text: '康文署場地餘額即時偵測，免費下載 PlayFinder：', url: APK_URL };
+  try {
+    if (navigator.share) { await navigator.share(data); return; }
+    throw new Error('unsupported');
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;  // 用戶取消原生 share，唔好嘈
+    try {
+      await navigator.clipboard.writeText(data.text + ' ' + APK_URL);
+      const t = btn.textContent; btn.textContent = '✅ 已複製'; btn.disabled = true;
+      setTimeout(() => { btn.textContent = t; btn.disabled = false; }, 1600);
+    } catch (_) { /* clipboard 都拒絕 — 無計，静默 */ }
+  }
+}
+const shareBtn = document.getElementById('share-app');
+if (shareBtn) shareBtn.addEventListener('click', () => shareApp(shareBtn));
 </script>
 </body>
 </html>

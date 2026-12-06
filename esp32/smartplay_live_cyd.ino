@@ -74,10 +74,12 @@ const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";
 static const char* URL_REPORT = "https://smartplay-live-mirror.teddy-spot.workers.dev/esp/report";
 
 // 🔒 audit fix 2026-11-12：/esp/report 而家要 device key（同 RUN_KEY 一致）— build 時用 -DREPORT_KEY= 帶入
+// [#28] auth 改經 x-device-key header：?key= 已喺 worker 移除（query 會入 CDN／access log），
+// key 唔可以再出現喺 URL。
 #ifndef REPORT_KEY
 #define REPORT_KEY ""   // build flag -DREPORT_KEY 提供 (quote escaped)
 #endif
-static String reportUrl() { return String(URL_REPORT) + "?key=" + REPORT_KEY; }
+static String reportUrl() { return String(URL_REPORT); }
 
 const unsigned long BROWSE_REFRESH_MS = 3UL * 60 * 1000;   // browse.json 每 3min 重拉（mirror */2 加密後）
 const unsigned long EVE_POLL_MS       = 3UL * 60 * 1000;    // changes-eve poll
@@ -346,6 +348,7 @@ void reportScreen() {
   http.begin(reportUrl());
   http.setTimeout(10000);
   http.addHeader("Content-Type", "application/json");
+  http.addHeader("x-device-key", REPORT_KEY);   // [#28] auth 經 header，key 唔入 URL
   http.setUserAgent("SmartPlayLive-ESP32/3.3");
   int code = http.POST(payload);
   if (code != 200) Serial.printf("[REPORT] HTTP %d\n", code);
