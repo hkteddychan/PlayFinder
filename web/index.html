@@ -1432,8 +1432,8 @@ function renderChanges() {
     const tr = document.createElement('tr');
     tr.innerHTML = `<td><span class="tag sport">${s.icon} ${s.name}</span></td>
       <td>${dateLabel}</td>
-      <td>${x.venue}</td>
-      <td>${x.loc || ''}</td>
+      <td>${esc(x.venue)}</td>
+      <td>${esc(x.loc || '')}</td>
       <td>${fmtMin(x.sm)}-${fmtMin(x.em)}</td>
       <td class="courts ${cls}">${changeHtml}</td>`;
     tbody.appendChild(tr);
@@ -1782,7 +1782,7 @@ function renderSessions() {
     return `
       <tr>
         <td>${SPORT_ICONS[x.sport] || ''} ${SPORTS[x.sport] ? SPORTS[x.sport].name : x.sport}</td>
-        <td>${x.v}<br><small>${x.loc || ''}</small></td>
+        <td>${esc(x.v)}<br><small>${esc(x.loc || '')}</small></td>
         <td>${x.d.slice(5)} ${weekdayShortCN(x.d)}<br><small>${x.st}-${x.en}</small></td>
         <td>${badge}<br><small>再放 ×${x.reCount || 0}</small></td>
         <td><small>${tl || '—'}</small></td>
