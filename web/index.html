@@ -130,6 +130,7 @@ footer a:hover { text-decoration: underline; }
     <button class="tab" data-tab="activity">🏊 活動搜尋</button>
       <button class="tab" data-tab="session">📜 放場記錄</button>
       <button class="tab" data-tab="analyze">📊 放場分析</button>
+      <button class="tab" data-tab="apps">📱 Apps</button>
   </div>
 
   <!-- ============ FACILITY TAB ============ -->
@@ -448,6 +449,47 @@ footer a:hover { text-decoration: underline; }
       <h3 style="margin:0 0 6px;font-size:14px">⏰ 搶場大戰 — 07:00-07:30 day-7 開賣實錄</h3>
       <div class="hint" style="margin-bottom:8px">每日朝早 07:00（智方便）/ 07:15（一般）day-7 開賣 — 記錄頭 35 分鐘每 2 分鐘邊個場被搶走幾多（時間序 = 預訂先後次序）</div>
       <div id="an-grab">⏳ 載入中…</div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-apps">
+    <div class="card" style="padding:0;overflow:hidden;margin-bottom:18px">
+      <div style="background:linear-gradient(135deg,var(--green),#0a7a35);padding:28px 24px;color:#fff">
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+          <div style="font-size:52px;line-height:1;background:rgba(255,255,255,.15);border-radius:16px;padding:10px 14px">🏸</div>
+          <div style="flex:1;min-width:220px">
+            <h2 style="font-size:22px;font-weight:700;margin-bottom:4px">PlayFinder</h2>
+            <div style="font-size:14px;opacity:.9">SmartPLAY Live 官方 Android App · 康文署場地餘額即時偵測</div>
+            <div style="font-size:12px;opacity:.75;margin-top:6px">Android 8.0+ · debug 版本 · 自動更新（每次改動重新發佈）</div>
+          </div>
+          <a href="https://github.com/hkteddychan/smartplay-live/releases/latest/download/app-debug.apk" target="_blank" rel="noopener"
+             style="display:inline-block;background:#fff;color:#0a7a35;font-weight:700;font-size:15px;padding:12px 26px;border-radius:10px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)">
+            ⬇️ 下載 APK
+          </a>
+        </div>
+      </div>
+      <div style="padding:20px 24px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:16px">
+          <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px">
+            <div style="font-size:20px;margin-bottom:6px">🔔</div>
+            <b style="font-size:14px">放場即時通知</b>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px">ESP32 每 90 秒 poll 嘅偵測 feed，有場放出即刻提示</div>
+          </div>
+          <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px">
+            <div style="font-size:20px;margin-bottom:6px">🏊</div>
+            <b style="font-size:14px">全港康文署場地</b>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px">體育館、泳池、活動室餘額一覽，同網頁版數據同步</div>
+          </div>
+          <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px">
+            <div style="font-size:20px;margin-bottom:6px">📊</div>
+            <b style="font-size:14px">放場統計</b>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px">執雞雷達、搶場大戰時間序，掌握開賣節奏</div>
+          </div>
+        </div>
+        <div class="hint" style="border-left:3px solid var(--yellow);padding-left:10px">
+          📲 <b>安裝須知（sideload）</b>：下載後打開 APK，Android 會問是否允許安裝「未知來源」App — 揀允許（只限呢個 App）→ 繼續安裝。debug 簽名僅供測試，正式簽名版等 keystore 後推出。
+        </div>
+      </div>
     </div>
   </div>
 
