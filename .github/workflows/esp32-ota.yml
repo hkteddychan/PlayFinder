@@ -31,7 +31,9 @@ jobs:
         run: |
           curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh | BINDIR=/usr/local/bin sh
           arduino-cli core update-index
-          arduino-cli core install esp32:esp32
+          arduino-cli core install esp32:esp32@3.3.2
+          # ↑ pin 版本：core 4.0.0 剷走咗 VSPI_HOST，TFT_eSPI 2.5.43（最新版）未跟 → Build CYD 爆。
+          #   升級 core 前要先確認 TFT_eSPI 支援。
 
       - name: Install libs
         run: |
@@ -92,7 +94,10 @@ jobs:
           cp esp32/smartplay_live_cyd.ino build/cyd/cyd.ino
           # 🔒 audit fix：REPORT_KEY 經 build flag 帶入（secret 唔入 source）
           arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs \
-            --build-property "compiler.cpp.extra_flags=-DREPORT_KEY='\"${{ secrets.REPORT_KEY }}\"'" \
+          # [#28 後續] REPORT_KEY 一定要係 C string literal：之前 -DREPORT_KEY='"…"' 個單引號
+          # 會令 macro 變 multi-char literal（int），addHeader(..., REPORT_KEY) 對 int 冇得轉 String
+          # → Build CYD 失敗（本地 arduino-cli 重現實證）。去走單引號，g++ 收 -DREPORT_KEY="…"。
+            --build-property "compiler.cpp.extra_flags=-DREPORT_KEY=\"${{ secrets.REPORT_KEY }}\"" \
             --output-dir dist build/cyd --warnings none
           cp dist/cyd.ino.bin dist/cyd.bin
 
