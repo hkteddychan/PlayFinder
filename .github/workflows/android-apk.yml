@@ -81,11 +81,18 @@ jobs:
         working-directory: android
         run: ./gradlew --no-daemon assembleDebug
 
+      # [#25] SHA256 checksum 隨 APK 一齊 publish，用戶可以 sha256sum -c 驗檔。
+      - name: SHA256 checksum
+        working-directory: android/app/build/outputs/apk/debug
+        run: |
+          sha256sum app-debug.apk > app-debug.apk.sha256
+          cat app-debug.apk.sha256
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: playfinder-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/app-debug.*
           if-no-files-found: error
           retention-days: 14
 
@@ -189,6 +196,9 @@ jobs:
 
             - 下載：下方 `app-debug.apk`
             - 穩定連結：`releases/latest/download/app-debug.apk`
+            - 驗證：下埋 `app-debug.apk.sha256`，行 `sha256sum -c app-debug.apk.sha256`，應該出 `app-debug.apk: OK`
             - debug 簽名，僅供側載測試；安裝時允許「未知來源」
-          files: apk/app-debug.apk
+          files: |
+            apk/app-debug.apk
+            apk/app-debug.apk.sha256
           make_latest: true
