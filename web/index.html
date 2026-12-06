@@ -11,6 +11,10 @@
 <meta property="og:title" content="SmartPLAY Live — 康文署場地即時餘額">
 <meta property="og:description" content="全港康文署場地餘額即時鏡像＋放場偵測。PlayFinder Android App 免費下載：">
 <meta property="og:url" content="https://hkteddychan.github.io/smartplay-live/">
+<meta property="og:image" content="https://hkteddychan.github.io/smartplay-live/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PlayFinder — SmartPLAY Live 官方 Android App，康文署場地餘額即時偵測，APK 免費下載">
 <meta property="og:locale" content="zh_HK">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="SmartPLAY Live — 康文署場地即時餘額">
@@ -479,6 +483,10 @@ footer a:hover { text-decoration: underline; }
              style="display:inline-block;background:#fff;color:#0a7a35;font-weight:700;font-size:15px;padding:12px 26px;border-radius:10px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)">
             ⬇️ 下載 APK
           </a>
+          <button id="share-app" type="button" aria-label="分享 PlayFinder（用手機原生分享，或複製下載連結）"
+             style="display:inline-block;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:15px;padding:12px 22px;border-radius:10px;border:2px solid rgba(255,255,255,.55);cursor:pointer">
+            📤 分享
+          </button>
         </div>
       </div>
       <div style="padding:20px 24px">
@@ -1894,6 +1902,28 @@ $('#ub-dismiss').onclick = () => {
 };
 
 loadAll();
+
+// ============================================================
+// 📤 PlayFinder 分享 — Web Share API（手機原生），fallback 複製 link
+// ============================================================
+const APP_URL = 'https://hkteddychan.github.io/smartplay-live/';
+const APK_URL = 'https://github.com/hkteddychan/smartplay-live/releases/latest/download/app-debug.apk';
+async function shareApp(btn) {
+  const data = { title: 'PlayFinder — SmartPLAY Live 官方 Android App', text: '康文署場地餘額即時偵測，免費下載 PlayFinder：', url: APK_URL };
+  try {
+    if (navigator.share) { await navigator.share(data); return; }
+    throw new Error('unsupported');
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;  // 用戶取消原生 share，唔好嘈
+    try {
+      await navigator.clipboard.writeText(data.text + ' ' + APK_URL);
+      const t = btn.textContent; btn.textContent = '✅ 已複製'; btn.disabled = true;
+      setTimeout(() => { btn.textContent = t; btn.disabled = false; }, 1600);
+    } catch (_) { /* clipboard 都拒絕 — 無計，静默 */ }
+  }
+}
+const shareBtn = document.getElementById('share-app');
+if (shareBtn) shareBtn.addEventListener('click', () => shareApp(shareBtn));
 </script>
 </body>
 </html>
