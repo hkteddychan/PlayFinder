@@ -14,8 +14,8 @@
 
 | consumer | 舊 URL | 新 URL（過渡期先試） |
 |---|---|---|
-| Web（web/index.html） | `data/...`、`esp32/...`（相對，Pages 由 main deploy） | `https://raw.githubusercontent.com/hkteddychan/smartplay-live/data/...` |
-| ESP32 firmware | `https://hkteddychan.github.io/smartplay-live/esp32/...` | `https://raw.githubusercontent.com/hkteddychan/smartplay-live/data/esp32/...` |
+| Web（web/index.html） | `data/...`、`esp32/...`（相對，Pages 由 main deploy） | `https://raw.githubusercontent.com/hkteddychan/play-finder/data/...` |
+| ESP32 firmware | `https://hkteddychan.github.io/play-finder/esp32/...` | `https://raw.githubusercontent.com/hkteddychan/play-finder/data/esp32/...` |
 
 - 兩邊都先試新（data branch），404／CORS 失敗回落舊（main/github.io）。
 - firmware.json、OTA bin 唔搬（喺 Releases／gh-pages），仍由 github.io 讀。

@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Play Finder — 康文署場地即時餘額</title>
 <meta name="description" content="全港康文署體育館／泳池場地餘額即時鏡像＋放場偵測＋Play Finder Android App 下載。">
-<link rel="canonical" href="https://hkteddychan.github.io/smartplay-live/">
+<link rel="canonical" href="https://hkteddychan.github.io/play-finder/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Play Finder">
 <meta property="og:title" content="Play Finder — 康文署場地即時餘額">
 <meta property="og:description" content="全港康文署場地餘額即時鏡像＋放場偵測。Play Finder Android App 免費下載：">
-<meta property="og:url" content="https://hkteddychan.github.io/smartplay-live/">
+<meta property="og:url" content="https://hkteddychan.github.io/play-finder/">
 <meta property="og:locale" content="zh_HK">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Play Finder — 康文署場地即時餘額">
@@ -474,7 +474,7 @@ footer a:hover { text-decoration: underline; }
             <div style="font-size:14px;opacity:.9">Play Finder 官方 Android App · 康文署場地餘額即時偵測</div>
             <div style="font-size:12px;opacity:.75;margin-top:6px">Android 8.0+ · debug 版本 · 自動更新（每次改動重新發佈）</div>
           </div>
-          <a href="https://github.com/hkteddychan/smartplay-live/releases/latest/download/app-debug.apk" target="_blank" rel="noopener"
+          <a href="https://github.com/hkteddychan/play-finder/releases/latest/download/app-debug.apk" target="_blank" rel="noopener"
              aria-label="下載 Play Finder APK（會開新分頁下載）"
              style="display:inline-block;background:#fff;color:#0a7a35;font-weight:700;font-size:15px;padding:12px 26px;border-radius:10px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)">
             ⬇️ 下載 APK
@@ -1094,7 +1094,7 @@ function initPeriodPills() {
 // ---------- FEED 讀取（#140 D3 過渡期雙讀） ----------
 // 數據分家後 feed 喺 orphan `data` branch。過渡期先試 data branch raw，404 再回落
 // 本地相對路徑（Pages 由 main deploy，雙寫期仍最新）。cutover 後可只留 raw URL。
-const DATA_BASE = 'https://raw.githubusercontent.com/hkteddychan/smartplay-live/data/';
+const DATA_BASE = 'https://raw.githubusercontent.com/hkteddychan/play-finder/data/';
 async function fetchFeed(path) {
   const t = Date.now();
   try {

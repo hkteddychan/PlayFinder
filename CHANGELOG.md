@@ -52,4 +52,4 @@ alerts with ntfy as the fallback channel.
   the `smartplay-ops-backup` repo, tag `pre-rebuild-2026-11-26`).
 - The v4 website and legacy worker feed are untouched by this release.
 
-[5.0.0]: https://github.com/hkteddychan/smartplay-live/releases/tag/v5.0.0
+[5.0.0]: https://github.com/hkteddychan/play-finder/releases/tag/v5.0.0

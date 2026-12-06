@@ -21,8 +21,8 @@ Teddy Sir 嘅 Play Finder（康文署場地即時餘額鏡像）嘅 ESP32 端：
 
 | 嘢 | URL |
 |---|---|
-| 網站 | https://hkteddychan.github.io/smartplay-live/ |
-| Repo | https://github.com/hkteddychan/smartplay-live |
+| 網站 | https://hkteddychan.github.io/play-finder/ |
+| Repo | https://github.com/hkteddychan/play-finder |
 | 數據鏡像 | repo `data/{sport}.json`（Cloudflare Worker 每 15min） |
 | Deploy workflow | GitHub Actions workflow **id 390903074「Deploy Pages」**（手動 dispatch：`POST /actions/workflows/390903074/dispatches {"ref":"main"}`；bot push 唔會自動觸發） |
 | ESP32 feed 生成 | GitHub Actions workflow **id 406044800「Build ESP32 Feed」**（push + 15min cron） |
