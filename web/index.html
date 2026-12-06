@@ -1673,7 +1673,7 @@ function renderActivity() {
   rows.slice(0, 500).forEach(x => {
     const tr = document.createElement('tr');
     tr.innerHTML = `<td>${esc(x.ACTIVITY_NO||'')}</td>
-      <td>${esc(x.ACTIVITY_NO||'')}</td>
+      <td>${esc(x.TC_PGM_NAME||'')}</td>
       <td>${esc(x.TC_PGM_NAME||'')}</td>
       <td>${esc(x.TC_ACT_TYPE_NAME||'')}</td>
       <td>${esc(x.TC_DISTRICT||'')}</td>
