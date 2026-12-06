@@ -23,6 +23,7 @@
   }
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 body { font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif; background: var(--dark); color: var(--text); }
 .container { max-width: 1200px; margin: 0 auto; padding: 16px; }
 header { display: flex; align-items: center; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
@@ -118,23 +119,23 @@ footer a:hover { text-decoration: underline; }
 </head>
 <div class="container">
   <header>
-    <span class="logo">🎯</span>
+    <span class="logo" aria-hidden="true">🎯</span>
     <h1>SmartPLAY <span>Live</span></h1>
     <div class="meta">康文署場地即時餘額 · <span id="upd-time">—</span></div>
   </header>
 
-  <div class="tabs">
-    <button class="tab active" data-tab="facility">🏸 設施餘額</button>
-    <button class="tab" data-tab="changes">🔔 最新改變</button>
-    <button class="tab" data-tab="esp">🤖 ESP View</button>
-    <button class="tab" data-tab="activity">🏊 活動搜尋</button>
-      <button class="tab" data-tab="session">📜 放場記錄</button>
-      <button class="tab" data-tab="analyze">📊 放場分析</button>
-      <button class="tab" data-tab="apps">📱 Apps</button>
+  <div class="tabs" role="tablist" aria-label="SmartPLAY Live 功能分頁">
+    <button class="tab active" data-tab="facility" role="tab" aria-selected="true" aria-controls="panel-facility">🏸 設施餘額</button>
+    <button class="tab" data-tab="changes" role="tab" aria-selected="false" aria-controls="panel-changes">🔔 最新改變</button>
+    <button class="tab" data-tab="esp" role="tab" aria-selected="false" aria-controls="panel-esp">🤖 ESP View</button>
+    <button class="tab" data-tab="activity" role="tab" aria-selected="false" aria-controls="panel-activity">🏊 活動搜尋</button>
+      <button class="tab" data-tab="session" role="tab" aria-selected="false" aria-controls="panel-session">📜 放場記錄</button>
+      <button class="tab" data-tab="analyze" role="tab" aria-selected="false" aria-controls="panel-analyze">📊 放場分析</button>
+      <button class="tab" data-tab="apps" role="tab" aria-selected="false" aria-controls="panel-apps">📱 Apps</button>
   </div>
 
   <!-- ============ FACILITY TAB ============ -->
-  <div class="panel active" id="panel-facility">
+  <div class="panel active" id="panel-facility" role="tabpanel" aria-label="facility">
     <div class="filters">
       <div class="f-group">
         <label>運動類型</label>
@@ -156,7 +157,7 @@ footer a:hover { text-decoration: underline; }
         </div>
       </div>
       <div class="f-group">
-        <label>關鍵字</label>
+        <label for="f-search">關鍵字</label>
         <input type="text" id="f-search" placeholder="場地名 / 地址...">
       </div>
       <div class="f-group">
@@ -167,7 +168,7 @@ footer a:hover { text-decoration: underline; }
           <div class="date-chips" id="f-period-pills"></div>
         </div>
         <div class="f-group">
-          <label>開始時間 ≥</label>
+          <label for="f-time">開始時間 ≥</label>
           <input type="time" id="f-time" value="00:00">
         </div>
       </div>
@@ -181,7 +182,7 @@ footer a:hover { text-decoration: underline; }
     <div class="stats" id="f-stats"></div>
     <div class="table-wrap">
       <table id="f-table">
-        <thead><tr><th>運動</th><th>地區</th><th>場地</th><th>設施</th><th>日期</th><th>時段</th><th>剩餘名額</th></tr></thead>
+        <thead><tr><th scope="col">運動</th><th scope="col">地區</th><th scope="col">場地</th><th scope="col">設施</th><th scope="col">日期</th><th scope="col">時段</th><th scope="col">剩餘名額</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -189,14 +190,14 @@ footer a:hover { text-decoration: underline; }
   </div>
 
   <!-- ============ CHANGES TAB（最新改變） ============ -->
-  <div class="panel" id="panel-changes">
+  <div class="panel" id="panel-changes" role="tabpanel" aria-label="changes">
     <div class="filters">
       <div class="f-group">
-        <label>運動類型</label>
+        <label for="c-sport">運動類型</label>
         <select id="c-sport"><option value="">全部運動</option></select>
       </div>
       <div class="f-group">
-        <label>改變類型</label>
+        <label for="c-kind">改變類型</label>
         <select id="c-kind">
           <option value="">全部</option>
           <option value="new">🆕 新增時段</option>
@@ -206,7 +207,7 @@ footer a:hover { text-decoration: underline; }
         </select>
       </div>
       <div class="f-group">
-        <label>關鍵字</label>
+        <label for="c-search">關鍵字</label>
         <input type="text" id="c-search" placeholder="場地名...">
       </div>
       <button class="secondary" id="c-refresh">🔄 更新</button>
@@ -215,7 +216,7 @@ footer a:hover { text-decoration: underline; }
     <div class="stats" id="c-stats"></div>
     <div class="table-wrap">
       <table id="c-table">
-        <thead><tr><th>運動</th><th>日期</th><th>場地</th><th>設施</th><th>時段</th><th>改變</th></tr></thead>
+        <thead><tr><th scope="col">運動</th><th scope="col">日期</th><th scope="col">場地</th><th scope="col">設施</th><th scope="col">時段</th><th scope="col">改變</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -223,7 +224,7 @@ footer a:hover { text-decoration: underline; }
   </div>
 
   <!-- ============ ESP32 TAB（裝置視角驗證） ============ -->
-  <div class="panel" id="panel-esp">
+  <div class="panel" id="panel-esp" role="tabpanel" aria-label="esp">
     <div class="filters">
       <div class="f-group">
         <label>&nbsp;</label>
@@ -237,7 +238,7 @@ footer a:hover { text-decoration: underline; }
     <div class="stats" id="e-stats"></div>
     <div class="table-wrap">
       <table id="e-table">
-        <thead><tr><th>運動</th><th>日期</th><th>場地</th><th>設施</th><th>時段</th><th>變化</th></tr></thead>
+        <thead><tr><th scope="col">運動</th><th scope="col">日期</th><th scope="col">場地</th><th scope="col">設施</th><th scope="col">時段</th><th scope="col">變化</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -247,7 +248,7 @@ footer a:hover { text-decoration: underline; }
     <h3 style="margin:0 0 6px">📡 CYD 實機狀態（部屏而家顯示緊嘅嘢 + 歷史）</h3>
     <div class="filters" style="margin-bottom:10px">
       <div class="f-group">
-        <label>歷史時段</label>
+        <label for="ec-range">歷史時段</label>
         <select id="ec-range">
           <option value="10" selected>最近 10 條</option>
           <option value="6">最近 6 小時</option>
@@ -274,7 +275,7 @@ footer a:hover { text-decoration: underline; }
       <div>
         <div class="table-wrap" style="max-height:52vh">
           <table id="ec-table">
-            <thead><tr><th>報告時間</th><th>區份</th><th>日期</th><th>頁</th><th>畫面首行</th><th>場次</th></tr></thead>
+            <thead><tr><th scope="col">報告時間</th><th scope="col">區份</th><th scope="col">日期</th><th scope="col">頁</th><th scope="col">畫面首行</th><th scope="col">場次</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
@@ -284,22 +285,22 @@ footer a:hover { text-decoration: underline; }
   </div>
 
   <!-- ============ ACTIVITY TAB ============ -->
-  <div class="panel" id="panel-activity">
+  <div class="panel" id="panel-activity" role="tabpanel" aria-label="activity">
     <div class="filters">
       <div class="f-group">
-        <label>關鍵字</label>
+        <label for="a-search">關鍵字</label>
         <input type="text" id="a-search" placeholder="活動名 / 場地...">
       </div>
       <div class="f-group">
-        <label>地區</label>
+        <label for="a-district">地區</label>
         <select id="a-district"><option value="">全部地區</option></select>
       </div>
       <div class="f-group">
-        <label>活動類型</label>
+        <label for="a-type">活動類型</label>
         <select id="a-type"><option value="">全部類型</option></select>
       </div>
       <div class="f-group">
-        <label>開始日期 ≥</label>
+        <label for="a-date">開始日期 ≥</label>
         <input type="date" id="a-date">
       </div>
       <label class="f-check"><input type="checkbox" id="a-only"> 仍有餘額</label>
@@ -310,21 +311,21 @@ footer a:hover { text-decoration: underline; }
     <div class="stats" id="a-stats"></div>
     <div class="table-wrap">
       <table id="a-table">
-        <thead><tr><th>編號</th><th>活動名稱</th><th>類型</th><th>地區</th><th>開始</th><th>結束</th><th>時間</th><th>場地</th><th>費用</th><th>剩餘名額</th><th>對象</th></tr></thead>
+        <thead><tr><th scope="col">編號</th><th scope="col">活動名稱</th><th scope="col">類型</th><th scope="col">地區</th><th scope="col">開始</th><th scope="col">結束</th><th scope="col">時間</th><th scope="col">場地</th><th scope="col">費用</th><th scope="col">剩餘名額</th><th scope="col">對象</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
     <div class="hint">💡 全港康體活動搜尋（名額/報名以官方為準）。</div>
   </div>
 
-  <div class="panel" id="panel-session">
+  <div class="panel" id="panel-session" role="tabpanel" aria-label="session">
       <div class="filters">
         <div class="f-group">
-          <label>運動</label>
+          <label for="s-sport">運動</label>
           <select id="s-sport"><option value="">全部運動</option></select>
         </div>
         <div class="f-group">
-          <label>狀態</label>
+          <label for="s-status">狀態</label>
           <select id="s-status">
             <option value="">全部</option>
             <option value="released">🟢 放場中</option>
@@ -333,15 +334,15 @@ footer a:hover { text-decoration: underline; }
           </select>
         </div>
         <div class="f-group">
-          <label>關鍵字</label>
+          <label for="s-search">關鍵字</label>
           <input type="text" id="s-search" placeholder="場地名...">
         </div>
         <div class="f-group">
-          <label>記錄由</label>
+          <label for="s-dfrom">記錄由</label>
           <input type="date" id="s-dfrom">
         </div>
         <div class="f-group">
-          <label>至</label>
+          <label for="s-dto">至</label>
           <input type="date" id="s-dto">
         </div>
         <div class="f-group">
@@ -372,13 +373,13 @@ footer a:hover { text-decoration: underline; }
       <div class="stats" id="s-stats"></div>
       <div class="table-wrap">
         <table id="s-table">
-          <thead><tr><th>運動</th><th>場地</th><th>日期/時段</th><th>狀態</th><th>事件時間線</th></tr></thead>
+          <thead><tr><th scope="col">運動</th><th scope="col">場地</th><th scope="col">日期/時段</th><th scope="col">狀態</th><th scope="col">事件時間線</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
     </div>
 
-  <div class="panel" id="panel-analyze">
+  <div class="panel" id="panel-analyze" role="tabpanel" aria-label="analyze">
     <h2 style="margin-top:0">📊 放場分析</h2>
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
       <span style="font-size:12px;color:var(--muted)">時間範圍：</span>
@@ -452,17 +453,18 @@ footer a:hover { text-decoration: underline; }
     </div>
   </div>
 
-  <div class="panel" id="panel-apps">
+  <div class="panel" id="panel-apps" role="tabpanel" aria-label="apps">
     <div class="card" style="padding:0;overflow:hidden;margin-bottom:18px">
       <div style="background:linear-gradient(135deg,var(--green),#0a7a35);padding:28px 24px;color:#fff">
         <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-          <div style="font-size:52px;line-height:1;background:rgba(255,255,255,.15);border-radius:16px;padding:10px 14px">🏸</div>
+          <div style="font-size:52px;line-height:1;background:rgba(255,255,255,.15);border-radius:16px;padding:10px 14px" aria-hidden="true">🏸</div>
           <div style="flex:1;min-width:220px">
             <h2 style="font-size:22px;font-weight:700;margin-bottom:4px">PlayFinder</h2>
             <div style="font-size:14px;opacity:.9">SmartPLAY Live 官方 Android App · 康文署場地餘額即時偵測</div>
             <div style="font-size:12px;opacity:.75;margin-top:6px">Android 8.0+ · debug 版本 · 自動更新（每次改動重新發佈）</div>
           </div>
           <a href="https://github.com/hkteddychan/smartplay-live/releases/latest/download/app-debug.apk" target="_blank" rel="noopener"
+             aria-label="下載 PlayFinder APK（會開新分頁下載）"
              style="display:inline-block;background:#fff;color:#0a7a35;font-weight:700;font-size:15px;padding:12px 26px;border-radius:10px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)">
             ⬇️ 下載 APK
           </a>
@@ -499,9 +501,9 @@ footer a:hover { text-decoration: underline; }
   </footer>
 </div>
 
-<div id="update-banner">
+<div id="update-banner" role="status" aria-live="polite">
   <span class="msg">✅ 已自動更新（<b id="ub-time">—</b>）· filter 不變</span>
-  <button class="dismiss" id="ub-dismiss">✕</button>
+  <button class="dismiss" id="ub-dismiss" aria-label="關閉更新提示">✕</button>
 </div>
 
 <script>
@@ -671,9 +673,11 @@ function anBarsHtml(rows, opts) {
   return rows.map((r, i) => {
     const pct = Math.round(r.v / max * 100);
     const col = opts.colorBy ? opts.colorBy(r, i) : colors[i % colors.length];
-    const rawK = String(r.k) + (r.sub ? ' <span style="color:var(--muted);font-size:10px">' + r.sub + '</span>' : '');
-    const label = rawK.length > 22 ? rawK.slice(0, 21) + '…' : rawK;
-    const safeK = rawK.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const kText = String(r.k);
+    const subHtml = r.sub ? ' <span style="color:var(--muted);font-size:10px">' + r.sub + '</span>' : '';
+    // [#13] 只對純文字 k 做截斷，唔好切爛 sub 的 <span> tag
+    const label = (kText.length > 22 ? kText.slice(0, 21) + '…' : kText) + subHtml;
+    const safeK = (kText + (r.sub ? ' ' + r.sub : '')).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     return `<div style="display:flex;align-items:center;gap:8px;margin:5px 0">
       <span style="flex:0 0 40%;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${safeK}">${label}</span>
       <span style="flex:1;height:14px;background:#222;border-radius:4px;overflow:hidden">
@@ -914,7 +918,10 @@ function bindSort(tableSel, renderFn, keyFn, defKey, defDir) {
   const table = $(tableSel);
   table.querySelectorAll('th').forEach((th, i) => {
     th.style.cursor = 'pointer';
-    th.addEventListener('click', () => {
+    th.tabIndex = 0;   // [#13] keyboard 可達排序
+    th.setAttribute('role', 'button');
+    th.setAttribute('aria-label', (th.textContent || '').trim() + '：按此或按 Enter 排序');
+    const doSort = () => {
       const st = sortState[tableSel] = sortState[tableSel] || {};
       const key = th.dataset.sk || ('c' + i);
       if (st.key === key) st.dir = st.dir === 'asc' ? 'desc' : 'asc';
@@ -922,7 +929,9 @@ function bindSort(tableSel, renderFn, keyFn, defKey, defDir) {
       table.querySelectorAll('th').forEach(t => t.textContent = t.textContent.replace(/ [▲▼]$/, ''));
       th.textContent = th.textContent + (st.dir === 'asc' ? ' ▲' : ' ▼');
       renderFn();
-    });
+    };
+    th.addEventListener('click', doSort);
+    th.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); doSort(); } });
   });
   sortState[tableSel] = { key: defKey, dir: defDir };
 }
@@ -1652,17 +1661,18 @@ function renderActivity() {
   tbody.innerHTML = '';
   rows.slice(0, 500).forEach(x => {
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${x.ACTIVITY_NO||''}</td>
-      <td>${x.TC_PGM_NAME||''}</td>
-      <td>${x.TC_ACT_TYPE_NAME||''}</td>
-      <td>${x.TC_DISTRICT||''}</td>
-      <td>${x.PGM_START_DATE||''}</td>
-      <td>${x.PGM_END_DATE||''}</td>
-      <td>${x.TC_DAY||''}<br>${x.PGM_START_TIME||''}-${x.PGM_END_TIME||''}</td>
-      <td>${x.TC_VENUE||''}</td>
-      <td>$${x.FEE !== undefined && x.FEE !== null ? x.FEE : '—'}</td>
-      <td class="courts ${parseInt(x.PLACES_LEFT||'0') > 0 ? 'c3' : 'c0'}">${x.PLACES_LEFT !== undefined && x.PLACES_LEFT !== null ? x.PLACES_LEFT + '/' + (x.QUOTA ?? '—') : '—'}</td>
-      <td>${x.TC_TARGET_GRP||''}</td>`;
+    tr.innerHTML = `<td>${esc(x.ACTIVITY_NO||'')}</td>
+      <td>${esc(x.ACTIVITY_NO||'')}</td>
+      <td>${esc(x.TC_PGM_NAME||'')}</td>
+      <td>${esc(x.TC_ACT_TYPE_NAME||'')}</td>
+      <td>${esc(x.TC_DISTRICT||'')}</td>
+      <td>${esc(x.PGM_START_DATE||'')}</td>
+      <td>${esc(x.PGM_END_DATE||'')}</td>
+      <td>${esc(x.TC_DAY||'')}<br>${esc(x.PGM_START_TIME||'')}-${esc(x.PGM_END_TIME||'')}</td>
+      <td>${esc(x.TC_VENUE||'')}</td>
+      <td>$${x.FEE !== undefined && x.FEE !== null ? esc(x.FEE) : '—'}</td>
+      <td class="courts ${parseInt(x.PLACES_LEFT||'0') > 0 ? 'c3' : 'c0'}">${x.PLACES_LEFT !== undefined && x.PLACES_LEFT !== null ? esc(x.PLACES_LEFT + '/' + (x.QUOTA ?? '—')) : '—'}</td>
+      <td>${esc(x.TC_TARGET_GRP||'')}</td>`;
     tbody.appendChild(tr);
   });
   const nLeft = rows.filter(x => parseInt(x.PLACES_LEFT||'0') > 0).length;
@@ -1814,9 +1824,10 @@ function exportActivity() {
 
 // ---------- EVENTS ----------
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(x => { x.classList.remove('active'); x.setAttribute('aria-selected', 'false'); });
   document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
   b.classList.add('active');
+  b.setAttribute('aria-selected', 'true');   // [#13] tab 狀態同步俾 assistive tech
   document.getElementById('panel-' + b.dataset.tab).classList.add('active');
   if (b.dataset.tab === 'activity' && activityData.length === 0) loadActivity();
   if (b.dataset.tab === 'changes' && changesData === null) loadChanges();
