@@ -1833,8 +1833,8 @@ function exportActivity() {
 }
 
 // ---------- EVENTS ----------
-document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.tab').forEach(x => { x.classList.remove('active'); x.setAttribute('aria-selected', 'false'); });
+document.querySelectorAll('.tabs .tab').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs .tab').forEach(x => { x.classList.remove('active'); x.setAttribute('aria-selected', 'false'); });
   document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
   b.classList.add('active');
   b.setAttribute('aria-selected', 'true');   // [#13] tab 狀態同步俾 assistive tech
