@@ -1,4 +1,4 @@
-# SmartPLAY 數據分家（#140 D3／#307）— 過渡期雙寫
+# Play Finder 數據分家（#140 D3／#307）— 過渡期雙寫
 
 > 目標：令 `main` 唔再每分鐘因數據 commit 而肥大。數據 feed（`data/*.json`、`esp32/*.json`）搬去
 > orphan branch `data`；代碼 PR 照常喺 `main`。

@@ -1,5 +1,5 @@
 /**
- * SmartPLAY Live Mirror Worker — v2 time-windowed + ESP32 feed inline
+ * Play Finder Mirror Worker — v2 time-windowed + ESP32 feed inline
  *
  * Cron triggers (see wrangler.toml):
  *   every 5 min  -> run only 06:00-17:59 HKT
@@ -223,7 +223,7 @@ async function notifyReleases(env, changesPayload, genHk, notifState) {
       const [Y, M, D] = r.date.split('-');
       return `${ICONS[r.sport] || '🏟'} ${r.v}${r.loc ? ' ' + r.loc : ''} ${SNAME[r.sport] || r.sport}\n${parseInt(M)}月${parseInt(D)}日 (${wd}) ${String(Math.floor(r.sm / 60)).padStart(2, '0')}:${String(r.sm % 60).padStart(2, '0')}-${String(Math.floor(r.em / 60)).padStart(2, '0')}:${String(r.em % 60).padStart(2, '0')} · ${r.newC} 場`;
     });
-    const text = `🏀 SmartPLAY 放場通知 🎯\n─────────────────\n${lines.join('\n')}\n─────────────────\n共 ${rels.length} 個中途放場 · 數據更新 ${genHk.slice(11, 16)}`;
+    const text = `🏀 Play Finder 放場通知 🎯\n─────────────────\n${lines.join('\n')}\n─────────────────\n共 ${rels.length} 個中途放場 · 數據更新 ${genHk.slice(11, 16)}`;
     const payload = { chat_id: TG_CHAT, message_thread_id: parseInt(TG_THREAD), text };
     let resp = await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/sendMessage`, {
       method: 'POST',
@@ -857,7 +857,7 @@ async function mirror(env, hkMin) {
   // 4+5. tree → commit → push（帶 retry：head 被其他人推走就 re-read 再試）
   // 雙寫（#140 D3）：同一批 blobs push 去兩個 branch。main 繼續寫（cutover 前唔停），
   // data（orphan）同步寫入 — 讀取端可先切 data，對比一致先停 main。
-  const msg = `🔄 SmartPLAY mirror ${new Date().toISOString()} [v2 inline-esp]`;
+  const msg = `🔄 Play Finder mirror ${new Date().toISOString()} [v2 inline-esp]`;
   const pushBranch = async (branch) => {
     const r = await gh(env, 'GET', `/repos/${REPO}/git/ref/heads/${branch}`);
     let curHead = r.object.sha;
@@ -954,6 +954,6 @@ export default {
       const ok = await handleEspReport(env, request).catch(e => ({ err: e.message }));
       return new Response(JSON.stringify({ ok: !ok || !ok.err ? true : false, ...ok }), { headers: { 'Content-Type': 'application/json' } });
     }
-    return new Response('SmartPLAY mirror v2. GET /health or GET /run.', { status: 404 });
+    return new Response('Play Finder mirror v2. GET /health or GET /run.', { status: 404 });
   }
 };

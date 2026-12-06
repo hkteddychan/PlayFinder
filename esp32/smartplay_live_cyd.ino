@@ -1,5 +1,5 @@
 /*
- * SmartPLAY Live — ESP32 觸屏瀏覽器 v3.3
+ * Play Finder — ESP32 觸屏瀏覽器 v3.3
  * ================================================================
  * 硬件：ESP32-2432S028R "Cheap Yellow Display" (CYD)
  *       2.8" ILI9341 TFT 240x320 + 電阻觸控 (XPT2046) + ESP32-WROOM
@@ -436,7 +436,7 @@ void setup() {
   ts.setRotation(1);
 
   tft.setTextColor(TFT_CYAN, TFT_BLACK); tft.setTextDatum(TL_DATUM);
-  tft.drawString("SmartPLAY Live", 10, 10, 2);
+  tft.drawString("Play Finder", 10, 10, 2);
   tft.setTextColor(TFT_WHITE, TFT_BLACK);
   tft.drawString("ESP32 瀏覽器 v3.3 booting...", 10, 30, 2);
 

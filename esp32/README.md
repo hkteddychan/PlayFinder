@@ -1,7 +1,7 @@
-# SmartPLAY Live — ESP32 Feed
+# Play Finder — ESP32 Feed
 
 康文署場地即時餘額嘅 **ESP32-friendly compact feed**，由
-[SmartPLAY Live](https://hkteddychan.github.io/smartplay-live/) 嘅 data mirror 衍生。
+[Play Finder](https://hkteddychan.github.io/smartplay-live/) 嘅 data mirror 衍生。
 
 ## 點樣用（ESP32 裝置）
 
