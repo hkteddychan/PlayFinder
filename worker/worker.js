@@ -182,7 +182,6 @@ function diffDigest(cur, prev, dates) {
 }
 
 
-
 // ---------- Telegram 放場通知（🎯 中途放場 → topic 68798） ----------
 const TG_CHAT = '5200360037';
 const TG_THREAD = '68130';   // DM thread (2026-11-07 fix: 68798 topic deleted → thread not found)
@@ -369,9 +368,8 @@ function buildAnalyticsFeeds(dataFiles, prevAvail, genHk, prevSessions) {
       alive: r.alive, events: r.events })),
   };
   const feeds = {
-    // 輸出（2026-12-06 ESP32 移除）：分析 feed 搬去 data/，頁面由 data/ 讀。
-    // 已剷（裝置專用，無頁面 consumer）：changes-eve.json、browse.json、
-    // status.json、status-history.json（buildEspStatusFeeds 亦已剷）。
+    // 輸出：分析 feed 搬去 data/，頁面由 data/ 讀。
+    // 已剷（無頁面 consumer）：changes-eve.json、browse.json、status.json、status-history.json。
     // 保留：avail.json（⚠️ 唔係 dead — worker 下一輪 mirror 讀佢做 prevAvail diff baseline）
     //        changes / sessions(-state) / notif-state
     'data/avail.json': JSON.stringify(availPayload),
@@ -401,14 +399,9 @@ async function dispatchPages(env, hkMin) {
 }
 
 
-// ================= 裝置狀態上報（自測硬件） =================
-// 自測硬件每 3 分鐘 POST 當前畫面快照 → 存 repo esp32/status-state.json（有變先寫，避免 GitHub abuse）
-// 2026-12-06 起 mirror 唔再生成 status.json / status-history.json（頁面已移除 CYD 區）
-const ESP_STATE_PATH = 'esp32/status-state.json';
 const NOTIF_STATE_PATH = 'data/notif-state.json';
 const NOTIF_HISTORY_MAX = 60;
 const HIST_DIR = 'data/hist';   // 📊 永久放場歷史檔（月度聚合，唔會 trim）   // 保留最近 60 個通知批次（每批可能 1-15 個放場）
-const ESP_HISTORY_MAX = 240;   // 滾動記錄條數上限（3min 一條 ≈ 12 小時；內容冇變唔會記）
 
 
 /**
@@ -436,7 +429,7 @@ async function histUpdate(env, notifState, genHk) {
     const path = `${HIST_DIR}/${month}.json`;
     let hist = null;
     try {
-      hist = await ghReadJsonFallback(env, path, `esp32/hist/${month}.json`);
+      hist = await ghReadJson(env, path);
     } catch (e) { hist = null; }
     if (!hist || !hist.e) hist = { m: month, up: nowKey, e: {}, n: 0 };
 
@@ -511,7 +504,7 @@ async function grabRadar(env, dataFiles, genHk, hkMin, ref) {
     if (!inWindow) return null;
     // 讀 state
     let st = null;
-    try { st = await ghReadJsonFallback(env, GRAB_STATE_PATH, 'esp32/grab-state.json', ref); } catch (e) { st = null; }
+    try { st = await ghReadJson(env, GRAB_STATE_PATH, ref); } catch (e) { st = null; }
     const today6 = hkDateStr(6);
     // 開賣前（06:50-06:59）：建立 base
     if (hm < 420) {
@@ -562,7 +555,7 @@ async function grabRadar(env, dataFiles, genHk, hkMin, ref) {
       const month = today.slice(0, 7);
       const gpath = `${GRAB_DIR}/${month}.json`;
       let gh_ = null;
-      try { gh_ = await ghReadJsonFallback(env, gpath, `esp32/hist-grab/${month}.json`, ref); } catch (e) { gh_ = null; }
+      try { gh_ = await ghReadJson(env, gpath, ref); } catch (e) { gh_ = null; }
       if (!gh_ || !gh_.e) gh_ = { m: month, up: genHk, d: {}, e: {}, n: 0 };
       for (const e of st.log) {
         for (const r of e.r) {
@@ -621,60 +614,6 @@ async function ghReadJson(env, path, ref) {
   return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.content.replace(/\n/g, '')), c => c.charCodeAt(0))));
 }
 
-// 一次性遷移（2026-12-06 ESP32 移除）：分析 feed state 由 esp32/ 搬去 data/。
-// 先讀新路徑，未有（首輪）先回落舊 esp32/ 路徑；之後 data/ 已有，唔再回落。
-async function ghReadJsonFallback(env, path, legacyPath, ref) {
-  try { return await ghReadJson(env, path, ref); }
-  catch (e) { return await ghReadJson(env, legacyPath, ref); }
-}
-
-async function handleEspReport(env, request) {
-  try {
-    const body = await request.json();
-    const now = new Date();
-    const hk = new Date(now.getTime() + 8 * 3600 * 1000);
-    const entry = {
-      ts: now.toISOString(),
-      hk: hk.toISOString().replace('T', ' ').slice(0, 19),
-      id: String(body.id || 'cyd').slice(0, 16),
-      fw: String(body.fw || '').slice(0, 24),
-      district: String(body.district || '').slice(0, 24),
-      date: String(body.date || '').slice(0, 24),   // dateLabel 或 '全部日子'
-      page: Number(body.page) || 0,
-      pages: Number(body.pages) || 0,
-      rows: Number(body.rows) || 0,
-      line: String(body.line || '').slice(0, 48),   // 第一行顯示內容（sport+date）
-      rssi: Number(body.rssi) || 0,
-      heap: Number(body.heap) || 0,
-      up: Number(body.up) || 0,                     // uptime 秒
-    };
-    // history key = 畫面內容（唔含 rssi/heap/up — 呢啲係健康數據唔係畫面）
-    const screenKey = [entry.id, entry.district, entry.date, entry.page, entry.line, entry.rows].join('|');
-    let state = { latest: null, history: [], key: '' };
-    let fileSha = null;
-    try {
-      const fr = await gh(env, 'GET', `/repos/${REPO}/contents/${ESP_STATE_PATH}?ref=${BRANCH}`);
-      fileSha = fr.sha;
-      state = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(fr.content.replace(/\n/g, '')), c => c.charCodeAt(0))));
-    } catch (e) {} // 404 = 第一條報告
-    if (state.key !== screenKey) {
-      entry.screen = screenKey;
-      state.history.push(entry);
-      if (state.history.length > ESP_HISTORY_MAX) state.history = state.history.slice(-ESP_HISTORY_MAX);
-      state.key = screenKey;
-    }
-    state.latest = entry;
-    await gh(env, 'PUT', `/repos/${REPO}/contents/${ESP_STATE_PATH}`, {
-      message: `📡 ESP32 report ${entry.hk}`,
-      content: btoa(unescape(encodeURIComponent(JSON.stringify(state)))),
-      ...(fileSha ? { sha: fileSha } : {}),
-    });
-    console.log('esp report saved:', entry.district, entry.date, 'p' + entry.page);
-  } catch (e) {
-    console.error('esp report failed:', e.message);
-  }
-}
-
 
 async function mirror(env, hkMin) {
   console.log('mirror start');
@@ -708,14 +647,13 @@ async function mirror(env, hkMin) {
   let prevAvail = null;
   try {
     // Use GitHub contents API (base64) — raw.githubusercontent CDN cache can serve 404/stale for freshly pushed files
-    // 一次性遷移（2026-12-06）：state 由 esp32/avail.json 搬去 data/avail.json，未有先回落舊路徑
-    prevAvail = await ghReadJsonFallback(env, 'data/avail.json', 'esp32/avail.json', headSha);
+    prevAvail = await ghReadJson(env, 'data/avail.json', headSha);
   } catch (e) {
     console.log('prev avail fetch failed:', e.message);
   }
   let prevSessions = { s: [] };
   try {
-    prevSessions = await ghReadJsonFallback(env, 'data/sessions-state.json', 'esp32/sessions-state.json', headSha);
+    prevSessions = await ghReadJson(env, 'data/sessions-state.json', headSha);
   } catch (e) {
     console.log('prev sessions-state fetch failed:', e.message);
   }
@@ -777,7 +715,7 @@ async function mirror(env, hkMin) {
   // 2c. 📜 放場通知歷史（notif-state.json + notif.json 同一個 commit 寫入 → 免 head 競態）
   let notifPrev = { b: [] };
   try {
-    notifPrev = await ghReadJsonFallback(env, NOTIF_STATE_PATH, 'esp32/notif-state.json');
+    notifPrev = await ghReadJson(env, NOTIF_STATE_PATH);
   } catch (e) {
     console.log('notif state read skipped:', e.message);
   }
@@ -908,7 +846,7 @@ export default {
         service: 'smartplay-live-mirror',
         version: 'v2',
         time: new Date().toISOString(),
-        endpoints: ['/health', '/run', '/esp/report'],
+        endpoints: ['/health', '/run'],
       }), {
         headers: { 'Content-Type': 'application/json' },
       });
@@ -936,15 +874,7 @@ export default {
       ctx.waitUntil(mirror(env, hkMin).then(r => console.log('manual done:', r)).catch(e => console.error('manual failed:', e)));
       return new Response('mirror started (async)', { status: 202 });
     }
-    if (url.pathname === '/esp/report' && request.method === 'POST') {
-      // sync await — fetch handler waitUntil 喺呢個 account 被早斬（/run 同款問題），GitHub PUT 會死
-      // 🔒 audit fix 2026-11-12：加 device key auth（ESP32 帶 key，防偽造報告寫入 repo）
-      // [#28] 改 header-only（x-device-key；?key= 已移除—query 會入 log）＋ timing-safe 比較
-      const key = request.headers.get('x-device-key') || '';
-      if (!env.RUN_KEY || !(await keyOk(key, env.RUN_KEY))) return new Response('unauthorized', { status: 401 });
-      const ok = await handleEspReport(env, request).catch(e => ({ err: e.message }));
-      return new Response(JSON.stringify({ ok: !ok || !ok.err ? true : false, ...ok }), { headers: { 'Content-Type': 'application/json' } });
-    }
     return new Response('Play Finder mirror v2. GET /health or GET /run.', { status: 404 });
   }
 };
+
