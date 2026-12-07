@@ -10,7 +10,6 @@ on:
     paths:
       - 'web/**'
       - 'data/**'
-      - 'esp32/**'
       - '.github/workflows/update-data.yml'
   workflow_dispatch:          # 手動觸發
 
@@ -33,15 +32,13 @@ jobs:
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
 
       # [monorepo #306] 網站源碼搬去 web/；但對外 Pages URL 唔變
-      # （ESP32 firmware 硬編碼 /play-finder/esp32/*.json，web 用相對 data/*.json）
-      # → stage 一個只含 web/ + data/ + esp32/ 嘅 artifact
+      # → stage 一個只含 web/ + data/ 嘅 artifact
       - name: Stage Pages artifact (web/ -> root)
         run: |
           rm -rf .pages-out
           mkdir -p .pages-out
           cp -r web/. .pages-out/
           cp -r data .pages-out/data
-          cp -r esp32 .pages-out/esp32
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
