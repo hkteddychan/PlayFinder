@@ -23,85 +23,148 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+/* ============ Design tokens (#45) ============ */
 :root {
-  --green: #1db954; --dark: #0e1117; --card: #161b22; --line: #30363d;
-  --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff; --yellow: #f0b429;
-  --bg-body: #0e1117; --bg-card: #161b22; --tx: #e6edf3; --tx-muted: #8b949e;
-  --ln: #30363d; --code-bg: #1a1f27;
+  /* spacing / radius / shadow / type */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px;
+  --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px; --radius-xl: 16px; --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.28);
+  --shadow-md: 0 4px 14px rgba(0,0,0,.30);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,.45);
+  --font-xs: 11px; --font-sm: 12px; --font-md: 13px; --font-base: 14px; --font-lg: 16px; --font-xl: 20px; --font-2xl: 24px;
+  --control-height: 38px;
+  /* semantic colour */
+  --color-primary: #1db954; --color-primary-strong: #128a3d; --color-primary-soft: rgba(29,185,84,.14);
+  --color-accent: #58a6ff; --color-accent-strong: #1f6feb; --color-accent-soft: rgba(88,166,255,.18);
+  --color-danger: #f85149; --color-danger-soft: rgba(248,81,73,.14);
+  --color-warning: #f0b429; --color-warning-soft: rgba(240,180,41,.16); --color-on-warning: #231a02;
+  --color-success: #2ea043; --color-success-soft: rgba(46,160,67,.14);
+  --color-info: #a5d6ff;
+  --color-on-primary: #04150a;
+  --color-on-accent: #04121f;
+  /* surfaces — dark default */
+  --surface-body: #0e1117; --surface-card: #161b22; --surface-elevated: #1c2128;
+  --surface-hover: rgba(88,166,255,.08);
+  --text-primary: #e6edf3; --text-muted: #8b949e;
+  --border-default: #30363d; --border-strong: #444c56;
+  --code-bg: #1a1f27;
+  /* legacy aliases — 舊名繼續用得 */
+  --green: var(--color-primary); --dark: var(--surface-body); --card: var(--surface-card);
+  --line: var(--border-default); --text: var(--text-primary); --muted: var(--text-muted);
+  --accent: var(--color-accent); --yellow: var(--color-warning);
+  --bg-body: var(--surface-body); --bg-card: var(--surface-card);
+  --tx: var(--text-primary); --tx-muted: var(--text-muted); --ln: var(--border-default);
 }
 @media (prefers-color-scheme: light) {
   :root {
-    --green: #0e8a3e; --dark: #f5f7fa; --card: #ffffff; --line: #d8dee4;
-    --text: #1f2328; --muted: #656d76; --accent: #0969da; --yellow: #9a6700;
-    --bg-body: #f5f7fa; --bg-card: #ffffff; --tx: #1f2328; --tx-muted: #656d76;
-    --ln: #d8dee4;
+    --color-primary: #0e8a3e; --color-primary-strong: #0b6e32; --color-primary-soft: rgba(14,138,62,.12);
+    --color-accent: #0969da; --color-accent-strong: #0550ae; --color-accent-soft: rgba(9,105,218,.12);
+    --color-danger: #cf222e; --color-danger-soft: rgba(207,34,46,.10);
+    --color-warning: #9a6700; --color-warning-soft: rgba(154,103,0,.12); --color-on-warning: #ffffff;
+    --color-success: #1a7f37; --color-success-soft: rgba(26,127,55,.10);
+    --color-info: #0550ae;
+    --color-on-primary: #ffffff;
+    --color-on-accent: #ffffff;
+    --surface-body: #f5f7fa; --surface-card: #ffffff; --surface-elevated: #eef1f4;
+    --surface-hover: rgba(9,105,218,.06);
+    --text-primary: #1f2328; --text-muted: #656d76;
+    --border-default: #d8dee4; --border-strong: #b6bfc9;
+    --shadow-sm: 0 1px 2px rgba(31,35,40,.12);
+    --shadow-md: 0 4px 14px rgba(31,35,40,.14);
+    --shadow-lg: 0 8px 24px rgba(31,35,40,.18);
   }
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-body { font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif; background: var(--dark); color: var(--text); }
-.container { max-width: 1200px; margin: 0 auto; padding: 16px; }
-header { display: flex; align-items: center; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-.logo { font-size: 24px; }
-h1 { font-size: 20px; font-weight: 700; }
-h1 span { color: var(--green); }
-.meta { margin-left: auto; font-size: 12px; color: var(--muted); }
-.tabs { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
-.tab { background: var(--card); border: 1px solid var(--line); color: var(--text); padding: 8px 18px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; }
-.tab.active { background: var(--green); border-color: var(--green); color: #000; }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+body { font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif; background: var(--surface-body); color: var(--text-primary); line-height: 1.5; }
+.container { max-width: 1200px; margin: 0 auto; padding: var(--space-4); }
+/* header — 品牌區塊 */
+header { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) 0; border-bottom: 1px solid var(--border-default); flex-wrap: wrap; }
+.brand-mark { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: var(--radius-md); background: linear-gradient(135deg, var(--color-primary), var(--color-primary-strong)); color: var(--color-on-primary); box-shadow: var(--shadow-sm); }
+.brand-mark svg { width: 24px; height: 24px; }
+.brand-text { display: flex; flex-direction: column; }
+h1 { font-size: var(--font-xl); font-weight: 700; line-height: 1.25; letter-spacing: .2px; }
+h1 span { color: var(--color-primary); }
+.brand-sub { font-size: var(--font-sm); color: var(--text-muted); }
+.meta { margin-left: auto; font-size: var(--font-sm); color: var(--text-muted); display: flex; align-items: center; gap: var(--space-2); }
+.meta .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-success); flex: none; }
+/* tabs — 分段控制 */
+.tabs { display: flex; gap: var(--space-1); margin: var(--space-3) 0; flex-wrap: wrap; background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-pill); padding: var(--space-1); width: fit-content; max-width: 100%; box-shadow: var(--shadow-sm); }
+.tab { background: transparent; border: none; color: var(--text-primary); padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill); cursor: pointer; font-size: var(--font-base); font-weight: 600; height: auto; display: inline-flex; align-items: center; gap: var(--space-2); line-height: 1.3; }
+.tab svg { width: 16px; height: 16px; flex: none; }
+.tab:hover { background: var(--surface-hover); }
+.tab.active { background: var(--color-primary); color: var(--color-on-primary); box-shadow: var(--shadow-sm); }
 .panel { display: none; }
 .panel.active { display: block; }
-.filters { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 14px; }
-.f-group { display: flex; flex-direction: column; gap: 4px; }
-.f-group label { font-size: 12px; color: var(--muted); }
-select, input[type=text], input[type=date], input[type=time] { background: var(--dark); border: 1px solid var(--line); color: var(--text); padding: 8px 10px; border-radius: 6px; font-size: 14px; min-width: 130px; }
-button { background: var(--accent); color: #000; border: none; padding: 9px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; }
-button.secondary { background: var(--card); border: 1px solid var(--line); color: var(--text); }
-button.export { background: #2ea043; color: #fff; }
-.stats { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
-.stat { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 16px; }
-.stat b { font-size: 20px; display: block; }
-.stat span { font-size: 12px; color: var(--muted); }
-.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; max-height: 65vh; overflow-y: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-thead { position: sticky; top: 0; background: var(--card); z-index: 2; }
-th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th { color: var(--muted); font-weight: 600; font-size: 12px; }
-tr:hover td { background: rgba(88,166,255,.08); }
-.courts { font-weight: 700; }
-.c0 { color: #f85149; } .c1 { color: var(--yellow); } .c2 { color: #a5d6ff; } .c3 { color: var(--green); }
-.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
-.tag.sport { background: rgba(88,166,255,.15); color: var(--accent); }
-#map { height: 62vh; border-radius: 10px; border: 1px solid var(--line); }
-.hint { color: var(--muted); font-size: 12px; margin-top: 8px; }
+/* filters — 統一控件高度＋focus 狀態 */
+.filters { background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-lg); padding: var(--space-4); display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end; margin-bottom: var(--space-4); box-shadow: var(--shadow-sm); }
+.f-group { display: flex; flex-direction: column; gap: var(--space-1); }
+.f-group label { font-size: var(--font-sm); color: var(--text-muted); font-weight: 600; }
+select, input[type=text], input[type=date], input[type=time] { background: var(--surface-body); border: 1px solid var(--border-default); color: var(--text-primary); height: var(--control-height); padding: 0 10px; border-radius: var(--radius-md); font-size: var(--font-base); min-width: 130px; }
+select:focus-visible, input:focus-visible { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-accent-soft); }
+button { background: var(--color-accent); color: var(--color-on-accent); border: none; height: var(--control-height); padding: 0 var(--space-4); border-radius: var(--radius-md); font-weight: 600; cursor: pointer; font-size: var(--font-base); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); }
+button:hover { filter: brightness(1.08); }
+button.secondary { background: var(--surface-card); border: 1px solid var(--border-default); color: var(--text-primary); }
+button.export { background: var(--color-success); color: #fff; }
+button.btn-primary { background: var(--color-primary); color: var(--color-on-primary); }
+/* stats — 大數字＋label 對齊 */
+.stats { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-3); }
+.stat { background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-lg); padding: var(--space-3) var(--space-4); flex: 1 1 140px; box-shadow: var(--shadow-sm); }
+.stat b { font-size: var(--font-2xl); display: block; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stat span { font-size: var(--font-sm); color: var(--text-muted); }
+/* table — sticky header 對比＋行 hover＋餘額色階 */
+.table-wrap { overflow-x: auto; border: 1px solid var(--border-default); border-radius: var(--radius-lg); max-height: 65vh; overflow-y: auto; box-shadow: var(--shadow-sm); background: var(--surface-card); }
+table { width: 100%; border-collapse: collapse; font-size: var(--font-md); }
+thead { position: sticky; top: 0; background: var(--surface-elevated); z-index: 2; }
+th, td { padding: 10px var(--space-3); text-align: left; border-bottom: 1px solid var(--border-default); white-space: nowrap; }
+th { color: var(--text-muted); font-weight: 600; font-size: var(--font-sm); border-bottom: 2px solid var(--border-default); }
+tbody tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--surface-hover); }
+.courts { font-weight: 700; font-variant-numeric: tabular-nums; }
+.c0 { color: var(--color-danger); } .c1 { color: var(--color-warning); } .c2 { color: var(--color-info); } .c3 { color: var(--color-success); }
+.tag { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: var(--radius-sm); font-size: var(--font-xs); font-weight: 600; }
+.tag.sport { background: var(--color-accent-soft); color: var(--color-accent); }
+.sport-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.dot-green { background: var(--color-success); } .dot-red { background: var(--color-danger); } .dot-grey { background: var(--text-muted); }
+#map { height: 62vh; border-radius: 10px; border: 1px solid var(--border-default); }
+.hint { color: var(--text-muted); font-size: var(--font-sm); margin-top: var(--space-2); }
 .sport-pills { display: flex; gap: 6px; flex-wrap: wrap; }
-.pill { background: var(--card); border: 1px solid var(--line); padding: 6px 12px; border-radius: 20px; font-size: 13px; cursor: pointer; }
-.pill.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+.pill { background: var(--surface-card); border: 1px solid var(--border-default); padding: 6px 12px; border-radius: var(--radius-pill); font-size: var(--font-md); cursor: pointer; height: auto; display: inline-flex; align-items: center; gap: 6px; }
+.pill.active { background: var(--color-accent); color: var(--color-on-accent); border-color: var(--color-accent); font-weight: 600; }
 .date-chips { display: flex; gap: 6px; flex-wrap: wrap; }
-.chip { background: var(--card); border: 1px solid var(--line); padding: 5px 11px; border-radius: 16px; font-size: 13px; cursor: pointer; user-select: none; white-space: nowrap; }
-.f-check { display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; white-space: nowrap; padding-top: 18px; }
-.f-check input { accent-color: var(--green); cursor: pointer; }
+.chip { background: var(--surface-card); border: 1px solid var(--border-default); padding: 5px 11px; border-radius: var(--radius-pill); font-size: var(--font-md); cursor: pointer; user-select: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+.f-check { display: flex; align-items: center; gap: 6px; font-size: var(--font-md); cursor: pointer; white-space: nowrap; padding-top: 18px; }
+.f-check input { accent-color: var(--color-primary); cursor: pointer; width: 16px; height: 16px; }
 .dist-dd { position: relative; }
-.dist-dd-btn { background: var(--card); border: 1px solid var(--line); color: var(--text); padding: 7px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; min-width: 150px; text-align: left; }
-.dist-dd-btn:hover { border-color: var(--accent); }
-.dist-dd-panel { position: absolute; top: calc(100% + 4px); left: 0; z-index: 500; background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.5); min-width: 240px; max-width: 300px; }
-.dist-dd-actions { display: flex; gap: 6px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); }
-.dist-dd-mini { background: transparent; border: 1px solid var(--line); color: var(--accent); border-radius: 6px; padding: 2px 8px; font-size: 12px; cursor: pointer; }
-.dist-dd-mini:hover { border-color: var(--accent); }
+.dist-dd-btn { background: var(--surface-card); border: 1px solid var(--border-default); color: var(--text-primary); padding: 7px 12px; border-radius: var(--radius-md); font-size: var(--font-md); cursor: pointer; min-width: 150px; text-align: left; }
+.dist-dd-btn:hover { border-color: var(--color-accent); }
+.dist-dd-panel { position: absolute; top: calc(100% + 4px); left: 0; z-index: 500; background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); min-width: 240px; max-width: 300px; }
+.dist-dd-actions { display: flex; gap: 6px; align-items: center; padding: var(--space-2) 10px; border-bottom: 1px solid var(--border-default); font-size: var(--font-sm); color: var(--text-muted); }
+.dist-dd-mini { background: transparent; border: 1px solid var(--border-default); color: var(--color-accent); border-radius: var(--radius-sm); padding: 2px 8px; font-size: var(--font-sm); cursor: pointer; height: auto; }
+.dist-dd-mini:hover { border-color: var(--color-accent); }
 .dist-dd-list { max-height: 280px; overflow-y: auto; padding: 4px 0; }
-.dist-dd-list label { display: flex; align-items: center; gap: 8px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
-.dist-dd-list label:hover { background: rgba(88,166,255,.08); }
-.dist-dd-list input[type=checkbox] { accent-color: var(--accent); cursor: pointer; }
-.dist-dd-list .cnt { color: var(--muted); font-size: 11px; margin-left: auto; }
-.chip.active { background: var(--green); border-color: var(--green); color: #000; font-weight: 600; }
-.chip .sm { color: var(--muted); font-size: 11px; }
-.chip.active .sm { color: rgba(0,0,0,.6); }
+.dist-dd-list label { display: flex; align-items: center; gap: 8px; padding: 6px 12px; font-size: var(--font-md); cursor: pointer; }
+.dist-dd-list label:hover { background: var(--surface-hover); }
+.dist-dd-list input[type=checkbox] { accent-color: var(--color-accent); cursor: pointer; width: 16px; height: 16px; }
+.dist-dd-list .cnt { color: var(--text-muted); font-size: var(--font-xs); margin-left: auto; }
+.chip.active { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); font-weight: 600; }
+.chip .sm { color: var(--text-muted); font-size: var(--font-xs); }
+.chip.active .sm { color: inherit; opacity: .75; }
 /* 時段 pills — 統一琥珀橙色（同日期綠 / 運動藍分開） */
-.chip.p-am.active, .chip.p-pm.active, .chip.p-eve.active { background: #f0b429; border-color: #f0b429; }
+.chip.p-am.active, .chip.p-pm.active, .chip.p-eve.active { background: var(--color-warning); border-color: var(--color-warning); color: var(--color-on-warning); }
 /* 時段 pills 手機緊湊：隱藏時間範圍 */
 @media (max-width: 700px) {
   #f-period-pills .chip .sm { display: none; }
   .f-inline-row { flex-wrap: wrap; }
+  .container { padding: var(--space-3); }
+  th, td { padding: 8px; }
+  table { font-size: var(--font-sm); }
+  .tabs { width: 100%; }
+  .tab { flex: 1 1 auto; justify-content: center; padding: var(--space-2) var(--space-3); }
+  .stat { flex: 1 1 calc(50% - 6px); }
+  .app-steps { grid-template-columns: 1fr; }
+  .app-body { padding: var(--space-4); }
 }
 /* 時段 + 開始時間合併一行 */
 .f-inline-row { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
@@ -109,25 +172,25 @@ tr:hover td { background: rgba(88,166,255,.08); }
 /* 新數據 update banner */
 #update-banner {
   position: fixed; right: 20px; bottom: 20px; z-index: 9999;
-  background: var(--card); border: 1px solid var(--green); border-radius: 10px;
-  padding: 12px 16px; display: none; align-items: center; gap: 12px;
-  box-shadow: 0 8px 24px rgba(0,0,0,.5); max-width: 92vw;
+  background: var(--surface-card); border: 1px solid var(--color-primary); border-radius: var(--radius-lg);
+  padding: var(--space-3) var(--space-4); display: none; align-items: center; gap: var(--space-3);
+  box-shadow: var(--shadow-lg); max-width: 92vw;
   animation: banner-in .3s ease;
 }
 #update-banner.show { display: flex; }
 @keyframes banner-in { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
-#update-banner .msg { font-size: 13px; }
-#update-banner .msg b { color: var(--green); }
-#update-banner button { padding: 7px 14px; font-size: 13px; }
-#update-banner .dismiss { background: var(--card); border: 1px solid var(--line); color: var(--muted); font-weight: 400; }
+#update-banner .msg { font-size: var(--font-md); }
+#update-banner .msg b { color: var(--color-primary); }
+#update-banner button { padding: 7px 14px; font-size: var(--font-md); height: auto; }
+#update-banner .dismiss { background: var(--surface-card); border: 1px solid var(--border-default); color: var(--text-muted); font-weight: 400; }
 @media (max-width: 700px) {
   #update-banner { right: 10px; bottom: 10px; left: 10px; flex-wrap: wrap; }
 }
-footer { margin-top: 20px; border-top: 1px solid var(--line); padding: 14px 0; font-size: 12px; color: var(--muted); }
-footer a { color: var(--accent); text-decoration: none; }
+footer { margin-top: var(--space-5); border-top: 1px solid var(--border-default); padding: var(--space-4) 0; font-size: var(--font-sm); color: var(--text-muted); }
+footer a { color: var(--color-accent); text-decoration: none; }
 footer a:hover { text-decoration: underline; }
-.loading { text-align: center; padding: 40px; color: var(--muted); }
-.spinner { display: inline-block; width: 18px; height: 18px; border: 3px solid var(--line); border-top-color: var(--green); border-radius: 50%; animation: spin 1s linear infinite; vertical-align: middle; margin-right: 8px; }
+.loading { text-align: center; padding: 40px; color: var(--text-muted); }
+.spinner { display: inline-block; width: 18px; height: 18px; border: 3px solid var(--border-default); border-top-color: var(--color-primary); border-radius: 50%; animation: spin 1s linear infinite; vertical-align: middle; margin-right: 8px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 /* #20 無障礙：尊重 prefers-reduced-motion — 停用入場／旋轉動畫 */
 @media (prefers-reduced-motion: reduce) {
@@ -135,22 +198,53 @@ footer a:hover { text-decoration: underline; }
   #update-banner { animation: none; }
   .spinner { animation: none; }
 }
+/* Apps tab — 專業卡片＋步驟卡 (#45) */
+.card { background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.app-card { padding: 0; overflow: hidden; margin-bottom: 18px; }
+.app-hero { background: linear-gradient(135deg, var(--color-primary), var(--color-primary-strong)); padding: 28px 24px; color: #fff; }
+.app-hero-inner { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
+.app-icon { background: rgba(255,255,255,.15); border-radius: var(--radius-xl); padding: 10px 14px; display: grid; place-items: center; line-height: 1; }
+.app-icon svg { width: 52px; height: 52px; }
+.app-hero-text { flex: 1; min-width: 220px; }
+.app-hero-text h2 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+.app-hero-text .app-sub { font-size: var(--font-base); opacity: .9; }
+.app-hero-text .app-note { font-size: var(--font-sm); opacity: .75; margin-top: 6px; }
+.app-dl { display: inline-flex; align-items: center; gap: var(--space-2); background: #fff; color: #0a7a35; font-weight: 700; font-size: 15px; padding: 12px 26px; border-radius: 10px; text-decoration: none; box-shadow: var(--shadow-md); }
+.app-dl svg { width: 16px; height: 16px; }
+.app-share { display: inline-flex; align-items: center; gap: var(--space-2); background: rgba(255,255,255,.14); color: #fff; font-weight: 700; font-size: 15px; padding: 12px 22px; border-radius: 10px; border: 2px solid rgba(255,255,255,.55); cursor: pointer; height: auto; }
+.app-share svg { width: 16px; height: 16px; }
+.app-body { padding: var(--space-5) var(--space-6); }
+.app-features { display: grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap: var(--space-3); margin-bottom: var(--space-4); }
+.app-feature { background: var(--surface-card); border: 1px solid var(--border-default); border-radius: 10px; padding: var(--space-4); }
+.app-feature svg { width: 20px; height: 20px; color: var(--color-primary); margin-bottom: 6px; }
+.app-feature b { font-size: var(--font-base); display: block; }
+.app-feature div { font-size: var(--font-sm); color: var(--text-muted); margin-top: 4px; }
+.app-install-title { font-size: var(--font-base); font-weight: 700; margin-bottom: var(--space-3); display: flex; align-items: center; gap: var(--space-2); }
+.app-install-title svg { width: 18px; height: 18px; color: var(--color-warning); }
+.app-steps { display: grid; grid-template-columns: repeat(3,1fr); gap: var(--space-3); }
+.app-step { background: var(--surface-card); border: 1px solid var(--border-default); border-radius: 10px; padding: var(--space-4); }
+.app-step-num { width: 28px; height: 28px; border-radius: 50%; background: var(--color-primary); color: var(--color-on-primary); font-weight: 700; font-size: var(--font-base); display: grid; place-items: center; margin-bottom: var(--space-2); }
+.app-step b { font-size: var(--font-base); display: block; margin-bottom: 4px; }
+.app-step p { font-size: var(--font-md); color: var(--text-muted); }
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2824936620876447" crossorigin="anonymous"></script>
 </head>
 <div class="container">
   <header>
-    <span class="logo" aria-hidden="true">🎯</span>
-    <h1>Play <span>Finder</span></h1>
-    <div class="meta">康文署場地即時餘額 · <span id="upd-time">—</span></div>
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l6 9 6-9"/><path d="M9 15h6"/><path d="M9 15v2.5a3 3 0 0 0 6 0V15"/></svg></span>
+    <div class="brand-text">
+      <h1>Play <span>Finder</span></h1>
+      <div class="brand-sub">全港康文署場地餘額即時鏡像</div>
+    </div>
+    <div class="meta"><span class="live-dot" aria-hidden="true"></span>康文署場地即時餘額 · <span id="upd-time">—</span></div>
   </header>
 
   <div class="tabs" role="tablist" aria-label="Play Finder 功能分頁">
-    <button class="tab active" data-tab="facility" role="tab" aria-selected="true" aria-controls="panel-facility">🏸 設施餘額</button>
-    <button class="tab" data-tab="changes" role="tab" aria-selected="false" aria-controls="panel-changes">🔔 最新改變</button>
-    <button class="tab" data-tab="activity" role="tab" aria-selected="false" aria-controls="panel-activity">🏊 活動搜尋</button>
-      <button class="tab" data-tab="session" role="tab" aria-selected="false" aria-controls="panel-session">📜 放場記錄</button>
-      <button class="tab" data-tab="apps" role="tab" aria-selected="false" aria-controls="panel-apps">📱 Apps</button>
+    <button class="tab active" data-tab="facility" role="tab" aria-selected="true" aria-controls="panel-facility"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l6 9 6-9"/><path d="M9 15h6"/><path d="M9 15v2.5a3 3 0 0 0 6 0V15"/></svg> 設施餘額</button>
+    <button class="tab" data-tab="changes" role="tab" aria-selected="false" aria-controls="panel-changes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg> 最新改變</button>
+    <button class="tab" data-tab="activity" role="tab" aria-selected="false" aria-controls="panel-activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12c2.5-2 5-2 7.5 0s5 2 7.5 0 3.5-1.5 5-.5"/><path d="M2 18c2.5-2 5-2 7.5 0s5 2 7.5 0 3.5-1.5 5-.5"/><path d="M2 6c2.5-2 5-2 7.5 0s5 2 7.5 0 3.5-1.5 5-.5"/></svg> 活動搜尋</button>
+    <button class="tab" data-tab="session" role="tab" aria-selected="false" aria-controls="panel-session"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg> 放場記錄</button>
+    <button class="tab" data-tab="apps" role="tab" aria-selected="false" aria-controls="panel-apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg> Apps</button>
   </div>
 
   <!-- ============ FACILITY TAB ============ -->
@@ -195,8 +289,8 @@ footer a:hover { text-decoration: underline; }
         <label>&nbsp;</label>
         <label><input type="checkbox" id="f-only" checked> 淨係顯示有餘額</label>
       </div>
-      <button class="secondary" id="f-refresh">🔄 更新</button>
-      <button id="f-export">⬇️ 保存 CSV</button>
+      <button class="secondary" id="f-refresh">更新</button>
+      <button id="f-export">保存 CSV</button>
     </div>
     <div class="stats" id="f-stats"></div>
     <div class="table-wrap">
@@ -205,7 +299,7 @@ footer a:hover { text-decoration: underline; }
         <tbody></tbody>
       </table>
     </div>
-    <div class="hint">💡 點「⬇️ 保存 CSV」即可下載當前過濾結果（Excel 可直接開）。數據每 2 分鐘鏡像更新。</div>
+    <div class="hint">點「保存 CSV」即可下載當前過濾結果（Excel 可直接開）。數據每 2 分鐘鏡像更新。</div>
   </div>
 
   <!-- ============ CHANGES TAB（最新改變） ============ -->
@@ -219,18 +313,18 @@ footer a:hover { text-decoration: underline; }
         <label for="c-kind">改變類型</label>
         <select id="c-kind">
           <option value="">全部</option>
-          <option value="new">🆕 新增時段</option>
-          <option value="gone">❌ 消失</option>
-          <option value="chg">🔄 餘額變動</option>
-          <option value="up">📈 放場（餘額增加）</option>
+          <option value="new">新增時段</option>
+          <option value="gone">消失</option>
+          <option value="chg">餘額變動</option>
+          <option value="up">放場（餘額增加）</option>
         </select>
       </div>
       <div class="f-group">
         <label for="c-search">關鍵字</label>
         <input type="text" id="c-search" placeholder="場地名...">
       </div>
-      <button class="secondary" id="c-refresh">🔄 更新</button>
-      <button id="c-export">⬇️ 保存 CSV</button>
+      <button class="secondary" id="c-refresh">更新</button>
+      <button id="c-export">保存 CSV</button>
     </div>
     <div class="stats" id="c-stats"></div>
     <div class="table-wrap">
@@ -239,7 +333,7 @@ footer a:hover { text-decoration: underline; }
         <tbody></tbody>
       </table>
     </div>
-    <div class="hint">💡 對比今次 vs 上一次數據鏡像（約 2 分鐘前）。<b style="color:#f85149">📉 畀人訂咗</b> · <b style="color:#2ea043">📈 放咗場</b> · <b style="color:#58a6ff">🆕 新時段</b> · ❌ 成個時段消失。</div>
+    <div class="hint">對比今次 vs 上一次數據鏡像（約 2 分鐘前）。<b class="c0"><span class="dot dot-red"></span>畀人訂咗</b> · <b class="c3"><span class="dot dot-green"></span>放咗場</b> · <b style="color:var(--color-accent)"><span class="dot" style="background:var(--color-accent)"></span>新時段</b> · <span class="dot dot-grey"></span>成個時段消失。</div>
   </div>
 
 
@@ -263,9 +357,9 @@ footer a:hover { text-decoration: underline; }
         <input type="date" id="a-date">
       </div>
       <label class="f-check"><input type="checkbox" id="a-only"> 仍有餘額</label>
-      <label class="f-check"><input type="checkbox" id="a-fcfs"> ⚡可先到先得報名</label>
-      <button class="secondary" id="a-refresh">🔄 更新</button>
-      <button id="a-export">⬇️ 保存 CSV</button>
+      <label class="f-check"><input type="checkbox" id="a-fcfs"> 可先到先得報名</label>
+      <button class="secondary" id="a-refresh">更新</button>
+      <button id="a-export">保存 CSV</button>
     </div>
     <div class="stats" id="a-stats"></div>
     <div class="table-wrap">
@@ -274,7 +368,7 @@ footer a:hover { text-decoration: underline; }
         <tbody></tbody>
       </table>
     </div>
-    <div class="hint">💡 全港康體活動搜尋（名額/報名以官方為準）。</div>
+    <div class="hint">全港康體活動搜尋（名額/報名以官方為準）。</div>
   </div>
 
   <div class="panel" id="panel-session" role="tabpanel" aria-label="session">
@@ -287,9 +381,9 @@ footer a:hover { text-decoration: underline; }
           <label for="s-status">狀態</label>
           <select id="s-status">
             <option value="">全部</option>
-            <option value="released">🟢 放場中</option>
-            <option value="taken">🔴 已訂滿</option>
-            <option value="expired">⚪ 已過期</option>
+            <option value="released">放場中</option>
+            <option value="taken">已訂滿</option>
+            <option value="expired">已過期</option>
           </select>
         </div>
         <div class="f-group">
@@ -326,8 +420,8 @@ footer a:hover { text-decoration: underline; }
             <button type="button" class="pill active" data-p="eve">晚</button>
           </div>
         </div>
-        <button class="secondary" id="s-refresh">🔄 更新</button>
-        <button id="s-export">⬇️ 保存 CSV</button>
+        <button class="secondary" id="s-refresh">更新</button>
+        <button id="s-export">保存 CSV</button>
       </div>
       <div class="stats" id="s-stats"></div>
       <div class="table-wrap">
@@ -340,59 +434,60 @@ footer a:hover { text-decoration: underline; }
 
 
   <div class="panel" id="panel-apps" role="tabpanel" aria-label="apps">
-    <div class="card" style="padding:0;overflow:hidden;margin-bottom:18px">
-      <div style="background:linear-gradient(135deg,var(--green),#0a7a35);padding:28px 24px;color:#fff">
-        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-          <div style="font-size:52px;line-height:1;background:rgba(255,255,255,.15);border-radius:16px;padding:10px 14px" aria-hidden="true">🏸</div>
-          <div style="flex:1;min-width:220px">
-            <h2 style="font-size:22px;font-weight:700;margin-bottom:4px">Play Finder</h2>
-            <div style="font-size:14px;opacity:.9">Play Finder 官方 Android App · 康文署場地餘額即時偵測</div>
-            <div style="font-size:12px;opacity:.75;margin-top:6px">Android 8.0+ · debug 版本 · 自動更新（每次改動重新發佈）</div>
+    <div class="card app-card">
+      <div class="app-hero">
+        <div class="app-hero-inner">
+          <div class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l6 9 6-9"/><path d="M9 15h6"/><path d="M9 15v2.5a3 3 0 0 0 6 0V15"/></svg></div>
+          <div class="app-hero-text">
+            <h2>Play Finder</h2>
+            <div class="app-sub">Play Finder 官方 Android App · 康文署場地餘額即時偵測</div>
+            <div class="app-note">Android 8.0+ · debug 版本 · 自動更新（每次改動重新發佈）</div>
           </div>
-          <a href="https://github.com/hkteddychan/play-finder/releases/latest/download/app-debug.apk" target="_blank" rel="noopener"
-             aria-label="下載 Play Finder APK（會開新分頁下載）"
-             style="display:inline-block;background:#fff;color:#0a7a35;font-weight:700;font-size:15px;padding:12px 26px;border-radius:10px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)">
-            ⬇️ 下載 APK
+          <a class="app-dl" href="https://github.com/hkteddychan/smartplay-live/releases/latest/download/app-debug.apk" target="_blank" rel="noopener"
+             aria-label="下載 Play Finder APK（會開新分頁下載）">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg> 下載 APK
           </a>
-          <button id="share-app" type="button" aria-label="分享 PlayFinder（用手機原生分享，或複製下載連結）"
-             style="display:inline-block;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:15px;padding:12px 22px;border-radius:10px;border:2px solid rgba(255,255,255,.55);cursor:pointer">
-            📤 分享
+          <button id="share-app" class="app-share" type="button" aria-label="分享 PlayFinder（用手機原生分享，或複製下載連結）">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg> 分享
           </button>
         </div>
       </div>
-      <div style="padding:20px 24px">
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:16px">
-          <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px">
-            <div style="font-size:20px;margin-bottom:6px">🔔</div>
-            <b style="font-size:14px">放場即時通知</b>
-            <div style="font-size:12px;color:var(--muted);margin-top:4px">場地一有放出即刻提示</div>
+      <div class="app-body">
+        <div class="app-features">
+          <div class="app-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+            <b>放場即時通知</b>
+            <div>場地一有放出即刻提示</div>
           </div>
-          <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px">
-            <div style="font-size:20px;margin-bottom:6px">🏊</div>
-            <b style="font-size:14px">全港康文署場地</b>
-            <div style="font-size:12px;color:var(--muted);margin-top:4px">體育館、泳池、活動室餘額一覽，同網頁版數據同步</div>
+          <div class="app-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12c2.5-2 5-2 7.5 0s5 2 7.5 0 3.5-1.5 5-.5"/><path d="M2 18c2.5-2 5-2 7.5 0s5 2 7.5 0 3.5-1.5 5-.5"/><path d="M2 6c2.5-2 5-2 7.5 0s5 2 7.5 0 3.5-1.5 5-.5"/></svg>
+            <b>全港康文署場地</b>
+            <div>體育館、泳池、活動室餘額一覽，同網頁版數據同步</div>
           </div>
-          <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px">
-            <div style="font-size:20px;margin-bottom:6px">📊</div>
-            <b style="font-size:14px">放場統計</b>
-            <div style="font-size:12px;color:var(--muted);margin-top:4px">執雞雷達、搶場大戰時間序，掌握開賣節奏</div>
+          <div class="app-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V8"/><path d="M18 17v-8"/></svg>
+            <b>放場統計</b>
+            <div>執雞雷達、搶場大戰時間序，掌握開賣節奏</div>
           </div>
         </div>
-        <div class="hint" style="border-left:3px solid var(--yellow);padding-left:10px">
-          📲 <b>安裝須知（sideload）</b>：下載後打開 APK，Android 會問是否允許安裝「未知來源」App — 揀允許（只限呢個 App）→ 繼續安裝。debug 簽名僅供測試，正式簽名版等 keystore 後推出。
+        <div class="app-install-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>安裝須知（sideload）</div>
+        <div class="app-steps">
+          <div class="app-step"><span class="app-step-num">1</span><b>下載 APK</b><p>撳上面「下載 APK」，用瀏覽器下載安裝檔。</p></div>
+          <div class="app-step"><span class="app-step-num">2</span><b>允許未知來源</b><p>打開 APK 後，Android 會問係咪允許安裝「未知來源」App——揀允許（只限呢個 App）。</p></div>
+          <div class="app-step"><span class="app-step-num">3</span><b>完成安裝</b><p>安裝完成即刻用得。debug 簽名僅供測試，正式簽名版等 keystore 後推出。</p></div>
         </div>
       </div>
     </div>
   </div>
 
     <footer>
-    ⚠️ 餘額以官方 App 最終確認作準，本網站僅供參考。
+    <b>注意：</b>餘額以官方 App 最終確認作準，本網站僅供參考。
     · <a href="privacy/">私隱政策</a>
   </footer>
 </div>
 
 <div id="update-banner" role="status" aria-live="polite">
-  <span class="msg">✅ 已自動更新（<b id="ub-time">—</b>）· filter 不變</span>
+  <span class="msg">已自動更新（<b id="ub-time">—</b>）· filter 不變</span>
   <button class="dismiss" id="ub-dismiss" aria-label="關閉更新提示">✕</button>
 </div>
 
@@ -436,11 +531,11 @@ function bindSort(tableSel, renderFn, keyFn, defKey, defDir) {
 }
 
 const SPORTS = {
-  badminton: { icon: '🏸', name: '羽毛球', color: '#58a6ff' },
-  basketball: { icon: '🏀', name: '籃球', color: '#f0883e' },
-  volleyball: { icon: '🏐', name: '排球', color: '#f0b429' },
-  tennis: { icon: '🎾', name: '網球', color: '#a5d6ff' },
-  'turf-soccer-pitch': { icon: '⚽', name: '足球場', color: '#2ea043' },
+  badminton: { name: '羽毛球', color: '#58a6ff' },
+  basketball: { name: '籃球', color: '#f0883e' },
+  volleyball: { name: '排球', color: '#f0b429' },
+  tennis: { name: '網球', color: '#a5d6ff' },
+  'turf-soccer-pitch': { name: '足球場', color: '#2ea043' },
 };
 const all = {};
 const VENUE_DIST = {}; // sport -> array
@@ -536,9 +631,9 @@ bindSort('#a-table', renderActivity, null, null, null);
 bindSort('#s-table', renderSessions, null, null, null);   // 兜底：chips/pills/mode 點擊冇 hook，每 3 秒 snapshot 一次
 window.addEventListener('beforeunload', saveFilters);
 const PERIODS = [
-  { k: 'am',  label: '🌅 早上', range: '07:00-11:59', from: 7*60,  to: 12*60-1 },
-  { k: 'pm',  label: '☀️ 下午', range: '12:00-17:59', from: 12*60, to: 18*60-1 },
-  { k: 'eve', label: '🌙 晚上', range: '18:00+',     from: 18*60, to: 24*60   },
+  { k: 'am',  label: '早上', range: '07:00-11:59', from: 7*60,  to: 12*60-1 },
+  { k: 'pm',  label: '下午', range: '12:00-17:59', from: 12*60, to: 18*60-1 },
+  { k: 'eve', label: '晚上', range: '18:00+',     from: 18*60, to: 24*60   },
 ];
 loadFilters();   // reload 後還原 filter（要喺 initSports/initDateChips 之前；PERIODS 之後避免 TDZ）
 
@@ -653,14 +748,18 @@ function initSports() {
     Object.keys(SPORTS).forEach(k => {
       const b = document.createElement('span');
       b.className = 'pill' + (k === currentSport ? ' active' : '');
-      b.textContent = SPORTS[k].icon + ' ' + SPORTS[k].name;
+      const dot = document.createElement('span');
+      dot.className = 'sport-dot';
+      dot.style.background = SPORTS[k].color;
+      b.appendChild(dot);
+      b.appendChild(document.createTextNode(' ' + SPORTS[k].name));
       b.onclick = () => {
         document.querySelectorAll(wrapId + ' .pill').forEach(p => p.classList.remove('active'));
         b.classList.add('active');
         currentSport = k;
         document.querySelectorAll('#sport-pills .pill').forEach(p => p.classList.toggle('active', p.getAttribute('data-k') === k));
         if (!loadedSports.has(k)) {
-          $('#f-stats').innerHTML = '<div class="stat"><b>⏳</b><span>拉緊 ' + SPORTS[k].name + ' 數據...</span></div>';
+          $('#f-stats').innerHTML = '<div class="stat"><b><span class="spinner"></span></b><span>拉緊 ' + SPORTS[k].name + ' 數據...</span></div>';
           loadSportData(k).then(() => { initDistricts(); renderFacility(); });
         } else {
           renderFacility();
@@ -832,7 +931,7 @@ function renderFacility() {
     const dWd = dISO ? weekdayCN(dISO) : '';   // 星期幾
     const dateLabel = dISO ? dISO.slice(5) + ' ' + dWd : '';
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td><span class="tag sport">${s.icon} ${s.name}</span></td>
+    tr.innerHTML = `<td><span class="tag sport"><span class="sport-dot" style="background:${s.color}"></span>${s.name}</span></td>
       <td>${esc(x.District_Name_TC||'')}</td>
       <td>${esc(x.Venue_Name_TC||'')}</td>
       <td>${esc(x.Facility_Type_Name_TC||'')}</td>
@@ -865,7 +964,7 @@ async function loadChanges() {
   if (sel.options.length <= 1) {
     Object.keys(SPORTS).forEach(k => {
       if (changesData.sports && changesData.sports[k] !== undefined)
-        sel.add(new Option(SPORTS[k].icon + ' ' + SPORTS[k].name, k));
+        sel.add(new Option(SPORTS[k].name, k));
     });
   }
   renderChanges();
@@ -900,17 +999,17 @@ function renderChanges() {
   tbody.innerHTML = '';
   let nNew = 0, nGone = 0, nUp = 0, nDown = 0;
   rows.slice(0, 500).forEach(x => {
-    const s = SPORTS[x.sp] || { icon: '•', name: x.sp };
+    const s = SPORTS[x.sp] || { color: '#888', name: x.sp };
     const d = new Date(x.date + 'T00:00:00');
     const wd = '星期' + '日一二三四五六'[d.getDay()];
     const dateLabel = x.date.slice(5).replace('-', '-') + ' ' + wd;
     let changeHtml, cls;
-    if (x.kd === 'new')      { changeHtml = `🆕 新增 <b>${x.newC} 場</b>`;  cls = 'c3'; nNew++; }
-    else if (x.kd === 'gone'){ changeHtml = `❌ 消失（原本 ${x.oldC} 場）`; cls = 'c0'; nGone++; }
-    else if (x.newC > x.oldC){ changeHtml = `📈 ${x.oldC}→${x.newC} 場`;   cls = 'c3'; nUp++; }
-    else                     { changeHtml = `📉 ${x.oldC}→${x.newC} 場`;   cls = 'c0'; nDown++; }
+    if (x.kd === 'new')      { changeHtml = `新增 <b>${x.newC} 場</b>`;  cls = 'c3'; nNew++; }
+    else if (x.kd === 'gone'){ changeHtml = `消失（原本 ${x.oldC} 場）`; cls = 'c0'; nGone++; }
+    else if (x.newC > x.oldC){ changeHtml = `${x.oldC}→${x.newC} 場`;   cls = 'c3'; nUp++; }
+    else                     { changeHtml = `${x.oldC}→${x.newC} 場`;   cls = 'c0'; nDown++; }
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td><span class="tag sport">${s.icon} ${s.name}</span></td>
+    tr.innerHTML = `<td><span class="tag sport"><span class="sport-dot" style="background:${s.color}"></span>${s.name}</span></td>
       <td>${dateLabel}</td>
       <td>${esc(x.venue)}</td>
       <td>${esc(x.loc || '')}</td>
@@ -921,8 +1020,8 @@ function renderChanges() {
   const prevTs = changesData && changesData.prev ? Object.values(changesData.prev)[0] : null;
   const genTs = changesData && changesData.g;
   $('#c-stats').innerHTML = `
-    <div class="stat"><b style="color:#2ea043">${nUp + nNew}</b><span>📈 放場/新增 🔥</span></div>
-    <div class="stat"><b style="color:#f85149">${nDown + nGone}</b><span>📉 被訂/消失</span></div>
+    <div class="stat"><b style="color:var(--color-success)">${nUp + nNew}</b><span>放場／新增</span></div>
+    <div class="stat"><b style="color:var(--color-danger)">${nDown + nGone}</b><span>被訂／消失</span></div>
     <div class="stat"><b>${rows.length}</b><span>總改變${rows.length > 500 ? '（顯示首 500）' : ''}</span></div>
     <div class="stat"><b style="font-size:13px">${prevTs ? prevTs : '—'} → ${genTs || '—'}</b><span>對比窗口 (HKT)</span></div>`;
 }
@@ -1031,8 +1130,8 @@ function renderActivity() {
     return true;
   }).length;
   $('#a-stats').innerHTML = `<div class="stat"><b>${rows.length}</b><span>符合活動${rows.length > 500 ? '（顯示首 500）' : ''}</span></div>
-    <div class="stat"><b style="color:#2ea043">${nLeft}</b><span>仍有餘額</span></div>
-    <div class="stat"><b style="color:#f0b429">${nFcfs}</b><span>⚡現可先到先得報名</span></div>`;
+    <div class="stat"><b style="color:var(--color-success)">${nLeft}</b><span>仍有餘額</span></div>
+    <div class="stat"><b style="color:var(--color-warning)">${nFcfs}</b><span>現可先到先得報名</span></div>`;
 }
 
 // ---------- SESSION HISTORY（放場記錄 14 日） ----------
@@ -1041,7 +1140,7 @@ let sessionsData = null;
 async function loadSessions() {
   const sel = $('#s-sport');
   if (sel.options.length <= 1) {
-    Object.keys(SPORTS).forEach(k => sel.add(new Option(SPORTS[k].icon + ' ' + SPORTS[k].name, k)));
+    Object.keys(SPORTS).forEach(k => sel.add(new Option(SPORTS[k].name, k)));
   }
   try {
     sessionsData = await fetchFeed('data/sessions.json');
@@ -1090,23 +1189,22 @@ function renderSessions() {
     c0: x.sport, c1: x.v, c2: x.d, c3: x.status,
     c4: (x.events && x.events.length ? x.events[x.events.length-1].t : '')
   }[k] ?? ''));
-  const SPORT_ICONS = { badminton: '🏸', basketball: '🏀', volleyball: '🏐', tennis: '🎾', 'turf-soccer-pitch': '⚽' };
   const EV = {
-    rel: (e) => `📈 ${e.t.slice(11)} 放場 ${e.c} 場`,
-    re:  (e) => `🔄 ${e.t.slice(11)} 再放 ${e.c} 場`,
-    chg: (e) => `📶 ${e.t.slice(11)} ${e.o}→${e.c} 場`,
-    ptake: (e) => `📉 ${e.t.slice(11)} 訂走 ${e.o - e.c} 場（剩 ${e.c}）`,
-    take: (e) => `🔴 ${e.t.slice(11)} 訂滿${e.alive != null ? ' · ⏱ 存活 ' + e.alive + ' 分鐘' : ''}`,
+    rel: (e) => `${e.t.slice(11)} 放場 ${e.c} 場`,
+    re:  (e) => `${e.t.slice(11)} 再放 ${e.c} 場`,
+    chg: (e) => `${e.t.slice(11)} ${e.o}→${e.c} 場`,
+    ptake: (e) => `${e.t.slice(11)} 訂走 ${e.o - e.c} 場（剩 ${e.c}）`,
+    take: (e) => `${e.t.slice(11)} 訂滿${e.alive != null ? ' · 存活 ' + e.alive + ' 分鐘' : ''}`,
   };
   $('#s-table tbody').innerHTML = rows.slice(0, 500).map(x => {
     const lastEv = x.events && x.events.length ? x.events[x.events.length - 1] : null;
     const expired = x.d && x.d < hkToday();
-    const badge = x.status === 'taken' ? '🔴 已訂滿'
-      : (x.status === 'released' ? (expired ? '⚪ 放場中（已過期）' : '🟢 放場中') : 'ℹ️ 變動');
+    const badge = x.status === 'taken' ? '<span class="dot dot-red"></span>已訂滿'
+      : (x.status === 'released' ? (expired ? '<span class="dot dot-grey"></span>放場中（已過期）' : '<span class="dot dot-green"></span>放場中') : '<span class="dot dot-grey"></span>變動');
     const tl = (x.events || []).map(e => EV[e.k] ? EV[e.k](e) : '').filter(Boolean).join('<br>');
     return `
       <tr>
-        <td>${SPORT_ICONS[x.sport] || ''} ${SPORTS[x.sport] ? SPORTS[x.sport].name : x.sport}</td>
+        <td><span class="sport-dot" style="background:${SPORTS[x.sport] ? SPORTS[x.sport].color : '#888'}"></span> ${SPORTS[x.sport] ? SPORTS[x.sport].name : x.sport}</td>
         <td>${esc(x.v)}<br><small>${esc(x.loc || '')}</small></td>
         <td>${x.d.slice(5)} ${weekdayShortCN(x.d)}<br><small>${x.st}-${x.en}</small></td>
         <td>${badge}<br><small>再放 ×${x.reCount || 0}</small></td>
@@ -1121,9 +1219,9 @@ function renderSessions() {
   const avgAlive = alives.length ? Math.round(alives.reduce((a, b) => a + b, 0) / alives.length) : null;
   $('#s-stats').innerHTML = `
     <div class="stat"><b>${rows.length}</b><span>中途放場（365 日）</span></div>
-    <div class="stat"><b style="color:#2ea043">${nRel}</b><span>放場中${nRelExp ? ` · 另 ${nRelExp} 過期` : ''}</span></div>
-    <div class="stat"><b style="color:#f85149">${nTaken}</b><span>已訂滿</span></div>
-    <div class="stat"><b style="color:#f0b429">${avgAlive != null ? avgAlive + ' 分' : '—'}</b><span>平均存活</span></div>`;
+    <div class="stat"><b style="color:var(--color-success)">${nRel}</b><span>放場中${nRelExp ? ` · 另 ${nRelExp} 過期` : ''}</span></div>
+    <div class="stat"><b style="color:var(--color-danger)">${nTaken}</b><span>已訂滿</span></div>
+    <div class="stat"><b style="color:var(--color-warning)">${avgAlive != null ? avgAlive + ' 分' : '—'}</b><span>平均存活</span></div>`;
 }
 
 function exportSessions() {
@@ -1134,7 +1232,7 @@ function exportSessions() {
 }
 
 $('#s-export').addEventListener('click', exportSessions);
-$('#s-refresh').addEventListener('click', async e => { e.target.textContent = '⏳ 拉緊...'; await loadSessions(); e.target.textContent = '🔄 更新'; });
+$('#s-refresh').addEventListener('click', async e => { e.target.textContent = '拉緊…'; await loadSessions(); e.target.textContent = '更新'; });
 
 // ---------- EXPORT CSV ----------
 function toCSV(rows, headers) {
@@ -1179,14 +1277,14 @@ document.querySelectorAll('.tabs .tab').forEach(b => b.onclick = () => {
 ['#f-search','#f-time'].forEach(s => $(s).addEventListener('input', () => { renderFacility(); }));
 $('#f-only').addEventListener('change', renderFacility);
 $('#f-export').addEventListener('click', exportFacility);
-$('#f-refresh').addEventListener('click', async e => { e.target.textContent = '⏳ 拉緊...'; await loadAll(); e.target.textContent = '🔄 更新'; });
+$('#f-refresh').addEventListener('click', async e => { e.target.textContent = '拉緊…'; await loadAll(); e.target.textContent = '更新'; });
 ['#c-sport','#c-kind','#c-search'].forEach(s => $(s).addEventListener('input', renderChanges));
 $('#c-refresh').addEventListener('click', loadChanges);
 $('#c-export').addEventListener('click', exportChanges);
 ['#a-search','#a-district','#a-type','#a-date'].forEach(s => $(s).addEventListener('input', renderActivity));
 $('#a-only').addEventListener('change', () => { saveFilters(); renderActivity(); });
 $('#a-export').addEventListener('click', exportActivity);
-$('#a-refresh').addEventListener('click', async e => { e.target.textContent = '⏳ 拉緊...'; await loadActivity(); e.target.textContent = '🔄 更新'; });
+$('#a-refresh').addEventListener('click', async e => { e.target.textContent = '拉緊…'; await loadActivity(); e.target.textContent = '更新'; });
 
 // ---------- NEW-DATA POLL（meta.json version check + update banner） ----------
 let myMetaUtc = null;          // page load 時嘅版本
@@ -1238,8 +1336,8 @@ async function shareApp(btn) {
     if (e && e.name === 'AbortError') return;  // 用戶取消原生 share，唔好嘈
     try {
       await navigator.clipboard.writeText(data.text + ' ' + APK_URL);
-      const t = btn.textContent; btn.textContent = '✅ 已複製'; btn.disabled = true;
-      setTimeout(() => { btn.textContent = t; btn.disabled = false; }, 1600);
+      const t = btn.innerHTML; btn.innerHTML = '已複製'; btn.disabled = true;
+      setTimeout(() => { btn.innerHTML = t; btn.disabled = false; }, 1600);
     } catch (_) { /* clipboard 都拒絕 — 無計，静默 */ }
   }
 }
