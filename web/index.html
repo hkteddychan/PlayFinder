@@ -582,7 +582,7 @@ function initPeriodPills() {
 // ---------- FEED 讀取（#140 D3 過渡期雙讀） ----------
 // 數據分家後 feed 喺 orphan `data` branch。過渡期先試 data branch raw，404 再回落
 // 本地相對路徑（Pages 由 main deploy，雙寫期仍最新）。cutover 後可只留 raw URL。
-const DATA_BASE = 'https://raw.githubusercontent.com/hkteddychan/play-finder/data/';
+const DATA_BASE = 'https://raw.githubusercontent.com/hkteddychan/smartplay-live/data/';
 async function fetchFeed(path) {
   const t = Date.now();
   try {
