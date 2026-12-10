@@ -1,0 +1,23 @@
+name: CF token scope probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Probe
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -u
+          echo "token_len=${#CF_TOKEN} acct=$CF_ACCOUNT"
+          curl -s -m 25 -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/user/tokens/verify" | head -c 500; echo
+          echo "--- dns list tedton ---"
+          curl -s -m 25 -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/zones/063cef74981d0a582fc84732acffcd53/dns_records?per_page=200" | head -c 1500; echo
