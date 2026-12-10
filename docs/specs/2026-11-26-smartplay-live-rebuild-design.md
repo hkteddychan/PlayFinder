@@ -387,7 +387,7 @@ def tg_send(text, thread=TG_THREAD, disable_notification=False):
 
 **ntfy**
 ```
-POST https://ntfy.tedton.hk/smartplay
+POST https://ntfy.playfinder.app/smartplay
 Title: 🏸 放場
 Priority: high
 Tags: tennis
@@ -664,7 +664,7 @@ Website footer 顯示 `v5.0.0 · abc1234 · 12s ago`。
 |---|---|---|---|
 | D1 | 開啟 R2（dashboard 一鍵） | 無 R2 → 降級用 KV（延遲 +60s、有配額風險） | ⏳ |
 | D2 | 清 Oracle 磁碟（我會先列出清單） | 唔清 → 寫入空間不足 | ⏳ |
-| D3 | **ntfy 服務放邊、用邊個 domain**（建議 `ntfy.tedton.hk` → `192.9.242.154`，Docker + NPM + Let's Encrypt） | 冇 → APK 推送 + TG 備援都做唔到；P3 由「寫 client」變成「起服務」 | ⏳ **要你答** |
+| D3 | ~~**ntfy 服務放邊、用邊個 domain**~~ → **已定案 2026-12-10**：統一用 `playfinder.app`，唔用 `tedton.hk` / `spot.hk` 子域（詳見 #51） | 冇 → APK 推送 + TG 備援都做唔到；P3 由「寫 client」變成「起服務」 | ✅ 已答（`playfinder.app`） |
 | D4 | 批准 P9 repo 瘦身 | 唔做 → repo 保持 2.9GB（但唔再增長） | ⏳ |
 | D5 | Telegram：確認用 `@Teddymoltbot`（token 已提供）；建議 P8 後 rotate | 影響 P3 開始時間 | ✅ 已答（用 #3） |
 | D6 | Workers plan（Free / Paid） | 已用 Actions 做 fallback，唔再阻塞；但影響 feed-api 可否用 Durable Object（v5.1 才需要） | 非阻塞，P4 時確認 |
