@@ -18,6 +18,6 @@ jobs:
         run: |
           set -u
           echo "token_len=${#CF_TOKEN} acct=$CF_ACCOUNT"
-          curl -s -m 25 -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/user/tokens/verify" | head -c 500; echo
+          curl -s -m 25 -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/user/tokens/verify" | head -c 600; echo
           echo "--- dns list tedton ---"
-          curl -s -m 25 -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/zones/063cef74981d0a582fc84732acffcd53/dns_records?per_page=200" | head -c 1500; echo
+          curl -s -m 25 -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/zones/063cef74981d0a582fc84732acffcd53/dns_records?per_page=200" | head -c 2000; echo
