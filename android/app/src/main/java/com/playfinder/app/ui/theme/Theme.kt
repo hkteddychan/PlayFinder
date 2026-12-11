@@ -13,12 +13,16 @@ import androidx.compose.ui.platform.LocalContext
 
 // PlayFinder design tokens — Sports Emerald + Slate.
 // Source of truth: docs/designs/DESIGN_SYSTEM.md (shared with web/index.html).
-private val Emerald = Color(0xFF059669)
-private val EmeraldBright = Color(0xFF34D399)
-private val Amber = Color(0xFFD97706)
+private val Emerald = Color(0xFF00E676)
+private val EmeraldBright = Color(0xFF00E676)
+private val Amber = Color(0xFFF59E0B)
+val BrandOrange = Color(0xFFFF6B00)
+val BrandBlue = Color(0xFF2563EB)
+val BrandRed = Color(0xFFFF3B30)
+val BrandNavy = Color(0xFF0F172A)
 
 private val LightScheme = lightColorScheme(
-    primary = Color(0xFF22C55E),
+    primary = Color(0xFF00E676),
     onPrimary = Color.White,
     primaryContainer = Color(0xFFD1FAE5),
     onPrimaryContainer = Color(0xFF064E3B),
@@ -53,15 +57,15 @@ private val DarkScheme = darkColorScheme(
     onSecondary = Color(0xFF0F172A),
     secondaryContainer = Color(0xFF334155),
     onSecondaryContainer = Color(0xFFE2E8F0),
-    tertiary = Color(0xFFFBBF24),
+    tertiary = Color(0xFFF59E0B),
     onTertiary = Color(0xFF451A03),
     tertiaryContainer = Color(0xFF78350F),
     onTertiaryContainer = Color(0xFFFDE68A),
-    error = Color(0xFFF87171),
+    error = Color(0xFFFF3B30),
     onError = Color(0xFF450A0A),
     errorContainer = Color(0xFF7F1D1D),
     onErrorContainer = Color(0xFFFECACA),
-    background = Color(0xFF0F172A),
+    background = BrandNavy,
     onBackground = Color(0xFFF1F5F9),
     surface = Color(0xFF1E293B),
     onSurface = Color(0xFFF1F5F9),
