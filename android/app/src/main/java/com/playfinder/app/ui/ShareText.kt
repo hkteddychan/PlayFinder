@@ -6,7 +6,7 @@ package com.playfinder.app.ui
  */
 object ShareText {
 
-    const val PLAYFINDER_URL = "https://hkteddychan.github.io/PlayFinder/"
+    const val PLAYFINDER_URL = "https://www.playfinder.app/"
 
     fun slotSummary(
         sportLabel: String,
