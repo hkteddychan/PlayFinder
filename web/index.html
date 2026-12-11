@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Play Finder — 康文署場地即時餘額</title>
 <meta name="description" content="全港康文署體育館／泳池場地餘額即時鏡像＋放場偵測＋Play Finder Android App 下載。">
-<link rel="canonical" href="https://hkteddychan.github.io/play-finder/">
+<link rel="canonical" href="https://hkteddychan.github.io/PlayFinder/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Play Finder">
 <meta property="og:title" content="Play Finder — 康文署場地即時餘額">
 <meta property="og:description" content="全港康文署場地餘額即時鏡像＋放場偵測。Play Finder Android App 免費下載：">
-<meta property="og:url" content="https://hkteddychan.github.io/play-finder/">
-<meta property="og:image" content="https://hkteddychan.github.io/play-finder/og-image.png">
+<meta property="og:url" content="https://hkteddychan.github.io/PlayFinder/">
+<meta property="og:image" content="https://hkteddychan.github.io/PlayFinder/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="zh_HK">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://hkteddychan.github.io/play-finder/og-image.png">
+<meta name="twitter:image" content="https://hkteddychan.github.io/PlayFinder/og-image.png">
 <meta name="twitter:title" content="Play Finder — 康文署場地即時餘額">
 <meta name="twitter:description" content="全港康文署場地餘額即時鏡像＋放場偵測。Play Finder Android App 免費下載。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -443,7 +443,7 @@ footer a:hover { text-decoration: underline; }
             <div class="app-sub">Play Finder 官方 Android App · 康文署場地餘額即時偵測</div>
             <div class="app-note">Android 8.0+ · debug 版本 · 自動更新（每次改動重新發佈）</div>
           </div>
-          <a class="app-dl" href="https://github.com/hkteddychan/smartplay-live/releases/latest/download/app-debug.apk" target="_blank" rel="noopener"
+          <a class="app-dl" href="https://github.com/hkteddychan/PlayFinder/releases/latest/download/app-debug.apk" target="_blank" rel="noopener"
              aria-label="下載 Play Finder APK（會開新分頁下載）">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg> 下載 APK
           </a>
@@ -677,7 +677,7 @@ function initPeriodPills() {
 // ---------- FEED 讀取（#140 D3 過渡期雙讀） ----------
 // 數據分家後 feed 喺 orphan `data` branch。過渡期先試 data branch raw，404 再回落
 // 本地相對路徑（Pages 由 main deploy，雙寫期仍最新）。cutover 後可只留 raw URL。
-const DATA_BASE = 'https://raw.githubusercontent.com/hkteddychan/smartplay-live/data/';
+const DATA_BASE = 'https://raw.githubusercontent.com/hkteddychan/PlayFinder/data/';
 async function fetchFeed(path) {
   const t = Date.now();
   try {
@@ -1325,8 +1325,8 @@ loadAll();
 // ============================================================
 // 📤 PlayFinder 分享 — Web Share API（手機原生），fallback 複製 link
 // ============================================================
-const APP_URL = 'https://hkteddychan.github.io/smartplay-live/';
-const APK_URL = 'https://github.com/hkteddychan/smartplay-live/releases/latest/download/app-debug.apk';
+const APP_URL = 'https://hkteddychan.github.io/PlayFinder/';
+const APK_URL = 'https://github.com/hkteddychan/PlayFinder/releases/latest/download/app-debug.apk';
 async function shareApp(btn) {
   const data = { title: 'PlayFinder — SmartPLAY Live 官方 Android App', text: '康文署場地餘額即時偵測，免費下載 PlayFinder：', url: APK_URL };
   try {

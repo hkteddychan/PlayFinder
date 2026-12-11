@@ -21,7 +21,7 @@ const SITE_DATASETS = ['badminton', 'basketball', 'volleyball', 'tennis', 'turf-
 const ACTIVITY_DATASETS = ['activity-prog']; // 活動（每 15 分鐘先跑）
 const FEED_SPORTS = ['badminton', 'basketball', 'volleyball', 'tennis', 'turf-soccer-pitch'];
 const FEED_ICONS = { badminton: '🏸', basketball: '🏀', volleyball: '🏐', tennis: '🎾', 'turf-soccer-pitch': '⚽' };
-const REPO = 'hkteddychan/smartplay-live';
+const REPO = 'hkteddychan/PlayFinder';
 const BRANCH = 'main';
 // 數據分家（#140 D3）：data/ 嘅 JSON feed 雙寫去 orphan `data` branch，
 // 令 main 唔再每分鐘因數據 commit 而肥大。過渡期兩邊都寫；cutover（見 #140 之五）先停 main。
