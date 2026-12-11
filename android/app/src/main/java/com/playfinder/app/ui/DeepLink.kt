@@ -9,6 +9,7 @@ object DeepLink {
         val i = Intent(Intent.ACTION_VIEW, BOOKING_BASE.toUri()).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        context.startActivity(i)
+        // No browser installed must not crash the app.
+        runCatching { context.startActivity(i) }
     }
 }

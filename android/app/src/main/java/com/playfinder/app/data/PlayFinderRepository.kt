@@ -1,6 +1,7 @@
 package com.playfinder.app.data
 
 import com.playfinder.app.core.ReleaseDetector
+import com.playfinder.app.data.local.BaselineStore
 import com.playfinder.app.data.local.dao.ReleaseEventDao
 import com.playfinder.app.data.local.dao.SlotDao
 import com.playfinder.app.data.local.entity.ReleaseEventEntity
@@ -8,6 +9,8 @@ import com.playfinder.app.data.local.entity.SlotEntity
 import com.playfinder.app.data.remote.LcsdApi
 import com.playfinder.app.data.remote.dto.LcsdRecord
 import kotlinx.coroutines.flow.Flow
+import retrofit2.HttpException
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -15,7 +18,8 @@ import javax.inject.Singleton
 class PlayFinderRepository @Inject constructor(
     private val api: LcsdApi,
     private val slotDao: SlotDao,
-    private val releaseEventDao: ReleaseEventDao
+    private val releaseEventDao: ReleaseEventDao,
+    private val baselineStore: BaselineStore
 ) {
     fun observeSlots(sport: String): Flow<List<SlotEntity>> = slotDao.observeBySport(sport)
 
@@ -28,22 +32,33 @@ class PlayFinderRepository @Inject constructor(
     suspend fun fetchAndCache(sport: String): List<SlotEntity> {
         val previous = slotDao.getBySport(sport)
         val res = api.getDataset(sport)
-        if (!res.isSuccessful) error("HTTP ${res.code()} for $sport")
-        val body = res.body() ?: error("Empty response for $sport")
+        // HttpException (not a generic IllegalStateException) so callers
+        // can tell a retryable 429/5xx from a programming error.
+        if (!res.isSuccessful) throw HttpException(res)
+        val body = res.body() ?: throw IOException("Empty response for $sport")
         val rows = body
             .filter { !it.date.isNullOrBlank() && !it.startTime.isNullOrBlank() }
             .map { it.toEntity(sport) }
+        // An empty dataset is an upstream anomaly, not "no sessions":
+        // keep the previous cache instead of wiping it, and let the
+        // caller retry.
+        if (rows.isEmpty()) throw IOException("Empty dataset for $sport")
 
         // A release is a session whose available court count went up compared
         // with the previous snapshot. The first snapshot of a sport only
         // establishes the baseline: there is nothing to compare against, so no
         // release events are recorded.
-        if (previous.isNotEmpty()) {
-            val releases = ReleaseDetector.detect(previous, rows).map { it.toReleaseEvent(sport) }
+        if (baselineStore.hasBaseline(sport)) {
+            // A baseline exists even when the previous snapshot was
+            // legitimately empty, so new sessions are real releases.
+            val releases = ReleaseDetector.detectWithBaseline(previous, rows)
+                .map { it.toReleaseEvent(sport) }
+                .distinctBy { it.id }
             if (releases.isNotEmpty()) {
                 releaseEventDao.insertAll(releases)
             }
         }
+        baselineStore.markBaseline(sport)
 
         slotDao.replaceSport(sport, rows)
         // Evict rows for sports that were not refreshed recently.
@@ -77,7 +92,7 @@ class PlayFinderRepository @Inject constructor(
         slotDao.getByKey(e.sport, e.venue, e.facility, e.location, e.date, e.startTime)?.available
 
     private fun SlotEntity.toReleaseEvent(sport: String) = ReleaseEventEntity(
-        id = "$sport|$venue|$facility|$location|$date|$startTime",
+        id = "$sport|${ReleaseDetector.key(this)}",
         sport = sport,
         venue = venue,
         facility = facility,
@@ -98,7 +113,7 @@ class PlayFinderRepository @Inject constructor(
         date = date?.trim().orEmpty(),
         startTime = startTime?.trim().orEmpty(),
         endTime = endTime?.trim().orEmpty(),
-        available = available?.toIntOrNull() ?: 0,
+        available = available?.trim()?.let { it.toIntOrNull() ?: it.toDoubleOrNull()?.toInt() } ?: 0,
         lat = lat?.toDoubleOrNull() ?: 0.0,
         lon = lon?.toDoubleOrNull() ?: 0.0
     )

@@ -10,7 +10,7 @@ import org.junit.Test
 
 class MoshiAdapterTest {
 
-    private val moshi = Moshi.Builder().build()
+    private val moshi = com.playfinder.app.di.NetworkModule.provideMoshi()
     private val slotType = Types.newParameterizedType(List::class.java, LcsdRecord::class.java)
     private val actType = Types.newParameterizedType(List::class.java, LcsdActivity::class.java)
 
@@ -59,4 +59,39 @@ class MoshiAdapterTest {
         assertNull(list[0].targetGroup)
         assertNull(list[0].url)
     }
+
+    @Test
+    fun `unknown fields are ignored`() {
+        val json = """[{"Venue_Name_TC":"香港公園體育館","Available_Date":"2026-11-27","Session_Start_Time":"07:00","Brand_New_Column":{"nested":1}}]"""
+        val list = moshi.adapter<List<LcsdRecord>>(slotType).fromJson(json)!!
+        assertEquals(1, list.size)
+        assertEquals("香港公園體育館", list[0].venueNameTc)
+    }
+
+    @Test
+    fun `numeric columns arriving as strings are coerced`() {
+        val json = """[{"ACTIVITY_NO":"X2","FEE":"120.5","QUOTA":"200","PLACES_LEFT":" 42 "}]"""
+        val list = moshi.adapter<List<LcsdActivity>>(actType).fromJson(json)!!
+        assertEquals(120.5, list[0].fee!!, 0.001)
+        assertEquals(200, list[0].quota)
+        assertEquals(42, list[0].placesLeft)
+    }
+
+    @Test
+    fun `blank numeric columns become null instead of crashing`() {
+        val json = """[{"ACTIVITY_NO":"X3","FEE":"","QUOTA":"","PLACES_LEFT":""}]"""
+        val list = moshi.adapter<List<LcsdActivity>>(actType).fromJson(json)!!
+        assertNull(list[0].fee)
+        assertNull(list[0].quota)
+        assertNull(list[0].placesLeft)
+    }
+
+    @Test
+    fun `string columns arriving as numbers are coerced`() {
+        val json = """[{"Venue_Name_TC":"香港公園體育館","Available_Courts":6,"Venue_Latitude":22.277}]"""
+        val list = moshi.adapter<List<LcsdRecord>>(slotType).fromJson(json)!!
+        assertEquals("6", list[0].available)
+        assertEquals("22.277", list[0].lat)
+    }
+
 }

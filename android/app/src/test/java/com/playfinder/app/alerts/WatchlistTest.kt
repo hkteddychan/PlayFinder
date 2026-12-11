@@ -26,4 +26,18 @@ class WatchlistTest {
         assertTrue(wl.pushUntilEpoch > Int.MAX_VALUE)
         assertTrue(wl.pushActive(now))
     }
+
+    @Test
+    fun `normalize trims and drops blanks`() {
+        val cleaned = WatchlistStore.normalize(setOf(" badminton ", "", "  ", "tennis"))
+        assertTrue(cleaned == setOf("badminton", "tennis"))
+        assertTrue(WatchlistStore.normalize(null).isEmpty())
+    }
+
+    @Test
+    fun `quiet hours disabled when unset`() {
+        assertFalse(Watchlist().quietHoursEnabled)
+        assertTrue(Watchlist(quietStartMinute = 23 * 60, quietEndMinute = 7 * 60).quietHoursEnabled)
+    }
+
 }

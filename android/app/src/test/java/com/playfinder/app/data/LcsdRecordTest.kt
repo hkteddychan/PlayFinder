@@ -24,4 +24,18 @@ class LcsdRecordTest {
         assertNull(r.available)
         assertNull(r.venueNameTc)
     }
+
+    @Test
+    fun `available with whitespace and decimal parses`() {
+        val r = LcsdRecord(available = " 6.0 ")
+        val parsed = r.available?.trim()?.let { it.toIntOrNull() ?: it.toDoubleOrNull()?.toInt() } ?: 0
+        assertEquals(6, parsed)
+    }
+
+    @Test
+    fun `garbage available defaults to zero`() {
+        val r = LcsdRecord(available = "many")
+        assertEquals(0, r.available?.trim()?.toIntOrNull() ?: 0)
+    }
+
 }

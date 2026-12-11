@@ -26,19 +26,53 @@ data class SlotFilter(
  */
 object FilterEngine {
 
-    /** Returns -1 for malformed timestamps so they never satisfy a time filter. */
-    fun minuteOf(time: String): Int = runCatching {
-        val parts = time.split(":")
-        parts[0].toInt() * 60 + parts[1].toInt()
-    }.getOrDefault(-1)
+    /**
+     * Returns -1 for malformed timestamps so they never satisfy a time filter.
+     * Accepts "H:MM" / "HH:MM" (surrounding whitespace tolerated) and the
+     * end-of-day boundary "24:00"; rejects out-of-range values such as
+     * "25:99" or "24:01" instead of silently producing a bogus minute.
+     */
+    fun minuteOf(time: String): Int {
+        val parts = time.trim().split(":")
+        if (parts.size != 2) return -1
+        val hour = parts[0].trim().toIntOrNull() ?: return -1
+        val minute = parts[1].trim().toIntOrNull() ?: return -1
+        if (minute !in 0..59) return -1
+        if (hour == 24 && minute == 0) return 24 * 60
+        if (hour !in 0..23) return -1
+        return hour * 60 + minute
+    }
 
-    fun apply(slots: List<SlotEntity>, f: SlotFilter): List<SlotEntity> = slots.filter { s ->
-        (f.district.isBlank() || s.district == f.district) &&
-            (f.date.isBlank() || s.date == f.date) &&
-            minuteOf(s.startTime) >= f.fromMinute &&
-            minuteOf(s.startTime) < f.toMinute &&
-            (!f.onlyAvailable || s.available > 0) &&
-            (f.search.isBlank() || s.venue.contains(f.search, true) || s.facility.contains(f.search, true))
+    /**
+     * True when [minute] falls in the [fromMinute, toMinute) window.
+     * A window whose start is after its end wraps past midnight
+     * (for example 23:00 to 01:00). Equal bounds mean the whole day.
+     * Malformed minutes (negative) never match.
+     */
+    fun inWindow(minute: Int, fromMinute: Int, toMinute: Int): Boolean {
+        if (minute < 0) return false
+        val from = fromMinute.coerceIn(0, 24 * 60)
+        val to = toMinute.coerceIn(0, 24 * 60)
+        return when {
+            from == to -> true
+            from < to -> minute >= from && minute < to
+            else -> minute >= from || minute < to
+        }
+    }
+
+    fun apply(slots: List<SlotEntity>, f: SlotFilter): List<SlotEntity> {
+        val district = f.district.trim()
+        val date = f.date.trim()
+        val search = f.search.trim()
+        return slots.filter { s ->
+            (district.isEmpty() || s.district.trim().equals(district, ignoreCase = true)) &&
+                (date.isEmpty() || s.date.trim() == date) &&
+                inWindow(minuteOf(s.startTime), f.fromMinute, f.toMinute) &&
+                (!f.onlyAvailable || s.available > 0) &&
+                (search.isEmpty() ||
+                    s.venue.contains(search, true) ||
+                    s.facility.contains(search, true))
+        }
     }
 
     fun sort(slots: List<SlotEntity>, mode: SortMode, userLat: Double?, userLon: Double?): List<SlotEntity> =
