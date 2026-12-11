@@ -1230,6 +1230,7 @@ $('#c-refresh').addEventListener('click', loadChanges);
 ['#a-search','#a-district','#a-type','#a-date'].forEach(s => $(s).addEventListener('input', renderActivity));
 $('#a-only').addEventListener('change', () => { saveFilters(); renderActivity(); });
 $('#a-refresh').addEventListener('click', async e => { e.target.textContent = '拉緊…'; await loadActivity(); e.target.textContent = '更新'; });
+$('#s-refresh').addEventListener('click', async e => { e.target.textContent = '拉緊…'; await loadSessions(); e.target.textContent = '更新'; });
 
 // ---------- NEW-DATA POLL（meta.json version check + update banner） ----------
 let myMetaUtc = null;          // page load 時嘅版本
