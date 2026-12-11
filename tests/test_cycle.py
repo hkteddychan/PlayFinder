@@ -215,16 +215,22 @@ def test_only_successful_sports_are_diffed():
         Session("badminton", "A館", "1號場", TODAY, "19:00", "20:00", 1),
         Session("tennis", "B館", "1號場", TODAY, "19:00", "20:00", 1),
     )
+    # A successful sport diffs for real (1 -> 2 courts is an ``inc``); an
+    # ok-but-empty payload is rejected by the empty-snapshot guard instead
+    # of diffing to mass ``gone`` (see tests/test_boundaries.py).
     result = run_cycle(make_deps(
-        conn=conn, fetcher=FakeFetcher(fail={"badminton": "http_500"})))
+        conn=conn, fetcher=FakeFetcher(
+            fail={"badminton": "http_500"},
+            payload={"tennis": [
+                rec(TODAY, venue="B館", facility="1號場", courts=2)]})))
 
-    assert [(r["sport"], r["kind"]) for r in event_rows(conn)] == [("tennis", "gone")]
+    assert [(r["sport"], r["kind"]) for r in event_rows(conn)] == [("tennis", "inc")]
     assert conn.execute(
         "SELECT COUNT(*) FROM sessions WHERE sport = 'badminton'"
     ).fetchone()[0] == 1
     assert conn.execute(
         "SELECT COUNT(*) FROM sessions WHERE sport = 'tennis'"
-    ).fetchone()[0] == 0
+    ).fetchone()[0] == 1
     assert result.events == 1
 
 

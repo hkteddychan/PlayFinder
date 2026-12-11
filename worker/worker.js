@@ -65,6 +65,24 @@ async function gh(env, method, path, body) {
   return resp.status === 204 ? null : resp.json();
 }
 
+// 空／非陣列 payload 唔係可用數據：唔寫入 files（保留 repo 舊檔），等下一輪再試。
+// 唔做全 run abort：一個 dataset 壞咗唔應該拖垮其餘四個（同 poller R21 一樣）。
+function usableDataset(data) {
+  return Array.isArray(data) && data.length > 0;
+}
+
+// 並行 fetch 嘅結果寫入 files；skip 咗嘅 dataset（null）唔寫入，舊檔保留。
+// 回傳呢批寫入嘅總記錄數。
+function mergeFetchedResults(files, results) {
+  let total = 0;
+  for (const r of results) {
+    if (!r) continue;
+    files[`data/${r.ds}.json`] = r.s;
+    total += r.n;
+  }
+  return total;
+}
+
 // ================= compact feed helpers (analytics feeds) =================
 function hkDateStr(offsetDays) {
   const d = new Date(Date.now() + 8 * 3600 * 1000 + offsetDays * 86400000);
@@ -674,15 +692,16 @@ async function mirror(env, hkMin) {
       });
       if (!resp.ok) throw new Error(`fetch ${ds}: ${resp.status}`);
       let data = await resp.json();
+      if (!usableDataset(data)) {
+        console.log(`skip ${ds}: empty or non-array payload`);
+        return null;
+      }
       const s = JSON.stringify(data);
-      const n = Array.isArray(data) ? data.length : 0;
+      const n = data.length;
       data = null; // isolate 重用時加速 GC
       return { ds, s, n };
     }));
-    for (const r of results) {
-      files[`data/${r.ds}.json`] = r.s;
-      total += r.n;
-    }
+    total += mergeFetchedResults(files, results);
     console.log(`  [${batch.join('+')}]: ${(Date.now() - t1) / 1000}s`);
   }
   console.log(`activity-prog: ${includeActivity ? 'included' : 'skipped (15-min cadence)'}`);
@@ -877,4 +896,7 @@ export default {
     return new Response('Play Finder mirror v2. GET /health or GET /run.', { status: 404 });
   }
 };
+
+// 純函數導出俾 node 測試（Worker 運行唔受影響）。
+export { usableDataset, mergeFetchedResults, buildAnalyticsFeeds };
 
