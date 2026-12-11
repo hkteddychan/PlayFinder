@@ -2,7 +2,7 @@
 
 兩項檢查（全部本地執行，唔使上網）：
   1. 體積預算 — web/index.html gzip（level 9）唔可以超過上限；
-     上限 = 2026-12-11 量度嘅現有大小 20,508 bytes + 2 KB = 22,556 bytes。
+     2026-12-11 首頁深藍 redesign 後量度 24,420 bytes，上限調整為 25,600 bytes。
      有人合理加大，要有意識咁改 MAX_GZIP_BYTES 並喺 PR 講明。
   2. 禁臨時補丁註解 — poller/、worker/、web/、android/app/src/main/
      下面嘅 .py／.js／.kt／.html 唔可以出現 TODO／FIXME／HACK／XXX。
@@ -27,7 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 INDEX_HTML = ROOT / "web" / "index.html"
-MAX_GZIP_BYTES = 22_556  # 2026-12-11 實測 20,508 bytes + 2 KB（2,048 bytes）
+MAX_GZIP_BYTES = 25_600  # 2026-12-11 redesign 實測 24,420 bytes + 約 1.2 KB headroom
 GZIP_LEVEL = 9
 
 SCAN_DIRS = ("poller", "worker", "web", "android/app/src/main")

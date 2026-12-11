@@ -18,7 +18,7 @@ private val EmeraldBright = Color(0xFF34D399)
 private val Amber = Color(0xFFD97706)
 
 private val LightScheme = lightColorScheme(
-    primary = Emerald,
+    primary = Color(0xFF22C55E),
     onPrimary = Color.White,
     primaryContainer = Color(0xFFD1FAE5),
     onPrimaryContainer = Color(0xFF064E3B),
@@ -34,14 +34,14 @@ private val LightScheme = lightColorScheme(
     onError = Color.White,
     errorContainer = Color(0xFFFEE2E2),
     onErrorContainer = Color(0xFF7F1D1D),
-    background = Color(0xFFF8FAFC),
-    onBackground = Color(0xFF0F172A),
-    surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF0F172A),
-    surfaceVariant = Color(0xFFF1F5F9),
-    onSurfaceVariant = Color(0xFF64748B),
-    outline = Color(0xFFCBD5E1),
-    outlineVariant = Color(0xFFE2E8F0)
+    background = Color(0xFF081426),
+    onBackground = Color(0xFFF8FAFC),
+    surface = Color(0xFF10213D),
+    onSurface = Color(0xFFF8FAFC),
+    surfaceVariant = Color(0xFF162B4D),
+    onSurfaceVariant = Color(0xFFA8BDD6),
+    outline = Color(0xFF31557C),
+    outlineVariant = Color(0xFF24405F)
 )
 
 private val DarkScheme = darkColorScheme(
@@ -73,7 +73,7 @@ private val DarkScheme = darkColorScheme(
 
 @Composable
 fun PlayFinderTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = true,
     // Brand tokens by default so Web and Android stay visually consistent;
     // dynamic colour remains available as an opt-in.
     dynamicColor: Boolean = false,
