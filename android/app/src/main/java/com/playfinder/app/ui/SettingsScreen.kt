@@ -53,11 +53,11 @@ fun SettingsScreen(vm: SettingsViewModel = hiltViewModel()) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        "香港康文署場地餘額及康體活動搜尋。",
+                        "香港康樂場地餘額及康體活動搜尋。",
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Text(
-                        "本應用係第三方工具，與康文署並無關聯。",
+                        "本應用係第三方工具，與官方並無關聯。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -68,7 +68,7 @@ fun SettingsScreen(vm: SettingsViewModel = hiltViewModel()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("資料來源", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "康文署 SmartPLAY 開放數據（data.smartplay.lcsd.gov.hk），" +
+                        "康樂場地開放數據（data.smartplay.lcsd.gov.hk），" +
                             "每 2 分鐘鏡像一次。",
                         style = MaterialTheme.typography.bodyMedium
                     )
