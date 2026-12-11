@@ -76,3 +76,75 @@ Useful for resolving the findings above; all fetched from
   `ENROL_END_DATE` are populated on a minority of rows (25 of the first 200)
   and null on the rest; `TC_URL` is always present and is the registration
   deep link.
+
+---
+
+## Addendum 2026-12-11 — formal / ops / drift audit line
+
+This addendum does not rewrite the baseline above; it records what a
+read-only comparison of `docs/ARCHITECTURE.md`, `docs/DATA_SPLIT.md` and
+`docs/RUNBOOK.md` against the current tree found on 2026-12-11. Fixes in
+this pass were directory-locked to `docs/formal/`, `ops/`, `fetch_data.py`,
+`docs/AUDIT.md` and this file. Label: TeddyM3HelenBot.
+
+### Resolved since the baseline
+
+- **Old URL drift (PR #58): resolved in code.** Production URLs are the
+  renamed ones: `web/index.html` canonical/OG/`APP_URL` use
+  `https://hkteddychan.github.io/PlayFinder/`, `DATA_BASE` reads
+  `https://raw.githubusercontent.com/hkteddychan/PlayFinder/data/`
+  (the `data` branch, so the web reader has completed the DATA_SPLIT
+  cutover), and `docs/RUNBOOK.md` health checks use the same Pages URL.
+  The Worker deployment name `smartplay-live-mirror`
+  (`worker/wrangler.toml`) is current, not a leftover. No old project
+  name remains in `ops/`, `fetch_data.py` or `docs/formal/` after this
+  pass. The PR number could not be re-verified from a depth-1 clone; the
+  claim rests on the code evidence.
+- **Formal spec drift: closed in this pass.** `docs/formal/PlayFinder.lean`
+  modelled only Android invariants while the server poller had grown its
+  own safety rules (R15/R21/R24/R25/R37/R43/R58). The Lean file now models
+  the poller pipeline (diff, gate, seq, cycle) alongside the app lemmas.
+  It is still not compiled by CI and no Lean toolchain was available on
+  the audit VM, so it remains a written specification.
+- **Ops drift: closed in this pass.** Restart backoff, network target
+  pull-in, alert start timeout and basic sandboxing were added to the
+  systemd units; details and the already-correct list are in
+  `docs/AUDIT.md` §7.
+- **Mirror script drift: closed in this pass.** `fetch_data.py` wrote
+  `data/*.json` non-atomically and advertised gzip it never decompressed;
+  both are fixed, with payload validation and `failed_datasets` recorded
+  in `meta.json`.
+
+### Documentation drift remaining (outside this pass's lock)
+
+- `docs/ARCHITECTURE.md` is a D1 design snapshot last verified 2026-12-05:
+  it still names the monorepo `hkteddychan/play-finder`, describes the
+  pre-D2 layout as current, lists the old worker URL as 404, and shows
+  data commits landing on `main`. The tree has since moved (web under
+  `web/`, android under `android/`, worker under `worker/`, web reading
+  the `data` branch). Owners of that file should re-baseline §2, §6 and
+  §8; this pass could not edit it.
+- `docs/DATA_SPLIT.md` still describes the transition as dual-write /
+  dual-read in progress. The web reader already points at the `data`
+  branch; whether the Worker still dual-writes to `main` cannot be
+  settled from the files this pass may edit, so the cutover state is
+  recorded here as unverified rather than asserted.
+- `docs/VERIFICATION.md` head uses the current PlayFinder URLs while its
+  dated 2026-12-10 table still records `smartplay-live` rows. Those rows
+  are historical evidence and should stay; only the head needs to remain
+  current.
+- `docs/RUNBOOK.md` matches the current tree (PlayFinder Pages URL,
+  `smartplay-live-mirror` health checks, `/opt/smartplay` poller paths).
+  One naming note: its title still says "SmartPLAY Live", which is the
+  upstream product name, not the old project name.
+
+### Module boundaries (current)
+
+`poller/` owns server fetch/diff/gate/seq/notify with SQLite state and a
+pure, IO-free `diff.py`; `worker/` owns the Cloudflare mirror and data
+commits; `web/` is a static Pages reader of the `data` branch;
+`android/` is device-local with no server push; `ops/` holds only the
+poller systemd units; `docs/formal/` holds the Lean specification;
+`verification/` holds the guardrails. The two data lines (Worker mirror
+writing the repo, poller notifying from the server) remain independent,
+as `docs/ARCHITECTURE.md` §4.4 describes.
