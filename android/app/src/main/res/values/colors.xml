@@ -1,4 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#00696E</color>
+    <!-- PlayFinder design tokens: docs/designs/DESIGN_SYSTEM.md -->
+    <color name="ic_launcher_background">#059669</color>
+    <color name="pf_primary">#059669</color>
+    <color name="pf_primary_strong">#047857</color>
+    <color name="pf_release">#059669</color>
+    <color name="pf_accent">#2563EB</color>
+    <color name="pf_surface_body">#F8FAFC</color>
+    <color name="pf_surface_card">#FFFFFF</color>
+    <color name="pf_text_primary">#0F172A</color>
+    <color name="pf_text_muted">#64748B</color>
+    <color name="pf_border">#E2E8F0</color>
 </resources>

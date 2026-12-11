@@ -240,7 +240,7 @@ private fun ActivityCard(activity: ActivityEntity) {
     val ctx = LocalContext.current
     val available = activity.placesLeft > 0
 
-    Card(
+    ElevatedCard(
         Modifier
             .fillMaxWidth()
             .clickable {
@@ -252,7 +252,7 @@ private fun ActivityCard(activity: ActivityEntity) {
                 }
             }
     ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     activity.name,
@@ -359,7 +359,7 @@ private fun PlacesPill(available: Boolean, left: Int, quota: Int) {
             )
             Spacer(Modifier.width(4.dp))
             Text(
-                if (available) "$left/$quota" else "滿額",
+                if (available) "餘 $left/$quota" else "已滿",
                 style = MaterialTheme.typography.labelMedium
             )
         }
@@ -390,18 +390,18 @@ private fun ActivityState(
 ) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
-            Modifier.padding(24.dp),
+            Modifier.padding(32.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(6.dp))
+            Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(8.dp))
             Text(
                 body,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(16.dp))
             Button(onClick = onAction) { Text(action) }
         }
     }
@@ -416,7 +416,7 @@ private fun SkeletonActivityList() {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         repeat(4) {
-            Card(Modifier.fillMaxWidth()) {
+            ElevatedCard(Modifier.fillMaxWidth()) {
                 Column(
                     Modifier.padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)

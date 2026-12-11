@@ -23,55 +23,56 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* ============ Design tokens (#45) ============ */
+/* ============ Design tokens — Emerald/Slate (docs/designs/DESIGN_SYSTEM.md) ============ */
 :root {
-  /* spacing / radius / shadow / type */
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px;
   --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px; --radius-xl: 16px; --radius-pill: 999px;
-  --shadow-sm: 0 1px 2px rgba(0,0,0,.28);
-  --shadow-md: 0 4px 14px rgba(0,0,0,.30);
-  --shadow-lg: 0 8px 24px rgba(0,0,0,.45);
+  --shadow-sm: 0 1px 2px rgba(15,23,42,.10);
+  --shadow-md: 0 4px 14px rgba(15,23,42,.14);
+  --shadow-lg: 0 8px 24px rgba(15,23,42,.20);
   --font-xs: 11px; --font-sm: 12px; --font-md: 13px; --font-base: 14px; --font-lg: 16px; --font-xl: 20px; --font-2xl: 24px;
   --control-height: 38px;
-  /* semantic colour */
-  --color-primary: #1db954; --color-primary-strong: #128a3d; --color-primary-soft: rgba(29,185,84,.14);
-  --color-accent: #58a6ff; --color-accent-strong: #1f6feb; --color-accent-soft: rgba(88,166,255,.18);
-  --color-danger: #f85149; --color-danger-soft: rgba(248,81,73,.14);
-  --color-warning: #f0b429; --color-warning-soft: rgba(240,180,41,.16); --color-on-warning: #231a02;
-  --color-success: #2ea043; --color-success-soft: rgba(46,160,67,.14);
-  --color-info: #a5d6ff;
-  --color-on-primary: #04150a;
-  --color-on-accent: #04121f;
-  /* surfaces — dark default */
-  --surface-body: #0e1117; --surface-card: #161b22; --surface-elevated: #1c2128;
-  --surface-hover: rgba(88,166,255,.08);
-  --text-primary: #e6edf3; --text-muted: #8b949e;
-  --border-default: #30363d; --border-strong: #444c56;
-  --code-bg: #1a1f27;
-  /* legacy aliases — 舊名繼續用得 */
+  --color-primary: #059669; --color-primary-strong: #047857; --color-primary-soft: rgba(5,150,105,.12);
+  --color-release: #059669; --color-on-release: #ffffff;
+  --color-accent: #2563eb; --color-accent-strong: #1d4ed8; --color-accent-soft: rgba(37,99,235,.12);
+  --color-danger: #dc2626; --color-danger-soft: rgba(220,38,38,.10);
+  --color-warning: #d97706; --color-warning-soft: rgba(217,119,6,.14); --color-on-warning: #ffffff;
+  --color-success: #16a34a; --color-success-soft: rgba(22,163,74,.12);
+  --color-info: #1d4ed8;
+  --color-on-primary: #ffffff;
+  --color-on-accent: #ffffff;
+  --surface-body: #f8fafc; --surface-card: #ffffff; --surface-elevated: #f1f5f9;
+  --surface-hover: rgba(5,150,105,.06);
+  --glass: rgba(255,255,255,.82);
+  --text-primary: #0f172a; --text-muted: #64748b;
+  --border-default: #e2e8f0; --border-strong: #cbd5e1;
+  --code-bg: #f1f5f9;
   --green: var(--color-primary); --dark: var(--surface-body); --card: var(--surface-card);
   --line: var(--border-default); --text: var(--text-primary); --muted: var(--text-muted);
   --accent: var(--color-accent); --yellow: var(--color-warning);
   --bg-body: var(--surface-body); --bg-card: var(--surface-card);
   --tx: var(--text-primary); --tx-muted: var(--text-muted); --ln: var(--border-default);
 }
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: dark) {
   :root {
-    --color-primary: #0e8a3e; --color-primary-strong: #0b6e32; --color-primary-soft: rgba(14,138,62,.12);
-    --color-accent: #0969da; --color-accent-strong: #0550ae; --color-accent-soft: rgba(9,105,218,.12);
-    --color-danger: #cf222e; --color-danger-soft: rgba(207,34,46,.10);
-    --color-warning: #9a6700; --color-warning-soft: rgba(154,103,0,.12); --color-on-warning: #ffffff;
-    --color-success: #1a7f37; --color-success-soft: rgba(26,127,55,.10);
-    --color-info: #0550ae;
-    --color-on-primary: #ffffff;
-    --color-on-accent: #ffffff;
-    --surface-body: #f5f7fa; --surface-card: #ffffff; --surface-elevated: #eef1f4;
-    --surface-hover: rgba(9,105,218,.06);
-    --text-primary: #1f2328; --text-muted: #656d76;
-    --border-default: #d8dee4; --border-strong: #b6bfc9;
-    --shadow-sm: 0 1px 2px rgba(31,35,40,.12);
-    --shadow-md: 0 4px 14px rgba(31,35,40,.14);
-    --shadow-lg: 0 8px 24px rgba(31,35,40,.18);
+    --color-primary: #34d399; --color-primary-strong: #10b981; --color-primary-soft: rgba(52,211,153,.14);
+    --color-release: #34d399; --color-on-release: #022c22;
+    --color-accent: #60a5fa; --color-accent-strong: #3b82f6; --color-accent-soft: rgba(96,165,250,.16);
+    --color-danger: #f87171; --color-danger-soft: rgba(248,113,113,.14);
+    --color-warning: #fbbf24; --color-warning-soft: rgba(251,191,36,.16); --color-on-warning: #231a02;
+    --color-success: #4ade80; --color-success-soft: rgba(74,222,128,.14);
+    --color-info: #93c5fd;
+    --color-on-primary: #022c22;
+    --color-on-accent: #0b1220;
+    --surface-body: #0f172a; --surface-card: #1e293b; --surface-elevated: #334155;
+    --surface-hover: rgba(52,211,153,.08);
+    --glass: rgba(30,41,59,.82);
+    --text-primary: #f1f5f9; --text-muted: #94a3b8;
+    --border-default: #334155; --border-strong: #475569;
+    --code-bg: #1e293b;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.35);
+    --shadow-md: 0 4px 14px rgba(0,0,0,.40);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,.55);
   }
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -97,7 +98,7 @@ h1 span { color: var(--color-primary); }
 .panel { display: none; }
 .panel.active { display: block; }
 /* filters — 統一控件高度＋focus 狀態 */
-.filters { background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-lg); padding: var(--space-4); display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end; margin-bottom: var(--space-4); box-shadow: var(--shadow-sm); }
+.filters { position: sticky; top: 8px; z-index: 400; background: var(--glass); backdrop-filter: blur(12px) saturate(1.4); -webkit-backdrop-filter: blur(12px) saturate(1.4); border: 1px solid var(--border-default); border-radius: var(--radius-lg); padding: var(--space-4); display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end; margin-bottom: var(--space-4); box-shadow: var(--shadow-sm); }
 .f-group { display: flex; flex-direction: column; gap: var(--space-1); }
 .f-group label { font-size: var(--font-sm); color: var(--text-muted); font-weight: 600; }
 select, input[type=text], input[type=date], input[type=time] { background: var(--surface-body); border: 1px solid var(--border-default); color: var(--text-primary); height: var(--control-height); padding: 0 10px; border-radius: var(--radius-md); font-size: var(--font-base); min-width: 130px; }
@@ -226,6 +227,37 @@ footer a:hover { text-decoration: underline; }
 .app-step-num { width: 28px; height: 28px; border-radius: 50%; background: var(--color-primary); color: var(--color-on-primary); font-weight: 700; font-size: var(--font-base); display: grid; place-items: center; margin-bottom: var(--space-2); }
 .app-step b { font-size: var(--font-base); display: block; margin-bottom: 4px; }
 .app-step p { font-size: var(--font-md); color: var(--text-muted); }
+
+/* quick row — 收藏／常用地區一鍵切換 */
+.quick-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: var(--space-3); }
+.qchip { background: var(--surface-card); border: 1px solid var(--border-default); color: var(--text-primary); padding: 6px 12px; border-radius: var(--radius-pill); font-size: var(--font-md); cursor: pointer; height: auto; }
+.qchip.active { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); font-weight: 700; }
+.qchip .n { opacity: .7; font-size: var(--font-xs); }
+.view-toggle { margin-left: auto; display: flex; gap: 2px; background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-pill); padding: 2px; }
+.view-toggle button { background: transparent; color: var(--text-muted); border: none; height: auto; padding: 5px 12px; border-radius: var(--radius-pill); font-size: var(--font-md); }
+.view-toggle button.active { background: var(--color-primary); color: var(--color-on-primary); font-weight: 700; }
+/* venue cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fill,minmax(300px,1fr)); gap: var(--space-3); }
+.vcard { background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-lg); padding: var(--space-4); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 6px; }
+.vcard:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+.vcard-top { display: flex; align-items: flex-start; gap: var(--space-2); }
+.vcard-name { font-size: var(--font-lg); font-weight: 700; line-height: 1.3; flex: 1; }
+.fav-btn { background: transparent; border: none; color: var(--text-muted); font-size: 18px; line-height: 1; height: auto; padding: 2px; cursor: pointer; }
+.fav-btn.on { color: var(--color-warning); }
+.vcard-when { font-size: var(--font-base); font-weight: 600; font-variant-numeric: tabular-nums; }
+.vcard-meta { font-size: var(--font-sm); color: var(--text-muted); }
+.vcard-foot { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: var(--space-2); }
+.st-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: var(--radius-pill); font-size: var(--font-sm); font-weight: 700; font-variant-numeric: tabular-nums; }
+.st-new { background: var(--color-release); color: var(--color-on-release); }
+.st-ok { background: var(--color-success-soft); color: var(--color-success); }
+.st-low { background: var(--color-warning-soft); color: var(--color-warning); }
+.st-full { background: var(--color-danger-soft); color: var(--color-danger); }
+.cards-empty { grid-column: 1/-1; text-align: center; padding: var(--space-8) var(--space-4); color: var(--text-muted); background: var(--surface-card); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); }
+/* skeleton shimmer */
+.skl { pointer-events: none; }
+.skl-line { border-radius: var(--radius-sm); background: linear-gradient(90deg,var(--surface-elevated) 25%,var(--surface-hover) 50%,var(--surface-elevated) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@media (max-width: 700px) { .cards { grid-template-columns: 1fr; } .view-toggle { margin-left: 0; } }
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2824936620876447" crossorigin="anonymous"></script>
 </head>
@@ -291,8 +323,10 @@ footer a:hover { text-decoration: underline; }
       </div>
       <button class="secondary" id="f-refresh">更新</button>
     </div>
+    <div class="quick-row" id="f-quick"></div>
     <div class="stats" id="f-stats"></div>
-    <div class="table-wrap">
+    <div class="cards" id="f-cards" aria-live="polite"></div>
+    <div class="table-wrap" id="f-table-wrap" style="display:none">
       <table id="f-table">
         <thead><tr><th scope="col">運動</th><th scope="col">地區</th><th scope="col">場地</th><th scope="col">設施</th><th scope="col">日期</th><th scope="col">時段</th><th scope="col">剩餘名額</th></tr></thead>
         <tbody></tbody>
@@ -478,7 +512,7 @@ footer a:hover { text-decoration: underline; }
 
     <footer>
     <b>注意：</b>餘額以官方 App 最終確認作準，本網站僅供參考。
-    · <a href="privacy/">私隱政策</a>
+    · <a href="privacy/">私隱政策</a> · <span id="foot-time"></span>
   </footer>
 </div>
 
@@ -899,6 +933,7 @@ function facilityFilter() {
     }
     if (x.Session_Start_Time < time) continue;
     if (only && parseInt(x.Available_Courts || '0') <= 0) continue;
+    if (onlyFav && !favs.has(x.Venue_Name_TC)) continue;
     if (q) {
       const hay = (x.Venue_Name_TC + ' ' + (x.Venue_Address_TC||'') + ' ' + (x.Facility_Location_Name_TC||'')).toLowerCase();
       if (!hay.includes(q)) continue;
@@ -941,6 +976,79 @@ function renderFacility() {
     <div class="stat"><b>${rows.length}</b><span>符合時段${rows.length > 500 ? '（顯示首 500）' : ''}</span></div>
     <div class="stat"><b>${esc(distinctVenues)}</b><span>場地數</span></div>
     <div class="stat"><b>${totalSlots}</b><span>總時段</span></div>`;
+  $('#f-cards').style.display = viewMode === 'cards' ? '' : 'none';
+  $('#f-table-wrap').style.display = viewMode === 'table' ? '' : 'none';
+  renderCards(rows);
+  renderQuick();
+}
+
+
+// ---------- VENUE CARDS + FAVOURITES + QUICK ROW ----------
+const FAV_KEY = 'pf_favs_v1';
+let favs = new Set();
+try { favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]')); } catch (e) {}
+let onlyFav = false;
+let viewMode = 'cards';
+try { viewMode = localStorage.getItem('pf_view') || 'cards'; } catch (e) {}
+function saveFavs() { try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch (e) {} }
+function newReleaseSet() {
+  const st = new Set();
+  if (changesData && changesData.sports) {
+    for (const sp in changesData.sports) {
+      for (const c of changesData.sports[sp]) {
+        if (c[5] === 'new' || (c[5] === 'chg' && c[7] > c[6])) st.add(sp + '|' + c[0] + '|' + c[1] + '|' + c[3]);
+      }
+    }
+  }
+  return st;
+}
+function renderCards(rows) {
+  const wrap = $('#f-cards');
+  const s = SPORTS[currentSport];
+  const nr = newReleaseSet();
+  if (!rows.length) {
+    wrap.innerHTML = '<div class="cards-empty">冇符合條件嘅時段<br>試下放寬篩選，或者撳「更新」再試。</div>';
+    return;
+  }
+  wrap.innerHTML = rows.slice(0, 120).map(x => {
+    const c = parseInt(x.Available_Courts || '0');
+    const sm = (x.Session_Start_Time || '0:0').split(':').map(Number);
+    const isNew = nr.has(currentSport + '|' + x.Available_Date + '|' + x.Venue_Name_TC + '|' + (sm[0] * 60 + sm[1]));
+    const st = isNew ? '<span class="st-pill st-new">新釋放 · ' + c + ' 場</span>'
+      : c >= 3 ? '<span class="st-pill st-ok">有位 · ' + c + ' 場</span>'
+      : c > 0 ? '<span class="st-pill st-low">少量 · ' + c + ' 場</span>'
+      : '<span class="st-pill st-full">已滿</span>';
+    const fav = favs.has(x.Venue_Name_TC);
+    return '<article class="vcard"><div class="vcard-top"><div class="vcard-name">' + esc(x.Venue_Name_TC || '') + '</div>'
+      + '<button class="fav-btn' + (fav ? ' on' : '') + '" data-fav="' + esc(x.Venue_Name_TC || '') + '" aria-label="收藏場地" aria-pressed="' + fav + '">' + (fav ? '★' : '☆') + '</button></div>'
+      + '<div class="vcard-when">' + (x.Available_Date ? x.Available_Date.slice(5) + ' ' + weekdayCN(x.Available_Date) : '') + ' · ' + esc(x.Session_Start_Time) + '-' + esc(x.Session_End_Time) + '</div>'
+      + '<div class="vcard-meta">' + esc(x.District_Name_TC || '') + ' · ' + esc(x.Facility_Type_Name_TC || '') + '</div>'
+      + '<div class="vcard-foot"><span class="tag sport"><span class="sport-dot" style="background:' + s.color + '"></span>' + s.name + '</span>' + st + '</div></article>';
+  }).join('') + (rows.length > 120 ? '<div class="cards-empty">顯示首 120 張卡（共 ' + rows.length + ' 個時段），收窄篩選睇更多。</div>' : '');
+  wrap.querySelectorAll('[data-fav]').forEach(b => b.onclick = () => {
+    const v = b.dataset.fav;
+    if (favs.has(v)) favs.delete(v); else favs.add(v);
+    saveFavs(); renderFacility();
+  });
+}
+function renderQuick() {
+  const cnt = {};
+  (all[currentSport] || []).forEach(x => {
+    if (parseInt(x.Available_Courts || '0') > 0) cnt[x.District_Name_TC] = (cnt[x.District_Name_TC] || 0) + 1;
+  });
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  $('#f-quick').innerHTML = '<button class="qchip' + (onlyFav ? ' active' : '') + '" id="q-fav">★ 收藏' + (favs.size ? ' <span class="n">' + favs.size + '</span>' : '') + '</button>'
+    + top.map(([d, n]) => '<button class="qchip' + (selDists.size === 1 && selDists.has(d) ? ' active' : '') + '" data-qd="' + esc(d) + '">' + esc(d) + ' <span class="n">' + n + '</span></button>').join('')
+    + '<span class="view-toggle"><button id="v-cards" class="' + (viewMode === 'cards' ? 'active' : '') + '">卡片</button><button id="v-table" class="' + (viewMode === 'table' ? 'active' : '') + '">表格</button></span>';
+  $('#q-fav').onclick = () => { onlyFav = !onlyFav; renderFacility(); };
+  document.querySelectorAll('[data-qd]').forEach(b => b.onclick = () => {
+    const d = b.dataset.qd;
+    selDists = (selDists.size === 1 && selDists.has(d)) ? new Set() : new Set([d]);
+    syncDistUI(); saveFilters(); renderFacility();
+  });
+  const setView = v => { viewMode = v; try { localStorage.setItem('pf_view', v); } catch (e) {} renderFacility(); };
+  $('#v-cards').onclick = () => setView('cards');
+  $('#v-table').onclick = () => setView('table');
 }
 
 // ---------- CHANGES（最新改變） ----------
@@ -1266,7 +1374,8 @@ $('#ub-dismiss').onclick = () => {
   $('#update-banner').classList.remove('show');
 };
 
-loadAll();
+$('#f-cards').innerHTML = Array.from({length: 6}, () => '<div class="vcard skl"><div class="skl-line" style="height:20px;width:60%"></div><div class="skl-line" style="height:16px;width:45%"></div><div class="skl-line" style="height:14px;width:75%"></div><div class="skl-line" style="height:24px;width:35%;border-radius:999px"></div></div>').join('');
+loadAll().then(() => loadChanges()).then(() => renderFacility()).catch(() => {});
 
 // ============================================================
 // 📤 PlayFinder 分享 — Web Share API（手機原生），fallback 複製 link
