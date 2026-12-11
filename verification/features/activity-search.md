@@ -9,7 +9,7 @@
 
 ## How to get to it (user POV)
 
-- 開 `https://hkteddychan.github.io/smartplay-live/`，撳 tab「🏊 活動搜尋」
+- 開 `https://hkteddychan.github.io/PlayFinder/`，撳 tab「🏊 活動搜尋」
  （`aria-controls="panel-activity"`）。
 
 ## Driving it with `verification/smartplay_live.py` + browser
@@ -21,7 +21,7 @@ Preconditions:
 
 Steps:
 
-- HTTP 證明：`curl -s https://hkteddychan.github.io/smartplay-live/data/activity-prog.json | head -c 200`
+- HTTP 證明：`curl -s https://hkteddychan.github.io/PlayFinder/data/activity-prog.json | head -c 200`
   應回 JSON（活動數據檔存在）。
 - 喺 tab 入面做一次搜尋 → 應見到活動列表；搜一個肯定無結果嘅字 → 應見到明確嘅
   「無 match」空狀態，唔係空白／載入中 hang 住。

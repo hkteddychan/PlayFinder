@@ -13,7 +13,7 @@ fixing every defect found. Also maintain the SmartPLAY website.
 - Formal verification: Lean 4 invariants (TLA+ skipped — not a concurrent protocol)
 
 ## 2. GITHUB
-- Repo: https://github.com/hkteddychan/smartplay-live.git
+- Repo: https://github.com/hkteddychan/PlayFinder.git
 - Git user: hkteddychan <hkteddychan@github.com>
 - Default branch: main
 - Active branch: playfinder (HEAD = 03dadedd40c75304b40ef2f9fc2a592c0486902a)

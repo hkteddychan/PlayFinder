@@ -8,7 +8,7 @@
 
 ## How to get to it (user POV)
 
-- 開 `https://hkteddychan.github.io/smartplay-live/`，撳 tab「🔔 最新改變」
+- 開 `https://hkteddychan.github.io/PlayFinder/`，撳 tab「🔔 最新改變」
   （`aria-controls="panel-changes"`）。
 
 ## Driving it with `verification/smartplay_live.py` + browser
@@ -20,7 +20,7 @@ Preconditions:
 
 Steps:
 
-- HTTP 證明：`curl -s https://hkteddychan.github.io/smartplay-live/data/changes.json`
+- HTTP 證明：`curl -s https://hkteddychan.github.io/PlayFinder/data/changes.json`
   應回 JSON（通常好細，得幾百 bytes）。
 - 撳入 tab → 應見到最近改變列表；如果呢輪無改變，應見到明確嘅空狀態，唔係錯誤。
 

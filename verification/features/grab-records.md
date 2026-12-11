@@ -9,7 +9,7 @@
 
 ## How to get to it (user POV)
 
-- 開 `https://hkteddychan.github.io/smartplay-live/`，撳 tab「📜 放場記錄」
+- 開 `https://hkteddychan.github.io/PlayFinder/`，撳 tab「📜 放場記錄」
   （`aria-controls="panel-session"`）。
 
 ## Driving it with `verification/smartplay_live.py` + browser
@@ -21,7 +21,7 @@ Preconditions:
 
 Steps:
 
-- HTTP 證明：`curl -s https://hkteddychan.github.io/smartplay-live/data/sessions.json | head -c 200`
+- HTTP 證明：`curl -s https://hkteddychan.github.io/PlayFinder/data/sessions.json | head -c 200`
   應回 JSON。
 - 撳入 tab → 應見到放場記錄列表；揀地區篩選 → 列表只顯示該地區嘅記錄。
 

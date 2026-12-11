@@ -17,7 +17,7 @@
 ```sh
 curl -s https://smartplay-live-mirror.teddy-spot.workers.dev/health  # 預期 {"ok":true}，200
 curl -s https://smartplay-live-mirror.teddy-spot.workers.dev/       # 預期 {"ok":true,...}，200
-curl -s -o /dev/null -w '%{http_code}\n' https://hkteddychan.github.io/smartplay-live/
+curl -s -o /dev/null -w '%{http_code}\n' https://hkteddychan.github.io/PlayFinder/
 ```
 
 ## 重啟
@@ -121,8 +121,8 @@ curl -s https://smartplay-live-mirror.teddy-spot.workers.dev/health
 ## 常用檢查
 
 ```sh
-cd smartplay-live
-python -m pytest -q                       # 預期 208 passed
+cd PlayFinder
+python -m pytest -q                       # 預期 220 passed
 git log --oneline -5                      # 最近 mirror commit 係咪每 ~2 分鐘有
 curl -s https://smartplay-live-mirror.teddy-spot.workers.dev/health
 ```
