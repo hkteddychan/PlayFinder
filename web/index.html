@@ -3,22 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Play Finder — 康文署場地即時餘額</title>
-<meta name="description" content="全港康文署體育館／泳池場地餘額即時鏡像＋放場偵測＋Play Finder Android App 下載。">
-<link rel="canonical" href="https://hkteddychan.github.io/PlayFinder/">
+<title>Play Finder — 康樂場地即時餘額</title>
+<meta name="description" content="全港康樂體育館／泳池場地餘額即時鏡像＋放場偵測＋Play Finder Android App 下載。">
+<link rel="canonical" href="https://www.playfinder.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Play Finder">
-<meta property="og:title" content="Play Finder — 康文署場地即時餘額">
-<meta property="og:description" content="全港康文署場地餘額即時鏡像＋放場偵測。Play Finder Android App 免費下載：">
-<meta property="og:url" content="https://hkteddychan.github.io/PlayFinder/">
-<meta property="og:image" content="https://hkteddychan.github.io/PlayFinder/og-image.png">
+<meta property="og:title" content="Play Finder — 康樂場地即時餘額">
+<meta property="og:description" content="全港康樂場地餘額即時鏡像＋放場偵測。Play Finder Android App 免費下載：">
+<meta property="og:url" content="https://www.playfinder.app/">
+<meta property="og:image" content="https://www.playfinder.app/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="zh_HK">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://hkteddychan.github.io/PlayFinder/og-image.png">
-<meta name="twitter:title" content="Play Finder — 康文署場地即時餘額">
-<meta name="twitter:description" content="全港康文署場地餘額即時鏡像＋放場偵測。Play Finder Android App 免費下載。">
+<meta name="twitter:image" content="https://www.playfinder.app/og-image.png">
+<meta name="twitter:title" content="Play Finder — 康樂場地即時餘額">
+<meta name="twitter:description" content="全港康樂場地餘額即時鏡像＋放場偵測。Play Finder Android App 免費下載。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet">
@@ -266,9 +266,9 @@ header{position:sticky;top:0;z-index:600;background:rgba(8,20,38,.9);backdrop-fi
     <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l6 9 6-9"/><path d="M9 15h6"/><path d="M9 15v2.5a3 3 0 0 0 6 0V15"/></svg></span>
     <div class="brand-text">
       <h1>Play <span>Finder</span></h1>
-      <div class="brand-sub">全港康文署場地餘額即時鏡像</div>
+      <div class="brand-sub">全港康樂場地餘額即時鏡像</div>
     </div>
-    <div class="meta"><span class="live-dot" aria-hidden="true"></span>康文署場地即時餘額 · <span id="upd-time">—</span></div>
+    <div class="meta"><span class="live-dot" aria-hidden="true"></span>康樂場地即時餘額 · <span id="upd-time">—</span></div>
   </header>
 
   <div class="tabs" role="tablist" aria-label="Play Finder 功能分頁">
@@ -323,7 +323,7 @@ header{position:sticky;top:0;z-index:600;background:rgba(8,20,38,.9);backdrop-fi
       </div>
       <button class="secondary" id="f-refresh">更新</button>
     </div>
-    <aside class="home-aside"><section class="aside-card"><h2>即時地圖 · 熱門場區</h2><div class="map-box" aria-hidden="true"><span class="map-pin" style="left:22%;top:24%"></span><span class="map-pin" style="left:62%;top:18%"></span><span class="map-pin" style="left:48%;top:52%"></span><span class="map-pin" style="left:72%;top:66%"></span></div><div id="hot-ranking"></div></section><section class="aside-card"><h2>SmartPLAY 直達預訂</h2><p class="hint" style="margin:0 0 12px">揀好場地時段後，去官方 SmartPLAY 完成預訂。</p><a class="book-cta" href="https://www.smartplay.lcsd.gov.hk/home" target="_blank" rel="noopener">SmartPLAY 預訂</a></section></aside><div class="quick-row" id="f-quick"></div>
+    <aside class="home-aside"><section class="aside-card"><h2>即時地圖 · 熱門場區</h2><div class="map-box" aria-hidden="true"><span class="map-pin" style="left:22%;top:24%"></span><span class="map-pin" style="left:62%;top:18%"></span><span class="map-pin" style="left:48%;top:52%"></span><span class="map-pin" style="left:72%;top:66%"></span></div><div id="hot-ranking"></div></section><section class="aside-card"><h2>官方直達預訂</h2><p class="hint" style="margin:0 0 12px">揀好場地時段後，去官方預訂系統完成預訂。</p><a class="book-cta" href="https://www.smartplay.lcsd.gov.hk/home" target="_blank" rel="noopener">官方預訂</a></section></aside><div class="quick-row" id="f-quick"></div>
     <div class="stats" id="f-stats"></div>
     <div class="cards" id="f-cards" aria-live="polite"></div>
     <div class="table-wrap" id="f-table-wrap" style="display:none">
@@ -470,7 +470,7 @@ header{position:sticky;top:0;z-index:600;background:rgba(8,20,38,.9);backdrop-fi
           <div class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l6 9 6-9"/><path d="M9 15h6"/><path d="M9 15v2.5a3 3 0 0 0 6 0V15"/></svg></div>
           <div class="app-hero-text">
             <h2>Play Finder</h2>
-            <div class="app-sub">Play Finder 官方 Android App · 康文署場地餘額即時偵測</div>
+            <div class="app-sub">Play Finder 官方 Android App · 康樂場地餘額即時偵測</div>
             <div class="app-note">Android 8.0+ · debug 版本 · 自動更新（每次改動重新發佈）</div>
           </div>
           <a class="app-dl" href="https://github.com/hkteddychan/PlayFinder/releases/latest/download/app-debug.apk" target="_blank" rel="noopener"
@@ -491,7 +491,7 @@ header{position:sticky;top:0;z-index:600;background:rgba(8,20,38,.9);backdrop-fi
           </div>
           <div class="app-feature">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12c2.5-2 5-2 7.5 0s5 2 7.5 0 3.5-1.5 5-.5"/><path d="M2 18c2.5-2 5-2 7.5 0s5 2 7.5 0 3.5-1.5 5-.5"/><path d="M2 6c2.5-2 5-2 7.5 0s5 2 7.5 0 3.5-1.5 5-.5"/></svg>
-            <b>全港康文署場地</b>
+            <b>全港康樂場地</b>
             <div>體育館、泳池、活動室餘額一覽，同網頁版數據同步</div>
           </div>
           <div class="app-feature">
@@ -1070,7 +1070,7 @@ function renderCards(rows) {
       + '<button class="fav-btn' + (fav ? ' on' : '') + '" data-fav="' + esc(x.Venue_Name_TC || '') + '" aria-label="收藏場地" aria-pressed="' + fav + '">' + (fav ? '★' : '☆') + '</button></div>'
       + '<div class="vcard-when">' + (x.Available_Date ? x.Available_Date.slice(5) + ' ' + weekdayCN(x.Available_Date) : '') + ' · ' + esc(x.Session_Start_Time) + '-' + esc(x.Session_End_Time) + '</div>'
       + '<div class="vcard-meta">' + esc(x.District_Name_TC || '') + ' · ' + esc(x.Facility_Type_Name_TC || '') + '</div>'
-      + '<div class="vcard-foot"><span class="tag sport"><span class="sport-dot" style="background:' + s.color + '"></span>' + s.name + '</span>' + st + '<button class="qchip share-btn" data-share="' + i + '" aria-label="複製空檔摘要">複製空檔</button><a class="book-btn" href="https://www.smartplay.lcsd.gov.hk/home" target="_blank" rel="noopener">SmartPLAY 預訂</a></div></article>';
+      + '<div class="vcard-foot"><span class="tag sport"><span class="sport-dot" style="background:' + s.color + '"></span>' + s.name + '</span>' + st + '<button class="qchip share-btn" data-share="' + i + '" aria-label="複製空檔摘要">複製空檔</button><a class="book-btn" href="https://www.smartplay.lcsd.gov.hk/home" target="_blank" rel="noopener">官方預訂</a></div></article>';
   }).join('') + (rows.length > 120 ? '<div class="cards-empty">顯示首 120 張卡（共 ' + rows.length + ' 個時段），收窄篩選睇更多。</div>' : '');
   wrap.querySelectorAll('[data-share]').forEach(b => b.onclick = async () => {
     const x = shown[+b.dataset.share], c = parseInt(x.Available_Courts || '0');
@@ -1435,10 +1435,10 @@ loadAll().then(() => loadChanges()).then(() => renderFacility()).catch(() => {})
 // ============================================================
 // 📤 PlayFinder 分享 — Web Share API（手機原生），fallback 複製 link
 // ============================================================
-const APP_URL = 'https://hkteddychan.github.io/PlayFinder/';
+const APP_URL = 'https://www.playfinder.app/';
 const APK_URL = 'https://github.com/hkteddychan/PlayFinder/releases/latest/download/app-debug.apk';
 async function shareApp(btn) {
-  const data = { title: 'PlayFinder — SmartPLAY Live 官方 Android App', text: '康文署場地餘額即時偵測，免費下載 PlayFinder：', url: APK_URL };
+  const data = { title: 'PlayFinder 官方 Android App', text: '康樂場地餘額即時偵測，免費下載 PlayFinder：', url: APK_URL };
   try {
     if (navigator.share) { await navigator.share(data); return; }
     throw new Error('unsupported');
