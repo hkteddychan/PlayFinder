@@ -18,6 +18,20 @@
 ### 殘留 issue 分流紀錄
 - `#1`（檢查網頁功能）、`#2`（debug Play Finder status update）：ESP32／Play Finder 線 Teddy Sir 已叫停，長期無人認領；已於 **2026-12-06 10:25 HKT** 以 `Not planned` 關閉，歷史討論全部保留，需要時可以 reopen。分流紀錄見 `#8`。
 
+## 品質守門員（PR 前必跑）
+
+所有 PR 提交前，作者必須喺本機跑過以下命令，全部通過先可以交 PR：
+
+```bash
+python3 verification/check_guardrails.py && pytest -v
+```
+
+再將**完整終端機輸出**貼入 PR Description 做證據；無輸出、無 PR。
+
+守門員做兩項檢查（`verification/check_guardrails.py`，只用 Python 標準庫，唔加依賴；任何一項唔過 exit 1）：
+- **體積預算**：`web/index.html` gzip（level 9）唔可以超過上限；上限寫死喺 script 嘅 `MAX_GZIP_BYTES`（現有大小 + 2 KB）。合理加大要另外改常數，並喺 PR 講明點解。
+- **禁臨時補丁註解**：`poller/`、`worker/`、`web/`、`android/app/src/main/` 下面嘅 `.py`／`.js`／`.kt`／`.html`，唔可以出現 `TODO`／`FIXME`／`HACK`／`XXX`。有問題就改好個問題，唔好留註解解釋壞代碼。
+
 ## 版本規則
 
 ### Tag / Release（必須）
