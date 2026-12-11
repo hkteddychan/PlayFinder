@@ -65,25 +65,25 @@ object WatchlistStore {
 
     fun observe(ctx: Context): Flow<Watchlist> = ctx.dataStore.data.map { p ->
         Watchlist(
-            sports = p[SPORTS] ?: emptySet(),
-            districts = p[DISTRICTS] ?: emptySet(),
-            venues = p[VENUES] ?: emptySet(),
+            sports = normalize(p[SPORTS]),
+            districts = normalize(p[DISTRICTS]),
+            venues = normalize(p[VENUES]),
             weekdays = p[WEEKDAYS]
                 ?.mapNotNull { it.toIntOrNull() }
                 ?.filter { it in 1..7 }
                 ?.toSet()
                 .orEmpty(),
-            fromMinute = p[FROM_MINUTE] ?: 0,
-            toMinute = p[TO_MINUTE] ?: (24 * 60),
-            quietStartMinute = p[QUIET_START] ?: -1,
-            quietEndMinute = p[QUIET_END] ?: -1,
+            fromMinute = (p[FROM_MINUTE] ?: 0).coerceIn(0, 24 * 60),
+            toMinute = (p[TO_MINUTE] ?: (24 * 60)).coerceIn(0, 24 * 60),
+            quietStartMinute = (p[QUIET_START] ?: -1).takeIf { it in 0 until 24 * 60 } ?: -1,
+            quietEndMinute = (p[QUIET_END] ?: -1).takeIf { it in 0 until 24 * 60 } ?: -1,
             pushEnabled = p[PUSH_ENABLED] ?: false,
             pushUntilEpoch = p[PUSH_UNTIL] ?: 0L
         )
     }
 
     suspend fun setSports(ctx: Context, sports: Set<String>) {
-        ctx.dataStore.edit { it[SPORTS] = sports }
+        ctx.dataStore.edit { it[SPORTS] = normalize(sports) }
     }
 
     suspend fun toggleSport(ctx: Context, sport: String) {
@@ -98,7 +98,7 @@ object WatchlistStore {
     }
 
     suspend fun setDistricts(ctx: Context, districts: Set<String>) {
-        ctx.dataStore.edit { it[DISTRICTS] = districts }
+        ctx.dataStore.edit { it[DISTRICTS] = normalize(districts) }
     }
 
     suspend fun addDistrict(ctx: Context, district: String) {
@@ -114,11 +114,13 @@ object WatchlistStore {
 
     /** Adds a venue, respecting [MAX_VENUES]. Returns false when the cap is hit. */
     suspend fun addVenue(ctx: Context, venue: String): Boolean {
+        val cleaned = venue.trim()
+        if (cleaned.isEmpty()) return false
         var accepted = false
         ctx.dataStore.edit {
-            val current = it[VENUES] ?: emptySet()
-            if (venue in current || current.size < MAX_VENUES) {
-                it[VENUES] = current + venue
+            val current = normalize(it[VENUES])
+            if (cleaned in current || current.size < MAX_VENUES) {
+                it[VENUES] = current + cleaned
                 accepted = true
             }
         }
@@ -127,12 +129,12 @@ object WatchlistStore {
 
     suspend fun removeVenue(ctx: Context, venue: String) {
         ctx.dataStore.edit {
-            it[VENUES] = (it[VENUES] ?: emptySet()) - venue
+            it[VENUES] = normalize(it[VENUES]) - venue.trim()
         }
     }
 
     suspend fun setWeekdays(ctx: Context, weekdays: Set<Int>) {
-        ctx.dataStore.edit { it[WEEKDAYS] = weekdays.map(Int::toString).toSet() }
+        ctx.dataStore.edit { it[WEEKDAYS] = weekdays.filter { it in 1..7 }.map(Int::toString).toSet() }
     }
 
     suspend fun toggleWeekday(ctx: Context, weekday: Int) {
@@ -157,15 +159,15 @@ object WatchlistStore {
     /** Quiet hours are stored as minutes from midnight; [-1, -1] disables them. */
     suspend fun setQuietHours(ctx: Context, startMinute: Int, endMinute: Int) {
         ctx.dataStore.edit {
-            it[QUIET_START] = startMinute
-            it[QUIET_END] = endMinute
+            it[QUIET_START] = startMinute.takeIf { m -> m in 0 until 24 * 60 } ?: -1
+            it[QUIET_END] = endMinute.takeIf { m -> m in 0 until 24 * 60 } ?: -1
         }
     }
 
     suspend fun grantPush(ctx: Context, weeks: Int = 1) {
         ctx.dataStore.edit {
             it[PUSH_ENABLED] = true
-            it[PUSH_UNTIL] = System.currentTimeMillis() + weeks * WEEK_MS
+            it[PUSH_UNTIL] = System.currentTimeMillis() + weeks.coerceAtLeast(1) * WEEK_MS
         }
         enqueuePoll(ctx)
     }
@@ -177,6 +179,10 @@ object WatchlistStore {
         }
         WorkManager.getInstance(ctx).cancelUniqueWork(WORK_NAME)
     }
+
+    /** Trims entries and drops blanks so stored sets stay canonical. */
+    internal fun normalize(values: Set<String>?): Set<String> =
+        values.orEmpty().map { it.trim() }.filter { it.isNotEmpty() }.toSet()
 
     fun enqueuePoll(ctx: Context) {
         val req = PeriodicWorkRequestBuilder<SlotPollWorker>(15, TimeUnit.MINUTES).build()

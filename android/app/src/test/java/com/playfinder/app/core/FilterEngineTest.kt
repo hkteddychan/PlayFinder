@@ -83,4 +83,50 @@ class FilterEngineTest {
         val h = FilterEngine.heatmap(listOf(slot(start = "??", available = 3)))
         assertEquals(0, h.sum())
     }
+
+    @Test
+    fun `minuteOf rejects out of range times`() {
+        assertEquals(-1, FilterEngine.minuteOf("25:99"))
+        assertEquals(-1, FilterEngine.minuteOf("24:01"))
+        assertEquals(-1, FilterEngine.minuteOf("12:60"))
+        assertEquals(-1, FilterEngine.minuteOf("-1:00"))
+        assertEquals(-1, FilterEngine.minuteOf(""))
+        assertEquals(-1, FilterEngine.minuteOf("20:00:00"))
+        assertEquals(24 * 60, FilterEngine.minuteOf("24:00"))
+        assertEquals(7 * 60, FilterEngine.minuteOf(" 7:00 "))
+    }
+
+    @Test
+    fun `search and district are trimmed and case insensitive`() {
+        val slots = listOf(slot(venue = "HK Park Sports Centre"))
+        assertEquals(1, FilterEngine.apply(slots, SlotFilter(search = "  hk park ")).size)
+        assertEquals(1, FilterEngine.apply(slots, SlotFilter(district = " 中西區 ")).size)
+        assertEquals(1, FilterEngine.apply(slots, SlotFilter(search = "   ")).size)
+    }
+
+    @Test
+    fun `time window wraps past midnight`() {
+        val late = slot(start = "23:30")
+        val early = slot(start = "00:30")
+        val midday = slot(start = "12:00")
+        val filter = SlotFilter(fromMinute = 23 * 60, toMinute = 1 * 60)
+        val result = FilterEngine.apply(listOf(late, early, midday), filter)
+        assertEquals(2, result.size)
+    }
+
+    @Test
+    fun `inWindow boundaries`() {
+        assertTrue(FilterEngine.inWindow(19 * 60, 19 * 60, 22 * 60))
+        assertFalse(FilterEngine.inWindow(22 * 60, 19 * 60, 22 * 60))
+        assertTrue(FilterEngine.inWindow(0, 23 * 60, 1 * 60))
+        assertFalse(FilterEngine.inWindow(-1, 0, 24 * 60))
+        assertTrue(FilterEngine.inWindow(12 * 60, 0, 0))
+    }
+
+    @Test
+    fun `heatmap ignores end of day boundary`() {
+        val h = FilterEngine.heatmap(listOf(slot(start = "24:00", available = 3)))
+        assertEquals(0, h.sum())
+    }
+
 }

@@ -10,8 +10,8 @@ import com.playfinder.app.data.PlayFinderRepository
 import com.playfinder.app.data.local.entity.ReleaseEventEntity
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
-import java.io.IOException
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -32,7 +32,20 @@ class SlotPollWorker @AssistedInject constructor(
 ) : CoroutineWorker(ctx, params) {
 
     override suspend fun doWork(): Result {
-        val wl = WatchlistStore.observe(applicationContext).first()
+        val wl = try {
+            WatchlistStore.observe(applicationContext).first()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Unreadable preferences (for example a corrupted DataStore)
+            // must not crash the worker or stop future polling.
+            android.util.Log.w("SlotPollWorker", "watchlist unreadable", e)
+            return if (PollRetryPolicy.shouldRetry(true, runAttemptCount)) {
+                Result.retry()
+            } else {
+                Result.success()
+            }
+        }
 
         // Grant expired: stop polling instead of running forever.
         if (!wl.pushActive()) {
@@ -40,27 +53,40 @@ class SlotPollWorker @AssistedInject constructor(
             return Result.success()
         }
 
-        val sports = wl.sports.ifEmpty { setOf("badminton") }
-        var networkFailure = false
+        val sports = wl.sports
+            .map { it.trim().lowercase() }
+            .filter { it.isNotEmpty() }
+            .toSet()
+            .ifEmpty { setOf("badminton") }
+        var retryableFailure = false
 
         for (sport in sports) {
             try {
                 // The poll also refreshes the offline cache, so the app shows
                 // fresh rows even when nobody opens a screen.
                 repo.fetchAndCache(sport)
-            } catch (e: IOException) {
-                networkFailure = true
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                // A malformed response is not worth retrying.
+                // Timeouts, DNS failures, HTTP 429/5xx and malformed JSON
+                // are transient upstream trouble: retry with backoff
+                // instead of letting WorkManager mark the poll as failed
+                // and stop the cadence.
                 android.util.Log.w("SlotPollWorker", "poll failed for $sport", e)
+                if (PollRetryPolicy.isRetryable(e)) retryableFailure = true
             }
         }
 
         // Housekeeping: an event nobody matched is dropped after a day so the
         // table cannot grow without bound.
-        repo.pruneReleaseEvents(EVENT_TTL_MS)
+        runCatching { repo.pruneReleaseEvents(EVENT_TTL_MS) }
+            .onFailure { android.util.Log.w("SlotPollWorker", "prune failed", it) }
 
-        val events = repo.pendingReleaseEvents(MAX_CANDIDATES)
+        val events = runCatching { repo.pendingReleaseEvents(MAX_CANDIDATES) }
+            .getOrElse {
+                android.util.Log.w("SlotPollWorker", "pending events unreadable", it)
+                emptyList()
+            }
             .filter { matches(wl, it) }
             .take(MAX_NOTIFICATIONS)
 
@@ -90,12 +116,11 @@ class SlotPollWorker @AssistedInject constructor(
                     }
                 }
             }
-            repo.clearReleaseEvents(delivered + dropped)
+            runCatching { repo.clearReleaseEvents(delivered + dropped) }
+                .onFailure { android.util.Log.w("SlotPollWorker", "clear events failed", it) }
         }
 
-        // A permanently offline device must not turn into an endless retry
-        // loop; WorkManager's backoff would replace the 15-minute cadence.
-        return if (networkFailure && runAttemptCount < MAX_ATTEMPTS) {
+        return if (PollRetryPolicy.shouldRetry(retryableFailure, runAttemptCount)) {
             Result.retry()
         } else {
             Result.success()
@@ -103,9 +128,11 @@ class SlotPollWorker @AssistedInject constructor(
     }
 
     private fun matches(wl: Watchlist, e: ReleaseEventEntity): Boolean {
-        if (wl.sports.isNotEmpty() && e.sport !in wl.sports) return false
-        if (wl.districts.isNotEmpty() && e.district !in wl.districts) return false
-        if (wl.venues.isNotEmpty() && e.venue !in wl.venues) return false
+        fun Set<String>.containsLoose(value: String): Boolean =
+            any { it.trim().equals(value.trim(), ignoreCase = true) }
+        if (wl.sports.isNotEmpty() && !wl.sports.containsLoose(e.sport)) return false
+        if (wl.districts.isNotEmpty() && !wl.districts.containsLoose(e.district)) return false
+        if (wl.venues.isNotEmpty() && !wl.venues.containsLoose(e.venue)) return false
 
         if (wl.weekdays.isNotEmpty()) {
             val date = runCatching { LocalDate.parse(e.date) }.getOrNull() ?: return false
@@ -113,8 +140,8 @@ class SlotPollWorker @AssistedInject constructor(
         }
 
         val minute = FilterEngine.minuteOf(e.startTime)
-        if (minute < 0) return false
-        return minute >= wl.fromMinute && minute < wl.toMinute
+        // inWindow also handles watchlist windows that wrap past midnight.
+        return FilterEngine.inWindow(minute, wl.fromMinute, wl.toMinute)
     }
 
     private fun inQuietWindow(wl: Watchlist): Boolean {
@@ -145,9 +172,6 @@ class SlotPollWorker @AssistedInject constructor(
 
         /** How many notifications one poll may post. */
         const val MAX_NOTIFICATIONS = 20
-
-        /** How many times a failing poll is retried before it is given up on. */
-        const val MAX_ATTEMPTS = 3
 
         /** Unmatched events are dropped after this long. */
         const val EVENT_TTL_MS = 24L * 3600 * 1000

@@ -5,6 +5,8 @@ import com.playfinder.app.data.local.entity.ActivityEntity
 import com.playfinder.app.data.remote.LcsdApi
 import com.playfinder.app.data.remote.dto.LcsdActivity
 import kotlinx.coroutines.flow.Flow
+import retrofit2.HttpException
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -20,11 +22,14 @@ class ActivityRepository @Inject constructor(
 
     suspend fun refresh() {
         val res = api.getActivities()
-        if (!res.isSuccessful) error("HTTP ${res.code()} for activity-prog")
-        val body = res.body() ?: error("Empty response for activity-prog")
+        if (!res.isSuccessful) throw HttpException(res)
+        val body = res.body() ?: throw IOException("Empty response for activity-prog")
         val rows = body
             .filter { !it.activityNo.isNullOrBlank() }
             .map { it.toEntity() }
+            .distinctBy { it.id }
+        // Empty programme list is an upstream anomaly; keep the cache.
+        if (rows.isEmpty()) throw IOException("Empty dataset for activity-prog")
         dao.replaceAll(rows)
     }
 

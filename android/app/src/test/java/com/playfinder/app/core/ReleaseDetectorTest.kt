@@ -62,4 +62,38 @@ class ReleaseDetectorTest {
         assertEquals(1, releases.size)
         assertEquals("B", releases[0].venue)
     }
+
+    @Test
+    fun `duplicate current rows produce one release`() {
+        val previous = listOf(slot(available = 0))
+        val current = listOf(slot(available = 2), slot(available = 4), slot(available = 4))
+        val releases = ReleaseDetector.detect(previous, current)
+        assertEquals(1, releases.size)
+        assertEquals(4, releases[0].available)
+    }
+
+    @Test
+    fun `key ignores case and surrounding whitespace`() {
+        val previous = listOf(slot(venue = "HK Park", available = 4))
+        val current = listOf(slot(venue = "  hk park ", available = 4))
+        assertTrue(ReleaseDetector.detect(previous, current).isEmpty())
+    }
+
+    @Test
+    fun `empty baseline still reports genuine releases`() {
+        val current = listOf(slot(available = 3), slot(venue = "B", available = 0))
+        val releases = ReleaseDetector.detectWithBaseline(emptyList(), current)
+        assertEquals(1, releases.size)
+        assertEquals(3, releases[0].available)
+    }
+
+    @Test
+    fun `session released again after being booked is detected again`() {
+        val full = listOf(slot(available = 0))
+        val released = listOf(slot(available = 2))
+        assertEquals(1, ReleaseDetector.detect(full, released).size)
+        assertTrue(ReleaseDetector.detect(released, full).isEmpty())
+        assertEquals(1, ReleaseDetector.detect(full, released).size)
+    }
+
 }
