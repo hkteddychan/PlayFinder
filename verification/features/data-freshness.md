@@ -12,7 +12,7 @@
 
 ## How to get to it (user POV)
 
-- 開 `https://hkteddychan.github.io/smartplay-live/`，頁頂就見到「更新於 …」。
+- 開 `https://hkteddychan.github.io/PlayFinder/`，頁頂就見到「更新於 …」。
 - 頁面開住唔閂，mirror 出新數據嗰陣會彈更新橫幅。
 
 ## Driving it with `verification/smartplay_live.py`
@@ -23,7 +23,7 @@ Preconditions:
 
 Steps:
 
-- HTTP 證明：`curl -s https://hkteddychan.github.io/smartplay-live/data/meta.json`
+- HTTP 證明：`curl -s https://hkteddychan.github.io/PlayFinder/data/meta.json`
   應回 JSON，含 `generated_utc`／`generated_hk`／`datasets`／`total_records`。
 - 對照頁頂：頁頂「更新於」時間應等於 `generated_utc` 轉做 HKT 嘅時間
   （例如 `generated_hk` 係 `2026-12-10 01:25`，頁頂就應顯示相應時間）。

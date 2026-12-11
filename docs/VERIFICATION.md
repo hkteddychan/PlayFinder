@@ -1,4 +1,4 @@
-# VERIFICATION — smartplay-live（Play Finder）verification skill
+# VERIFICATION — PlayFinder（Play Finder）verification skill
 
 > poteto 式 verification skill：drive 真 app（live Pages＋真 worker＋真 mirror
 > commit），唔係淨係驗 CI。來源：pstack 學習筆記 §7 P1；採納 PR #48 嘅形狀，
@@ -16,7 +16,7 @@
 
 無本地 server 要起。個「app」係已經 deploy 咗嘅 live 系統：
 
-- Pages：https://hkteddychan.github.io/smartplay-live/
+- Pages：https://hkteddychan.github.io/PlayFinder/
 - Worker：https://smartplay-live-mirror.teddy-spot.workers.dev/health
 - 數據：Pages 嘅 `data/meta.json`（用戶見到嘅數據）＋ `data` branch 最新 mirror commit
 
@@ -34,9 +34,9 @@ GITHUB_TOKEN=<token> python verification/smartplay_live.py  # 避開未認證 AP
 ## Doctor（read-only，drive 之前先跑）
 
 ```bash
-curl -s -o /dev/null -w '%{http_code}\n' https://hkteddychan.github.io/smartplay-live/
+curl -s -o /dev/null -w '%{http_code}\n' https://hkteddychan.github.io/PlayFinder/
 curl -s https://smartplay-live-mirror.teddy-spot.workers.dev/health
-curl -s https://hkteddychan.github.io/smartplay-live/data/meta.json
+curl -s https://hkteddychan.github.io/PlayFinder/data/meta.json
 ```
 
 三個之中任何一個唔係 200／唔係預期內容，先唔好 drive：修好 live 系統先，

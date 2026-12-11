@@ -1,11 +1,11 @@
-"""Verification skill driver for hkteddychan/smartplay-live (Play Finder).
+"""Verification skill driver for hkteddychan/PlayFinder (Play Finder).
 
 採納 PR #48 嘅形狀（同一檔案位置、同一證據行格式），補返 #48 REVIEW FAIL
 嗰四項：Pages 200、數據新鮮（Pages 數據對 mirror commit）、PR body 證據行、
 cron 講法要 run 證明（見 docs/VERIFICATION.md）。
 
 三項檢查（全部對真 live 端點，唔係 mock）：
-  1. Pages 200 — GET https://hkteddychan.github.io/smartplay-live/ 回 200。
+  1. Pages 200 — GET https://hkteddychan.github.io/PlayFinder/ 回 200。
   2. Worker /health — GET https://smartplay-live-mirror.teddy-spot.workers.dev/health
      回 200 且 JSON 含 ok=true。
   3. 數據新鮮 — Pages 嘅 data/meta.json 嘅 generated_utc 對 `data` branch 最新
@@ -31,10 +31,10 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
-PAGES_URL = "https://hkteddychan.github.io/smartplay-live/"
-PAGES_META_URL = "https://hkteddychan.github.io/smartplay-live/data/meta.json"
+PAGES_URL = "https://hkteddychan.github.io/PlayFinder/"
+PAGES_META_URL = "https://hkteddychan.github.io/PlayFinder/data/meta.json"
 WORKER_HEALTH_URL = "https://smartplay-live-mirror.teddy-spot.workers.dev/health"
-DATA_BRANCH_API = "https://api.github.com/repos/hkteddychan/smartplay-live/branches/data"
+DATA_BRANCH_API = "https://api.github.com/repos/hkteddychan/PlayFinder/branches/data"
 
 FRESHNESS_MAX_AGE = timedelta(minutes=30)
 FRESHNESS_MAX_DRIFT = timedelta(minutes=30)
@@ -49,7 +49,7 @@ def now_hkt() -> str:
 
 def _get(url: str, headers: dict | None = None) -> tuple[int, bytes]:
     req = urllib.request.Request(url, headers=headers or {
-        "User-Agent": "Mozilla/5.0 (compatible; smartplay-live-verify/1.0)",
+        "User-Agent": "Mozilla/5.0 (compatible; playfinder-verify/1.0)",
         "Accept": "application/json, text/html;q=0.9, */*;q=0.8",
     })
     with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
@@ -135,7 +135,7 @@ def main() -> int:
         print(line)
         results.append(ok)
     if all(results):
-        print("smartplay-live live 驗證全部通過（Pages 200／worker /health 200／數據新鮮）")
+        print("PlayFinder live 驗證全部通過（Pages 200／worker /health 200／數據新鮮）")
         return 0
     print(f"{results.count(False)} check(s) failed")
     return 1

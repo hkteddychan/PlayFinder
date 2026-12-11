@@ -14,7 +14,7 @@
 
 ## How to get to it (user POV)
 
-- 開 `https://hkteddychan.github.io/smartplay-live/`，預設就係呢個 tab
+- 開 `https://hkteddychan.github.io/PlayFinder/`，預設就係呢個 tab
   （tab 掣「🏸 設施餘額」，`aria-controls="panel-facility"`）。
 - 由其他 tab 撳返「🏸 設施餘額」掣返嚟。
 
@@ -23,12 +23,12 @@
 Preconditions:
 
 - Baseline：跑 `python verification/smartplay_live.py`，三項齊 PASS。
-- Browser 開 `https://hkteddychan.github.io/smartplay-live/`，見到「Play Finder — 康文署場地即時餘額」。
+- Browser 開 `https://hkteddychan.github.io/PlayFinder/`，見到「Play Finder — 康文署場地即時餘額」。
 
 Steps:
 
 - 預設載入：頁面載入後應見到餘額表（唔係空白／錯誤）。HTTP 證明：
-  `curl -s https://hkteddychan.github.io/smartplay-live/data/badminton.json | head -c 200`
+  `curl -s https://hkteddychan.github.io/PlayFinder/data/badminton.json | head -c 200`
   應回 JSON（運動數據檔存在）。
 - 運動篩選：撳一個運動 pill（例如羽毛球）→ 表只顯示該運動嘅設施。
 - 地區篩選：撳「全部地區 ▾」→ 揀一個地區 → 表只顯示該地區；撳「清除」→ 回到全部。
@@ -41,7 +41,7 @@ Steps:
 
 - 數據係懶載入：`loadSportData(k)` 每次只拉一個運動嘅 `data/<sport>.json`；
   未撳過嘅運動未拉過，唔好假設全部數據一開始已經喺晒度。
-- `fetchFeed()` 先試 `DATA_BASE`（而家係 `https://raw.githubusercontent.com/hkteddychan/play-finder/data/`，
-  注意係 `play-finder` repo 名，唔係 `smartplay-live`），失敗先回落去 Pages 相對路徑
+- `fetchFeed()` 先試 `DATA_BASE`（而家係 `https://raw.githubusercontent.com/hkteddychan/PlayFinder/data/`，
+  注意係 `PlayFinder` repo 名，唔係舊名 `smartplay-live`），失敗先回落去 Pages 相對路徑
   `data/<sport>.json`；如果兩個來源版本唔同，畫面顯示嘅可能係回落嗰份。
 - 頁頂「更新於」時間嚟自 `data/meta.json` 嘅 `generated_utc`，唔係撳「更新」嗰一刻嘅本地時間。

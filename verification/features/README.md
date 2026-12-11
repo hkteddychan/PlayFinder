@@ -6,7 +6,7 @@ Harness＝`verification/smartplay_live.py`（HTTP 表面）＋ browser（UI 操�
 
 ## Baseline preconditions
 
-- Pages 起緊：`https://hkteddychan.github.io/smartplay-live/` 回 200。
+- Pages 起緊：`https://hkteddychan.github.io/PlayFinder/` 回 200。
 - 數據新鮮：跑 `python verification/smartplay_live.py`，三項齊 PASS 先 drive。
 - 每個 recipe 由 baseline state 開始（重新載入頁面，唔依賴上一個 recipe 嘅狀態）。
 
