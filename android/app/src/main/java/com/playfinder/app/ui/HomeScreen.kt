@@ -1,7 +1,6 @@
 package com.playfinder.app.ui
 
 import android.Manifest
-import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -69,7 +68,12 @@ private val TIME_FMT = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault())
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(vm: HomeViewModel = hiltViewModel()) {
+fun HomeScreen(
+    vm: HomeViewModel = hiltViewModel(),
+    deepLinkVenue: String? = null,
+    deepLinkSport: String? = null,
+    onDeepLinkConsumed: () -> Unit = {}
+) {
     val ctx = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -87,6 +91,17 @@ fun HomeScreen(vm: HomeViewModel = hiltViewModel()) {
     val lastSync by vm.lastSync.collectAsState()
 
     var showFilters by rememberSaveable { mutableStateOf(false) }
+
+    // Notification deep link: select the sport and search the venue. If the
+    // venue no longer exists the list is simply empty and the existing
+    // clear-filters empty state takes over.
+    LaunchedEffect(deepLinkVenue, deepLinkSport) {
+        if (deepLinkVenue == null && deepLinkSport == null) return@LaunchedEffect
+        deepLinkSport?.takeIf { sport -> SPORTS.any { it.first == sport } }
+            ?.let { vm.selectSport(it) }
+        deepLinkVenue?.let { vm.setSearch(it) }
+        onDeepLinkConsumed()
+    }
 
     val locationPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -215,6 +230,14 @@ fun HomeScreen(vm: HomeViewModel = hiltViewModel()) {
                             items(visible, key = { it.id }) { slot ->
                                 SlotRow(
                                     slot = slot,
+                                    onCopy = { summary ->
+                                        val ok = DeepLink.copyText(ctx, slot.venue, summary)
+                                        scope.launch {
+                                            snackbar.showSnackbar(
+                                                if (ok) "已複製場地資訊" else "複製失敗"
+                                            )
+                                        }
+                                    },
                                     onWatch = {
                                         scope.launch {
                                             WatchlistStore.addSport(ctx, slot.sport)
@@ -724,11 +747,23 @@ private fun SkeletonList() {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun SlotRow(slot: SlotEntity, onWatch: () -> Unit) {
+private fun SlotRow(slot: SlotEntity, onCopy: (String) -> Unit, onWatch: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     val ctx = LocalContext.current
     val available = slot.available > 0
     val prime = FilterEngine.isPrimeTime(slot.date, slot.startTime)
+    val summary = ShareText.slotSummary(
+        sportLabel = SPORTS.firstOrNull { it.first == slot.sport }?.second?.second
+            ?: slot.sport,
+        venue = slot.venue,
+        district = slot.district,
+        facility = slot.facility,
+        location = slot.location,
+        date = slot.date,
+        startTime = slot.startTime,
+        endTime = slot.endTime,
+        available = slot.available
+    )
 
     ElevatedCard(
         modifier = Modifier
@@ -807,24 +842,37 @@ private fun SlotRow(slot: SlotEntity, onWatch: () -> Unit) {
                             onClick = { menu = false; DeepLink.openInBrowser(ctx) }
                         )
                         DropdownMenuItem(
-                            text = { Text("分享到 WhatsApp / Telegram") },
+                            text = { Text(stringResource(R.string.action_share)) },
                             onClick = {
                                 menu = false
-                                val share = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(
-                                        Intent.EXTRA_TEXT,
-                                        "${slot.venue} ${slot.date} ${slot.startTime}-${slot.endTime} 餘 ${slot.available} 位"
-                                    )
-                                }
-                                ctx.startActivity(Intent.createChooser(share, "分享"))
+                                DeepLink.shareText(
+                                    ctx, summary,
+                                    ctx.getString(R.string.action_share)
+                                )
                             }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.action_copy)) },
+                            onClick = { menu = false; onCopy(summary) }
                         )
                     }
                 }
             }
         }
     )
+        Row(
+            Modifier.padding(start = 8.dp, end = 8.dp, bottom = 4.dp),
+            horizontalArrangement = Arrangement.End
+        ) {
+            TextButton(
+                onClick = {
+                    DeepLink.shareText(ctx, summary, ctx.getString(R.string.action_share))
+                }
+            ) { Text(stringResource(R.string.action_share)) }
+            TextButton(onClick = { onCopy(summary) }) {
+                Text(stringResource(R.string.action_copy))
+            }
+        }
     }
 }
 

@@ -42,3 +42,13 @@
 
 # Room generated implementations.
 -keep class * extends androidx.room.RoomDatabase { <init>(); }
+
+# Lenient Moshi adapters are registered as instances; Moshi finds their
+# @FromJson/@ToJson methods reflectively, so R8 must not strip or rename
+# them or every LCSD refresh fails in the release build only.
+-keep class com.playfinder.app.data.remote.Lenient*Adapter { <init>(); }
+-keepclassmembers class com.playfinder.app.data.remote.Lenient*Adapter {
+    @com.squareup.moshi.FromJson <methods>;
+    @com.squareup.moshi.ToJson <methods>;
+}
+-dontwarn com.squareup.moshi.**

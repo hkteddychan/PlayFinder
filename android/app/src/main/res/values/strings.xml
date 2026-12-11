@@ -22,4 +22,10 @@
     <string name="msg_offline">離線：顯示上次同步資料</string>
 
     <string name="filter_title">篩選</string>
+
+    <string name="action_open_booking">立即開啟預訂頁</string>
+    <string name="action_share">分享</string>
+    <string name="action_copy">複製場地資訊</string>
+    <string name="msg_copied">已複製場地資訊</string>
+    <string name="msg_copy_failed">複製失敗</string>
 </resources>

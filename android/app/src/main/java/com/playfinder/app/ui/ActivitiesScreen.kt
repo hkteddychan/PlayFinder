@@ -1,6 +1,7 @@
 package com.playfinder.app.ui
 
 import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -293,6 +294,41 @@ private fun ActivityCard(activity: ActivityEntity) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                val summary = ShareText.activitySummary(
+                    name = activity.name,
+                    type = activity.type,
+                    district = activity.district,
+                    venue = activity.venue,
+                    startDate = activity.startDate,
+                    startTime = activity.startTime,
+                    endTime = activity.endTime,
+                    placesLeft = activity.placesLeft,
+                    quota = activity.quota,
+                    url = activity.url
+                )
+                TextButton(
+                    onClick = {
+                        DeepLink.shareText(
+                            ctx, summary, ctx.getString(R.string.action_share)
+                        )
+                    }
+                ) { Text(stringResource(R.string.action_share)) }
+                TextButton(
+                    onClick = {
+                        val ok = DeepLink.copyText(ctx, activity.name, summary)
+                        Toast.makeText(
+                            ctx,
+                            if (ok) R.string.msg_copied else R.string.msg_copy_failed,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                ) { Text(stringResource(R.string.action_copy)) }
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {

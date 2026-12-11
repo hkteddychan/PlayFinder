@@ -108,7 +108,9 @@ class SlotPollWorker @AssistedInject constructor(
                         // overwrite each other's notification.
                         e.id.hashCode(),
                         "放場通知 · ${sportLabel(e.sport)}",
-                        "${e.venue} ${e.date} ${e.startTime}-${e.endTime} · 餘 $current 位"
+                        "${e.venue} ${e.date} ${e.startTime}-${e.endTime} · 餘 $current 位",
+                        venue = e.venue,
+                        sport = e.sport
                     ) -> delivered += e.id
                     else -> {
                         // The notification could not be posted (no permission):
