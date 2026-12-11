@@ -478,7 +478,7 @@ header{position:sticky;top:0;z-index:600;background:rgba(8,20,38,.9);backdrop-fi
             <div class="app-sub">Play Finder 官方 Android App · 康樂場地餘額即時偵測</div>
             <div class="app-note">Android 8.0+ · debug 版本 · 自動更新（每次改動重新發佈）</div>
           </div>
-          <a class="app-dl" href="https://github.com/hkteddychan/PlayFinder/releases/latest/download/app-debug.apk" target="_blank" rel="noopener"
+          <a class="app-dl" href="https://www.playfinder.app/app-debug.apk" target="_blank" rel="noopener"
              aria-label="下載 Play Finder APK（會開新分頁下載）">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg> 下載 APK
           </a>
@@ -1441,7 +1441,7 @@ loadAll().then(() => loadChanges()).then(() => renderFacility()).catch(() => {})
 // 📤 PlayFinder 分享 — Web Share API（手機原生），fallback 複製 link
 // ============================================================
 const APP_URL = 'https://www.playfinder.app/';
-const APK_URL = 'https://github.com/hkteddychan/PlayFinder/releases/latest/download/app-debug.apk';
+const APK_URL = 'https://www.playfinder.app/app-debug.apk';
 async function shareApp(btn) {
   const data = { title: 'PlayFinder 官方 Android App', text: '康樂場地餘額即時偵測，免費下載 PlayFinder：', url: APK_URL };
   try {
