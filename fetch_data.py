@@ -11,7 +11,7 @@ import json
 import os
 import time
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 BASE = 'https://data.smartplay.lcsd.gov.hk/rest/cms/api/v1/publ/contents/open-data'
 DATASETS = ['badminton', 'basketball', 'volleyball', 'tennis', 'turf-soccer-pitch', 'activity-prog']
@@ -62,6 +62,8 @@ def atomic_write(path, payload):
 def main():
     total = 0
     failed = []
+    succeeded = []
+    dataset_records = {}
     for ds in DATASETS:
         for attempt in range(ATTEMPTS):
             try:
@@ -72,6 +74,8 @@ def main():
                 atomic_write(os.path.join(OUT, f'{ds}.json'), payload)
                 n = len(data)
                 total += n
+                succeeded.append(ds)
+                dataset_records[ds] = n
                 print(f'✅ {ds}: {n} records, {len(payload)/1024:.0f} KB')
                 break
             except Exception as e:
@@ -82,12 +86,21 @@ def main():
             failed.append(ds)
             print(f'❌ {ds}: failed all attempts')
 
+    now_utc = datetime.now(timezone.utc)
     meta = {
-        'generated_utc': datetime.now(timezone.utc).isoformat(),
+        'generated_utc': now_utc.isoformat(),
+        # Same instant in Hong Kong time, matching the worker-written
+        # meta.json shape so consumers see one format from either writer.
+        'generated_hk': now_utc.astimezone(
+            timezone(timedelta(hours=8))).strftime('%Y-%m-%d %H:%M'),
         'source': BASE,
         'datasets': DATASETS,
         'total_records': total,
+        'dataset_records': dataset_records,
+        'succeeded_datasets': succeeded,
         'failed_datasets': failed,
+        'success_count': len(succeeded),
+        'failure_count': len(failed),
     }
     atomic_write(
         os.path.join(OUT, 'meta.json'),
