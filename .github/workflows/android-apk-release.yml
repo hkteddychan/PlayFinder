@@ -2,7 +2,7 @@ name: Publish debug APK
 
 # Publishes the Play Finder debug APK as a GitHub Release asset so it is
 # downloadable WITHOUT a GitHub login via the stable URL:
-#   https://github.com/hkteddychan/play-finder/releases/latest/download/app-debug.apk
+#   https://github.com/hkteddychan/PlayFinder/releases/latest/download/app-debug.apk
 # [#10] Keeps a single stable tag (app-debug) and overwrites its asset on
 # every publish, so the link above always serves the newest debug build.
 
