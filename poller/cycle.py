@@ -171,6 +171,18 @@ def run_cycle(deps: Deps) -> CycleResult:
             backoff_seconds=backoff_seconds, seq_source=seq_source,
         )
 
+    # Empty-snapshot guard: a successful fetch that parses to zero sessions
+    # while stored sessions exist is a glitch (all-zero courts, stale dates),
+    # not a mass disappearance. Keep the last snapshot, emit no ``gone``,
+    # and record the rejection in dataset_status so the next round can
+    # recover. A sport with no stored sessions has nothing to protect and
+    # stays successful.
+    for sport in deps.sports:
+        ok, sessions, nbytes, _error, nrows = outcomes[sport]
+        if ok and not sessions and any(key[0] == sport for key in prev):
+            outcomes[sport] = (False, [], nbytes, "empty_snapshot", nrows)
+    ds_ok = sum(1 for ok, *_ in outcomes.values() if ok)
+
     # Phase 2 — combine only the datasets that succeeded.
     all_sessions: list[Session] = []
     cur: dict[tuple, int] = {}
