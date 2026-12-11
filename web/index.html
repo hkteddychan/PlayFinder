@@ -258,6 +258,11 @@ header{position:sticky;top:0;z-index:600;background:rgba(8,20,38,.9);backdrop-fi
 .book-cta{display:block;text-align:center;background:#22c55e;color:#052e16;font-weight:800;text-decoration:none;padding:13px;border-radius:12px}#f-cards,#f-table-wrap{margin-right:346px}.cards{grid-template-columns:1fr}.vcard{border-radius:16px;padding:18px;background:linear-gradient(145deg,#122a4e,#0e2242)}.vcard-name{font-size:19px}.book-btn{background:#22c55e;color:#052e16;text-decoration:none;font-weight:800;padding:7px 13px;border-radius:9px;font-size:13px}.bottom-nav{display:none}
 @media(max-width:900px){.home-aside{float:none;width:auto;margin:0 0 16px}#f-cards,#f-table-wrap{margin-right:0}.hero-strip{grid-template-columns:1fr 1fr;gap:14px}.hero-stat{border:0;padding:0}}
 @media(max-width:700px){.container{padding:0 12px 92px}header{margin:0 -12px;padding:12px}.meta,.tabs{display:none}.filters{top:68px}.bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:900;background:rgba(8,20,38,.97);border-top:1px solid var(--border-default);padding:8px 4px calc(8px + env(safe-area-inset-bottom))}.bottom-nav button{flex:1;background:transparent;color:#a8bdd6;height:auto;padding:6px 2px;font-size:11px;flex-direction:column;gap:3px}.bottom-nav button.active{color:#4ade80}.bottom-nav svg{width:21px;height:21px}}
+/* Tablet: multi-column cards with map/ranking aside */
+@media(min-width:701px) and (max-width:1100px){.container{max-width:1024px;padding:0 18px 28px}header{margin:0 -18px;padding:14px 18px}.hero-strip{grid-template-columns:1fr 1fr;gap:14px}.hero-stat{border:0;padding:0}.home-aside{float:none;width:auto;margin:0 0 16px;grid-template-columns:1.2fr .8fr;align-items:start}.map-box{height:190px}#f-cards,#f-table-wrap{margin-right:0}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{gap:12px}.vcard{padding:16px}}
+@media(min-width:1101px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Mobile: single-column flow */
+@media(max-width:700px){.hero-strip{grid-template-columns:1fr 1fr;gap:12px;padding:14px}.hero-stat{border:0;padding:0}.hero-stat b{font-size:19px}.home-aside{grid-template-columns:1fr}.map-box{height:170px}.cards{grid-template-columns:1fr}.vcard{padding:16px}.filters{padding:14px}.filters select,.filters input{min-width:0;width:100%}.quick-row{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}.qchip{white-space:nowrap}}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2824936620876447" crossorigin="anonymous"></script>
 </head>
@@ -473,7 +478,7 @@ header{position:sticky;top:0;z-index:600;background:rgba(8,20,38,.9);backdrop-fi
             <div class="app-sub">Play Finder 官方 Android App · 康樂場地餘額即時偵測</div>
             <div class="app-note">Android 8.0+ · debug 版本 · 自動更新（每次改動重新發佈）</div>
           </div>
-          <a class="app-dl" href="https://github.com/hkteddychan/PlayFinder/releases/latest/download/app-debug.apk" target="_blank" rel="noopener"
+          <a class="app-dl" href="https://www.playfinder.app/app-debug.apk" target="_blank" rel="noopener"
              aria-label="下載 Play Finder APK（會開新分頁下載）">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg> 下載 APK
           </a>
@@ -1436,7 +1441,7 @@ loadAll().then(() => loadChanges()).then(() => renderFacility()).catch(() => {})
 // 📤 PlayFinder 分享 — Web Share API（手機原生），fallback 複製 link
 // ============================================================
 const APP_URL = 'https://www.playfinder.app/';
-const APK_URL = 'https://github.com/hkteddychan/PlayFinder/releases/latest/download/app-debug.apk';
+const APK_URL = 'https://www.playfinder.app/app-debug.apk';
 async function shareApp(btn) {
   const data = { title: 'PlayFinder 官方 Android App', text: '康樂場地餘額即時偵測，免費下載 PlayFinder：', url: APK_URL };
   try {
