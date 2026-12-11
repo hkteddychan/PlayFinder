@@ -662,12 +662,12 @@ private fun StateMessage(
 ) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
-            Modifier.padding(24.dp),
+            Modifier.padding(32.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+            Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
             if (body != null) {
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Text(
                     body,
                     style = MaterialTheme.typography.bodySmall,
@@ -675,7 +675,7 @@ private fun StateMessage(
                     textAlign = TextAlign.Center
                 )
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(16.dp))
             Button(onClick = onAction) { Text(action) }
         }
     }
@@ -730,6 +730,13 @@ private fun SlotRow(slot: SlotEntity, onWatch: () -> Unit) {
     val available = slot.available > 0
     val prime = FilterEngine.isPrimeTime(slot.date, slot.startTime)
 
+    ElevatedCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+        shape = RoundedCornerShape(12.dp),
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 1.dp)
+    ) {
     ListItem(
         modifier = Modifier
             .minimumInteractiveComponentSize()
@@ -737,6 +744,7 @@ private fun SlotRow(slot: SlotEntity, onWatch: () -> Unit) {
                 onClick = { menu = true },
                 onLongClick = onWatch
             ),
+        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
         headlineContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -817,7 +825,7 @@ private fun SlotRow(slot: SlotEntity, onWatch: () -> Unit) {
             }
         }
     )
-    HorizontalDivider()
+    }
 }
 
 @Composable
@@ -850,7 +858,7 @@ private fun AvailabilityPill(available: Boolean, count: Int) {
             )
             Spacer(Modifier.width(4.dp))
             Text(
-                if (available) "$count 位" else "滿額",
+                if (available) "餘 $count 位" else "已滿",
                 style = MaterialTheme.typography.labelMedium
             )
         }

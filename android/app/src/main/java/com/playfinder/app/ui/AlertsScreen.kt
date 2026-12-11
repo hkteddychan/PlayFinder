@@ -216,7 +216,7 @@ private fun PushStatusCard(
     val active = watchlist?.pushActive() == true
     val expiry = watchlist?.pushUntilEpoch ?: 0L
 
-    Card(Modifier.fillMaxWidth()) {
+    ElevatedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -292,9 +292,9 @@ private fun PushStatusCard(
 
 @Composable
 private fun NotificationPermissionCard(onRequest: () -> Unit) {
-    Card(
+    ElevatedCard(
         Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
+        colors = CardDefaults.elevatedCardColors(
             containerColor = MaterialTheme.colorScheme.errorContainer,
             contentColor = MaterialTheme.colorScheme.onErrorContainer
         )
@@ -314,7 +314,7 @@ private fun NotificationPermissionCard(onRequest: () -> Unit) {
 @Composable
 private fun SportsCard(watchlist: Watchlist?, onToggle: (String) -> Unit) {
     val watched = watchlist?.sports.orEmpty()
-    Card(Modifier.fillMaxWidth()) {
+    ElevatedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("追蹤運動", style = MaterialTheme.typography.titleMedium)
             Text(
@@ -350,7 +350,7 @@ private fun SportsCard(watchlist: Watchlist?, onToggle: (String) -> Unit) {
 @Composable
 private fun WeekdayCard(watchlist: Watchlist?, onToggle: (Int) -> Unit) {
     val days = watchlist?.weekdays.orEmpty()
-    Card(Modifier.fillMaxWidth()) {
+    ElevatedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("放場日子", style = MaterialTheme.typography.titleMedium)
             Text(
@@ -376,7 +376,7 @@ private fun WeekdayCard(watchlist: Watchlist?, onToggle: (Int) -> Unit) {
 private fun PushWindowCard(watchlist: Watchlist?, onSelect: (Int, Int) -> Unit) {
     val from = watchlist?.fromMinute ?: 0
     val to = watchlist?.toMinute ?: (24 * 60)
-    Card(Modifier.fillMaxWidth()) {
+    ElevatedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("放場時段", style = MaterialTheme.typography.titleMedium)
             Text(
@@ -401,7 +401,7 @@ private fun PushWindowCard(watchlist: Watchlist?, onSelect: (Int, Int) -> Unit) 
 @Composable
 private fun VenuesCard(watchlist: Watchlist?, onRemove: (String) -> Unit) {
     val venues = watchlist?.venues.orEmpty()
-    Card(Modifier.fillMaxWidth()) {
+    ElevatedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("追蹤場地（最多 ${WatchlistStore.MAX_VENUES} 個）", style = MaterialTheme.typography.titleMedium)
             Text(
@@ -438,7 +438,7 @@ private fun VenuesCard(watchlist: Watchlist?, onRemove: (String) -> Unit) {
 @Composable
 private fun QuietHoursCard(watchlist: Watchlist?, onToggle: (Boolean) -> Unit) {
     val enabled = watchlist?.quietHoursEnabled == true
-    Card(Modifier.fillMaxWidth()) {
+    ElevatedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(
                 Modifier.fillMaxWidth(),
@@ -462,7 +462,7 @@ private fun QuietHoursCard(watchlist: Watchlist?, onToggle: (Boolean) -> Unit) {
 @Composable
 private fun DistrictsCard(watchlist: Watchlist?, onRemove: (String) -> Unit) {
     val districts = watchlist?.districts.orEmpty()
-    Card(Modifier.fillMaxWidth()) {
+    ElevatedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("追蹤地區", style = MaterialTheme.typography.titleMedium)
             Text(
