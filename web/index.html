@@ -248,10 +248,10 @@ footer a:hover { text-decoration: underline; }
 @media (max-width: 700px) { .cards { grid-template-columns: 1fr; } .view-toggle { margin-left: 0; } }
 :root{--color-primary:#22c55e;--color-primary-strong:#16a34a;--color-primary-soft:rgba(34,197,94,.14);--color-release:#22c55e;--color-on-release:#052e16;--color-accent:#38bdf8;--color-warning:#fbbf24;--color-success:#4ade80;--color-on-primary:#052e16;--surface-body:#081426;--surface-card:#10213d;--surface-elevated:#162b4d;--surface-hover:rgba(34,197,94,.08);--glass:rgba(16,33,61,.9);--text-primary:#f8fafc;--text-muted:#a8bdd6;--border-default:#24405f;--border-strong:#31557c;--code-bg:#10213d}
 body{background:radial-gradient(900px 480px at 85% -10%,rgba(34,197,94,.16),transparent 60%),linear-gradient(180deg,#0a1a33,#050d1b);min-height:100vh}.container{max-width:1320px;padding:0 22px 28px}
-header{position:sticky;top:0;z-index:600;background:rgba(8,20,38,.9);backdrop-filter:blur(16px);margin:0 -22px;padding:14px 22px}.brand-mark{background:linear-gradient(135deg,#22c55e,#0ea5e9);color:#fff}h1{font-size:23px}h1 span{color:#4ade80}
+header{position:sticky;top:0;z-index:600;background:rgba(8,20,38,.9);backdrop-filter:blur(16px);margin:0 -22px;padding:14px 22px}.brand-mark{background:#0F172A;color:#fff;border:1px solid #24405f;border-radius:12px}.brand-mark svg{width:38px;height:38px}h1{font-size:23px}h1 span{color:#4ade80}
 .tabs{width:100%;border-radius:0;background:transparent;border:0;border-bottom:1px solid var(--border-default);box-shadow:none;padding:0;margin:0 0 18px;overflow-x:auto;flex-wrap:nowrap}.tab{border-radius:0;padding:13px 16px;color:#c7d6e8;white-space:nowrap;border-bottom:3px solid transparent}.tab:hover{background:transparent;color:#fff}.tab.active{background:transparent;color:#4ade80;border-bottom-color:#22c55e;box-shadow:none}
 .hero-strip{display:grid;grid-template-columns:repeat(4,1fr);background:linear-gradient(135deg,#162b4d,#0d1f3a);border:1px solid var(--border-default);border-radius:16px;padding:16px 20px;margin-bottom:16px}.hero-stat{padding:2px 18px;border-right:1px solid var(--border-default)}.hero-stat:first-child{padding-left:0}.hero-stat:last-child{border:0}.hero-stat span{display:block;color:#b7c9df;font-size:13px}.hero-stat b{color:#4ade80;font-size:22px;margin-right:5px}.hero-stat .hot{color:#fbbf24;font-size:16px}
-.filters{top:76px;border-radius:16px;padding:18px}.pill,.chip,.qchip,select,input{background:#0b1d38}.pill.active,.chip.active,.qchip.active{background:#22c55e;color:#052e16;border-color:#22c55e}
+.filters{top:76px;border-radius:16px;padding:18px}.pill,.chip,.qchip,select,input{background:#0b1d38}.pill.active{background:var(--sport,#00E676);color:#0F172A;border-color:var(--sport,#00E676)}.chip.active,.qchip.active{background:#00E676;color:#0F172A;border-color:#00E676}
 .home-aside{float:right;width:330px;margin:0 0 16px 16px;display:grid;gap:16px}.aside-card{background:linear-gradient(160deg,#122a4e,#0c1e3a);border:1px solid var(--border-default);border-radius:16px;padding:16px}.aside-card h2{font-size:16px;margin-bottom:10px}
 .map-box{height:210px;border-radius:12px;position:relative;overflow:hidden;background:radial-gradient(circle at 25% 35%,rgba(34,197,94,.5),transparent 18%),radial-gradient(circle at 70% 25%,rgba(34,197,94,.42),transparent 20%),linear-gradient(145deg,#14532d,#0c4a6e 58%,#082f49)}.map-pin{position:absolute;width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#f97316;border:2px solid #fff}
 .rank-row{display:grid;grid-template-columns:64px 1fr 34px;gap:8px;align-items:center;font-size:13px;margin:9px 0}.rank-bar{height:8px;background:#1e3a5f;border-radius:99px;overflow:hidden}.rank-bar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#a3e635)}
@@ -268,7 +268,7 @@ header{position:sticky;top:0;z-index:600;background:rgba(8,20,38,.9);backdrop-fi
 </head>
 <div class="container">
   <header>
-    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l6 9 6-9"/><path d="M9 15h6"/><path d="M9 15v2.5a3 3 0 0 0 6 0V15"/></svg></span>
+    <span class="brand-mark"><svg viewBox="0 0 48 48" role="img" aria-label="Play Finder"><circle cx="24" cy="24" r="21" fill="#0F172A"/><path d="M10 30a17 17 0 0 1 24-18" fill="none" stroke="#00E676" stroke-width="4" stroke-linecap="round"/><path d="M38 18a17 17 0 0 1-8 20" fill="none" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/><path d="M30 38a17 17 0 0 1-20-8" fill="none" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/><path d="M19 15l16 9-16 9z" fill="#00E676"/><circle cx="38" cy="12" r="3" fill="#FF6B00"/><circle cx="10" cy="36" r="3" fill="#FF3B30"/></svg></span>
     <div class="brand-text">
       <h1>Play <span>Finder</span></h1>
       <div class="brand-sub">全港康樂場地餘額即時鏡像</div>
@@ -472,7 +472,7 @@ header{position:sticky;top:0;z-index:600;background:rgba(8,20,38,.9);backdrop-fi
     <div class="card app-card">
       <div class="app-hero">
         <div class="app-hero-inner">
-          <div class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l6 9 6-9"/><path d="M9 15h6"/><path d="M9 15v2.5a3 3 0 0 0 6 0V15"/></svg></div>
+          <div class="app-icon"><svg viewBox="0 0 48 48" role="img" aria-label="Play Finder"><circle cx="24" cy="24" r="21" fill="#0F172A"/><path d="M10 30a17 17 0 0 1 24-18" fill="none" stroke="#00E676" stroke-width="4" stroke-linecap="round"/><path d="M38 18a17 17 0 0 1-8 20" fill="none" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/><path d="M30 38a17 17 0 0 1-20-8" fill="none" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/><path d="M19 15l16 9-16 9z" fill="#00E676"/><circle cx="38" cy="12" r="3" fill="#FF6B00"/><circle cx="10" cy="36" r="3" fill="#FF3B30"/></svg></div>
           <div class="app-hero-text">
             <h2>Play Finder</h2>
             <div class="app-sub">Play Finder 官方 Android App · 康樂場地餘額即時偵測</div>
@@ -567,11 +567,11 @@ function bindSort(tableSel, renderFn, keyFn, defKey, defDir) {
 }
 
 const SPORTS = {
-  badminton: { name: '羽毛球', color: '#58a6ff' },
-  basketball: { name: '籃球', color: '#f0883e' },
-  volleyball: { name: '排球', color: '#f0b429' },
-  tennis: { name: '網球', color: '#a5d6ff' },
-  'turf-soccer-pitch': { name: '足球場', color: '#2ea043' },
+  badminton: { name: '羽毛球', icon: '🏸', color: '#14B8A6' },
+  basketball: { name: '籃球', icon: '🏀', color: '#FF6B00' },
+  volleyball: { name: '排球', icon: '🏐', color: '#7C3AED' },
+  tennis: { name: '網球', icon: '🎾', color: '#84CC16' },
+  'turf-soccer-pitch': { name: '足球場', icon: '⚽', color: '#00E676' },
 };
 const all = {};
 const VENUE_DIST = {}; // sport -> array
@@ -831,7 +831,7 @@ function initSports() {
       dot.className = 'sport-dot';
       dot.style.background = SPORTS[k].color;
       b.appendChild(dot);
-      b.appendChild(document.createTextNode(' ' + SPORTS[k].name));
+      b.style.setProperty('--sport', SPORTS[k].color); b.appendChild(document.createTextNode(' ' + SPORTS[k].icon + ' ' + SPORTS[k].name));
       b.onclick = () => {
         document.querySelectorAll(wrapId + ' .pill').forEach(p => p.classList.remove('active'));
         b.classList.add('active');

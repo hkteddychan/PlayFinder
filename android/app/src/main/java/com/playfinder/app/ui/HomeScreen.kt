@@ -62,6 +62,14 @@ val SPORTS = listOf(
     "turf-soccer-pitch" to ("⚽" to "足球場")
 )
 
+val SPORT_COLORS = mapOf(
+    "turf-soccer-pitch" to androidx.compose.ui.graphics.Color(0xFF00E676),
+    "basketball" to androidx.compose.ui.graphics.Color(0xFFFF6B00),
+    "badminton" to androidx.compose.ui.graphics.Color(0xFF14B8A6),
+    "tennis" to androidx.compose.ui.graphics.Color(0xFF84CC16),
+    "volleyball" to androidx.compose.ui.graphics.Color(0xFF7C3AED)
+)
+
 private val HK = Locale.forLanguageTag("zh-Hant-HK")
 private val DAY_FMT = DateTimeFormatter.ofPattern("M/d E", HK)
 private val TIME_FMT = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault())
@@ -122,7 +130,7 @@ fun HomeScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
-                title = { Text("Play Finder") },
+                title = { Text("▶ Play Finder") },
                 actions = {
                     IconButton(onClick = {
                         val fine = ContextCompat.checkSelfPermission(
@@ -315,7 +323,11 @@ private fun SportRow(selected: String, onSelect: (String) -> Unit) {
             FilterChip(
                 selected = selected == key,
                 onClick = { onSelect(key) },
-                label = { Text("${meta.first} ${meta.second}") }
+                label = { Text("${meta.first} ${meta.second}") },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = SPORT_COLORS[key] ?: MaterialTheme.colorScheme.primary,
+                    selectedLabelColor = androidx.compose.ui.graphics.Color(0xFF0F172A)
+                )
             )
         }
     }
