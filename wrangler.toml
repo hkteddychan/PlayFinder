@@ -1,0 +1,15 @@
+# PlayFinder static site (web/) — deployed by Cloudflare Workers Builds.
+# Mirrors the wrangler.jsonc the build auto-generated before this file existed
+# (name playfinder, compatibility_date 2026-12-08, observability on, assets web/).
+# The [previews] block is required by `npx wrangler preview` (PR preview builds);
+# without it every PR-branch build failed (e.g. builds 7f635081, 41a657db).
+name = "playfinder"
+compatibility_date = "2026-12-08"
+
+[observability]
+enabled = true
+
+[assets]
+directory = "web"
+
+[previews]
