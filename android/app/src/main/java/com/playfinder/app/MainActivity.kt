@@ -1,5 +1,6 @@
 package com.playfinder.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -17,7 +18,10 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -28,16 +32,19 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.playfinder.app.ui.ActivitiesScreen
 import com.playfinder.app.ui.AlertsScreen
+import com.playfinder.app.ui.DeepLinkContract
+import com.playfinder.app.ui.DeepLinkParser
+import com.playfinder.app.ui.DeepLinkTarget
 import com.playfinder.app.ui.HomeScreen
 import com.playfinder.app.ui.SettingsScreen
 import com.playfinder.app.ui.theme.PlayFinderTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 private object Routes {
-    const val HOME = "home"
-    const val ACTIVITIES = "activities"
-    const val ALERTS = "alerts"
-    const val SETTINGS = "settings"
+    const val HOME = DeepLinkContract.TAB_HOME
+    const val ACTIVITIES = DeepLinkContract.TAB_ACTIVITIES
+    const val ALERTS = DeepLinkContract.TAB_ALERTS
+    const val SETTINGS = DeepLinkContract.TAB_SETTINGS
 }
 
 private data class Tab(val route: String, val label: String, val icon: ImageVector)
@@ -51,20 +58,63 @@ private val TABS = listOf(
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    // Notification deep link waiting to be applied by the shell. Held in
+    // Compose state so onNewIntent (singleTop) can deliver a fresh target
+    // to the already-running UI.
+    private var deepLinkTarget by mutableStateOf<DeepLinkTarget?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        deepLinkTarget = parseDeepLink(intent)
         setContent {
             PlayFinderTheme {
-                AppShell()
+                AppShell(
+                    deepLinkTarget = deepLinkTarget,
+                    onDeepLinkConsumed = { deepLinkTarget = null }
+                )
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        parseDeepLink(intent)?.let { deepLinkTarget = it }
+    }
+
+    private fun parseDeepLink(intent: Intent?): DeepLinkTarget? {
+        val extras = intent?.extras ?: return null
+        return DeepLinkParser.parse(
+            mapOf(
+                DeepLinkContract.EXTRA_TAB to extras.getString(DeepLinkContract.EXTRA_TAB),
+                DeepLinkContract.EXTRA_VENUE to extras.getString(DeepLinkContract.EXTRA_VENUE),
+                DeepLinkContract.EXTRA_SPORT to extras.getString(DeepLinkContract.EXTRA_SPORT)
+            )
+        )
     }
 }
 
 @Composable
-fun AppShell() {
+fun AppShell(
+    deepLinkTarget: DeepLinkTarget? = null,
+    onDeepLinkConsumed: () -> Unit = {}
+) {
     val nav = rememberNavController()
+
+    LaunchedEffect(deepLinkTarget) {
+        val target = deepLinkTarget ?: return@LaunchedEffect
+        nav.navigate(target.tab) {
+            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+        // Home consumes venue/sport itself; other tabs have nothing to apply.
+        if (target.tab != Routes.HOME || (target.venue == null && target.sport == null)) {
+            onDeepLinkConsumed()
+        }
+    }
     val backStack by nav.currentBackStackEntryAsState()
     val current = backStack?.destination
 
@@ -96,7 +146,13 @@ fun AppShell() {
             startDestination = Routes.HOME,
             modifier = Modifier.padding(pad)
         ) {
-            composable(Routes.HOME) { HomeScreen() }
+            composable(Routes.HOME) {
+                HomeScreen(
+                    deepLinkVenue = deepLinkTarget?.takeIf { it.tab == Routes.HOME }?.venue,
+                    deepLinkSport = deepLinkTarget?.takeIf { it.tab == Routes.HOME }?.sport,
+                    onDeepLinkConsumed = onDeepLinkConsumed
+                )
+            }
             composable(Routes.ACTIVITIES) { ActivitiesScreen() }
             composable(Routes.ALERTS) { AlertsScreen() }
             composable(Routes.SETTINGS) { SettingsScreen() }
