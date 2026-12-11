@@ -246,6 +246,18 @@ footer a:hover { text-decoration: underline; }
 .skl-line { border-radius: var(--radius-sm); background: linear-gradient(90deg,var(--surface-elevated) 25%,var(--surface-hover) 50%,var(--surface-elevated) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
 @keyframes shimmer { to { background-position: -200% 0; } }
 @media (max-width: 700px) { .cards { grid-template-columns: 1fr; } .view-toggle { margin-left: 0; } }
+:root{--color-primary:#22c55e;--color-primary-strong:#16a34a;--color-primary-soft:rgba(34,197,94,.14);--color-release:#22c55e;--color-on-release:#052e16;--color-accent:#38bdf8;--color-warning:#fbbf24;--color-success:#4ade80;--color-on-primary:#052e16;--surface-body:#081426;--surface-card:#10213d;--surface-elevated:#162b4d;--surface-hover:rgba(34,197,94,.08);--glass:rgba(16,33,61,.9);--text-primary:#f8fafc;--text-muted:#a8bdd6;--border-default:#24405f;--border-strong:#31557c;--code-bg:#10213d}
+body{background:radial-gradient(900px 480px at 85% -10%,rgba(34,197,94,.16),transparent 60%),linear-gradient(180deg,#0a1a33,#050d1b);min-height:100vh}.container{max-width:1320px;padding:0 22px 28px}
+header{position:sticky;top:0;z-index:600;background:rgba(8,20,38,.9);backdrop-filter:blur(16px);margin:0 -22px;padding:14px 22px}.brand-mark{background:linear-gradient(135deg,#22c55e,#0ea5e9);color:#fff}h1{font-size:23px}h1 span{color:#4ade80}
+.tabs{width:100%;border-radius:0;background:transparent;border:0;border-bottom:1px solid var(--border-default);box-shadow:none;padding:0;margin:0 0 18px;overflow-x:auto;flex-wrap:nowrap}.tab{border-radius:0;padding:13px 16px;color:#c7d6e8;white-space:nowrap;border-bottom:3px solid transparent}.tab:hover{background:transparent;color:#fff}.tab.active{background:transparent;color:#4ade80;border-bottom-color:#22c55e;box-shadow:none}
+.hero-strip{display:grid;grid-template-columns:repeat(4,1fr);background:linear-gradient(135deg,#162b4d,#0d1f3a);border:1px solid var(--border-default);border-radius:16px;padding:16px 20px;margin-bottom:16px}.hero-stat{padding:2px 18px;border-right:1px solid var(--border-default)}.hero-stat:first-child{padding-left:0}.hero-stat:last-child{border:0}.hero-stat span{display:block;color:#b7c9df;font-size:13px}.hero-stat b{color:#4ade80;font-size:22px;margin-right:5px}.hero-stat .hot{color:#fbbf24;font-size:16px}
+.filters{top:76px;border-radius:16px;padding:18px}.pill,.chip,.qchip,select,input{background:#0b1d38}.pill.active,.chip.active,.qchip.active{background:#22c55e;color:#052e16;border-color:#22c55e}
+.home-aside{float:right;width:330px;margin:0 0 16px 16px;display:grid;gap:16px}.aside-card{background:linear-gradient(160deg,#122a4e,#0c1e3a);border:1px solid var(--border-default);border-radius:16px;padding:16px}.aside-card h2{font-size:16px;margin-bottom:10px}
+.map-box{height:210px;border-radius:12px;position:relative;overflow:hidden;background:radial-gradient(circle at 25% 35%,rgba(34,197,94,.5),transparent 18%),radial-gradient(circle at 70% 25%,rgba(34,197,94,.42),transparent 20%),linear-gradient(145deg,#14532d,#0c4a6e 58%,#082f49)}.map-pin{position:absolute;width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#f97316;border:2px solid #fff}
+.rank-row{display:grid;grid-template-columns:64px 1fr 34px;gap:8px;align-items:center;font-size:13px;margin:9px 0}.rank-bar{height:8px;background:#1e3a5f;border-radius:99px;overflow:hidden}.rank-bar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#a3e635)}
+.book-cta{display:block;text-align:center;background:#22c55e;color:#052e16;font-weight:800;text-decoration:none;padding:13px;border-radius:12px}#f-cards,#f-table-wrap{margin-right:346px}.cards{grid-template-columns:1fr}.vcard{border-radius:16px;padding:18px;background:linear-gradient(145deg,#122a4e,#0e2242)}.vcard-name{font-size:19px}.book-btn{background:#22c55e;color:#052e16;text-decoration:none;font-weight:800;padding:7px 13px;border-radius:9px;font-size:13px}.bottom-nav{display:none}
+@media(max-width:900px){.home-aside{float:none;width:auto;margin:0 0 16px}#f-cards,#f-table-wrap{margin-right:0}.hero-strip{grid-template-columns:1fr 1fr;gap:14px}.hero-stat{border:0;padding:0}}
+@media(max-width:700px){.container{padding:0 12px 92px}header{margin:0 -12px;padding:12px}.meta,.tabs{display:none}.filters{top:68px}.bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:900;background:rgba(8,20,38,.97);border-top:1px solid var(--border-default);padding:8px 4px calc(8px + env(safe-area-inset-bottom))}.bottom-nav button{flex:1;background:transparent;color:#a8bdd6;height:auto;padding:6px 2px;font-size:11px;flex-direction:column;gap:3px}.bottom-nav button.active{color:#4ade80}.bottom-nav svg{width:21px;height:21px}}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2824936620876447" crossorigin="anonymous"></script>
 </head>
@@ -269,7 +281,7 @@ footer a:hover { text-decoration: underline; }
 
   <!-- ============ FACILITY TAB ============ -->
   <div class="panel active" id="panel-facility" role="tabpanel" aria-label="facility">
-    <div class="filters">
+    <section class="hero-strip" aria-label="即時概覽"><div class="hero-stat"><span>全港 18 區</span><b id="hero-venues">—</b>個場地</div><div class="hero-stat"><span>今日可用時段</span><b id="hero-today">—</b>個</div><div class="hero-stat"><span>今晚黃金時段</span><b id="hero-golden">—</b>個</div><div class="hero-stat"><span>熱門場區</span><b class="hot" id="hero-hot">—</b></div></section><div class="filters">
       <div class="f-group">
         <label>運動類型</label>
         <div class="sport-pills" id="sport-pills"></div>
@@ -311,7 +323,7 @@ footer a:hover { text-decoration: underline; }
       </div>
       <button class="secondary" id="f-refresh">更新</button>
     </div>
-    <div class="quick-row" id="f-quick"></div>
+    <aside class="home-aside"><section class="aside-card"><h2>即時地圖 · 熱門場區</h2><div class="map-box" aria-hidden="true"><span class="map-pin" style="left:22%;top:24%"></span><span class="map-pin" style="left:62%;top:18%"></span><span class="map-pin" style="left:48%;top:52%"></span><span class="map-pin" style="left:72%;top:66%"></span></div><div id="hot-ranking"></div></section><section class="aside-card"><h2>SmartPLAY 直達預訂</h2><p class="hint" style="margin:0 0 12px">揀好場地時段後，去官方 SmartPLAY 完成預訂。</p><a class="book-cta" href="https://www.smartplay.lcsd.gov.hk/home" target="_blank" rel="noopener">SmartPLAY 預訂</a></section></aside><div class="quick-row" id="f-quick"></div>
     <div class="stats" id="f-stats"></div>
     <div class="cards" id="f-cards" aria-live="polite"></div>
     <div class="table-wrap" id="f-table-wrap" style="display:none">
@@ -504,7 +516,7 @@ footer a:hover { text-decoration: underline; }
   </footer>
 </div>
 
-<div id="toast" role="status" aria-live="polite"></div>
+<nav class="bottom-nav" aria-label="手機導覽"><button data-bottom-tab="facility" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>設施餘額</button><button data-bottom-tab="changes" class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>最新改變</button><button data-bottom-tab="activity" class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>活動/波局</button><button data-bottom-tab="session" class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>放場記錄</button><button data-bottom-tab="apps" class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>Apps</button></nav><div id="toast" role="status" aria-live="polite"></div>
 <div id="update-banner" role="status" aria-live="polite">
   <span class="msg">已自動更新（<b id="ub-time">—</b>）· filter 不變</span>
   <button class="dismiss" id="ub-dismiss" aria-label="關閉更新提示">✕</button>
@@ -1010,6 +1022,7 @@ function renderFacility() {
     <div class="stat"><b>${totalSlots}</b><span>總時段</span></div>`;
   $('#f-cards').style.display = viewMode === 'cards' ? '' : 'none';
   $('#f-table-wrap').style.display = viewMode === 'table' ? '' : 'none';
+const tr=(all[currentSport]||[]).filter(x=>x.Available_Date===hkToday()&&+x.Available_Courts>0),dc={};rows.forEach(x=>{if(+x.Available_Courts>0)dc[x.District_Name_TC]=(dc[x.District_Name_TC]||0)+1});const hot=Object.entries(dc).sort((a,b)=>b[1]-a[1]).slice(0,5);$('#hero-venues').textContent=new Set((all[currentSport]||[]).map(x=>x.Venue_Name_TC)).size||'—';$('#hero-today').textContent=tr.length;$('#hero-golden').textContent=tr.filter(x=>x.Session_Start_Time>='18:00'&&x.Session_Start_Time<'22:00').length;$('#hero-hot').textContent=hot.slice(0,3).map(x=>x[0]).join('、')||'—';$('#hot-ranking').innerHTML='<h2 style="margin-top:16px">熱門場區排行</h2>'+hot.map(([d,n])=>'<div class="rank-row"><span>'+esc(d)+'</span><span class="rank-bar"><i style="width:'+Math.round(n/(hot[0]?.[1]||1)*100)+'%"></i></span><b>'+n+'</b></div>').join('');
   renderCards(rows);
   renderQuick();
   syncUrl();
@@ -1057,7 +1070,7 @@ function renderCards(rows) {
       + '<button class="fav-btn' + (fav ? ' on' : '') + '" data-fav="' + esc(x.Venue_Name_TC || '') + '" aria-label="收藏場地" aria-pressed="' + fav + '">' + (fav ? '★' : '☆') + '</button></div>'
       + '<div class="vcard-when">' + (x.Available_Date ? x.Available_Date.slice(5) + ' ' + weekdayCN(x.Available_Date) : '') + ' · ' + esc(x.Session_Start_Time) + '-' + esc(x.Session_End_Time) + '</div>'
       + '<div class="vcard-meta">' + esc(x.District_Name_TC || '') + ' · ' + esc(x.Facility_Type_Name_TC || '') + '</div>'
-      + '<div class="vcard-foot"><span class="tag sport"><span class="sport-dot" style="background:' + s.color + '"></span>' + s.name + '</span>' + st + '<button class="qchip share-btn" data-share="' + i + '" aria-label="複製空檔摘要">複製空檔</button></div></article>';
+      + '<div class="vcard-foot"><span class="tag sport"><span class="sport-dot" style="background:' + s.color + '"></span>' + s.name + '</span>' + st + '<button class="qchip share-btn" data-share="' + i + '" aria-label="複製空檔摘要">複製空檔</button><a class="book-btn" href="https://www.smartplay.lcsd.gov.hk/home" target="_blank" rel="noopener">SmartPLAY 預訂</a></div></article>';
   }).join('') + (rows.length > 120 ? '<div class="cards-empty">顯示首 120 張卡（共 ' + rows.length + ' 個時段），收窄篩選睇更多。</div>' : '');
   wrap.querySelectorAll('[data-share]').forEach(b => b.onclick = async () => {
     const x = shown[+b.dataset.share], c = parseInt(x.Available_Courts || '0');
@@ -1366,7 +1379,7 @@ document.querySelectorAll('.tabs .tab').forEach(b => b.onclick = () => {
   document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
   b.classList.add('active');
   b.setAttribute('aria-selected', 'true');   // [#13] tab 狀態同步俾 assistive tech
-  document.getElementById('panel-' + b.dataset.tab).classList.add('active');
+  document.getElementById('panel-' + b.dataset.tab).classList.add('active');document.querySelectorAll('[data-bottom-tab]').forEach(x=>x.classList.toggle('active',x.dataset.bottomTab===b.dataset.tab));
   if (b.dataset.tab === 'activity' && activityData.length === 0) loadActivity();
   if (b.dataset.tab === 'changes' && changesData === null) loadChanges();
   if (b.dataset.tab === 'session' && sessionsData === null) loadSessions();
@@ -1416,6 +1429,7 @@ $('#ub-dismiss').onclick = () => {
 };
 
 $('#f-cards').innerHTML = Array.from({length: 6}, () => '<div class="vcard skl"><div class="skl-line" style="height:20px;width:60%"></div><div class="skl-line" style="height:16px;width:45%"></div><div class="skl-line" style="height:14px;width:75%"></div><div class="skl-line" style="height:24px;width:35%;border-radius:999px"></div></div>').join('');
+document.querySelectorAll('[data-bottom-tab]').forEach(b=>b.onclick=()=>document.querySelector('.tab[data-tab="'+b.dataset.bottomTab+'"]').click());
 loadAll().then(() => loadChanges()).then(() => renderFacility()).catch(() => {});
 
 // ============================================================

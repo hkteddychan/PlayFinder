@@ -122,7 +122,7 @@ fun HomeScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
-                title = { Text("場地餘額") },
+                title = { Text("Play Finder") },
                 actions = {
                     IconButton(onClick = {
                         val fine = ContextCompat.checkSelfPermission(
@@ -164,6 +164,7 @@ fun HomeScreen(
         }
     ) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
+            HomeStatsStrip(all = all, visible = visible, districts = districts)
             SportRow(selected = sport, onSelect = vm::selectSport)
 
             FilterSummaryRow(
@@ -271,6 +272,27 @@ fun HomeScreen(
             onSort = vm::setSort,
             onDismiss = { showFilters = false }
         )
+    }
+}
+
+@Composable
+private fun HomeStatsStrip(all: List<SlotEntity>, visible: List<SlotEntity>, districts: List<String>) {
+    val today = LocalDate.now(ZoneId.of("Asia/Hong_Kong")).toString()
+    val todayCount = all.count { it.date == today && it.available > 0 }
+    val golden = all.count { it.date == today && it.available > 0 && it.startTime >= "18:00" && it.startTime < "22:00" }
+    val hot = visible.filter { it.available > 0 }.groupingBy { it.district }.eachCount()
+        .entries.sortedByDescending { it.value }.take(3).joinToString("、") { it.key }
+    Card(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Column { Text("全港 18 區", style = MaterialTheme.typography.labelSmall); Text("${districts.size} 區", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) }
+            Column { Text("今日可用", style = MaterialTheme.typography.labelSmall); Text("$todayCount 個", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) }
+            Column { Text("黃金時段", style = MaterialTheme.typography.labelSmall); Text("$golden 個", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) }
+            Column(Modifier.weight(1f)) { Text("熱門場區", style = MaterialTheme.typography.labelSmall); Text(hot.ifBlank { "—" }, color = MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        }
     }
 }
 
@@ -769,7 +791,7 @@ private fun SlotRow(slot: SlotEntity, onCopy: (String) -> Unit, onWatch: () -> U
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 1.dp)
     ) {
     ListItem(

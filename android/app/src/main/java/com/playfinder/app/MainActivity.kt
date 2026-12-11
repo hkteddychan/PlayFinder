@@ -13,8 +13,14 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarDefaults
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarDefaults
+import androidx.compose.material3.NavigationBarItemDefaultsItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,10 +56,10 @@ private object Routes {
 private data class Tab(val route: String, val label: String, val icon: ImageVector)
 
 private val TABS = listOf(
-    Tab(Routes.HOME, "場地", Icons.Filled.Home),
-    Tab(Routes.ACTIVITIES, "活動", Icons.Filled.DateRange),
-    Tab(Routes.ALERTS, "通知", Icons.Filled.Notifications),
-    Tab(Routes.SETTINGS, "設定", Icons.Filled.Settings)
+    Tab(Routes.HOME, "設施餘額", Icons.Filled.Home),
+    Tab(Routes.ACTIVITIES, "活動/波局", Icons.Filled.DateRange),
+    Tab(Routes.ALERTS, "放場通知", Icons.Filled.Notifications),
+    Tab(Routes.SETTINGS, "帳戶", Icons.Filled.Settings)
 )
 
 @AndroidEntryPoint
@@ -123,7 +129,7 @@ fun AppShell(
         // so the shell must not add another layer of system-bar padding.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
-            NavigationBar {
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                 TABS.forEach { tab ->
                     NavigationBarItem(
                         selected = current?.hierarchy?.any { it.route == tab.route } == true,
@@ -135,7 +141,8 @@ fun AppShell(
                             }
                         },
                         icon = { Icon(tab.icon, contentDescription = null) },
-                        label = { Text(tab.label) }
+                        label = { Text(tab.label) },
+                        colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary, selectedTextColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer)
                     )
                 }
             }
