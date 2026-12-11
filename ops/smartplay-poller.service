@@ -1,6 +1,12 @@
 [Unit]
 Description=Play Finder poller
+# After= alone does not pull network-online.target in; Wants= does, so the
+# first cycle does not start before the network is actually up.
+Wants=network-online.target
 After=network-online.target
+# Start limit: at most 5 starts in 5 minutes. Combined with the restart
+# backoff below, a crash loop backs off and then stops and alerts via
+# OnFailure instead of restarting forever at full speed.
 StartLimitIntervalSec=300
 StartLimitBurst=5
 OnFailure=smartplay-alert@%n
@@ -9,14 +15,28 @@ OnFailure=smartplay-alert@%n
 Type=simple
 User=ubuntu
 WorkingDirectory=/opt/smartplay
+# Required (no "-" prefix): the poller cannot run without TG_TOKEN, so a
+# missing .env should fail the unit loudly rather than start misconfigured.
+# Secrets live only in this file, never in the unit.
 EnvironmentFile=/opt/smartplay/.env
 ExecStart=/opt/smartplay/venv/bin/python -m poller.main
 Restart=always
+# Backoff: first restart after 5s, doubling per consecutive failure
+# (RestartSteps) up to a 300s ceiling (RestartMaxDelaySec, systemd 254+;
+# older systemd ignores both keys and keeps the fixed 5s delay, still
+# bounded by the start limit above).
 RestartSec=5
+RestartSteps=5
+RestartMaxDelaySec=300
+# SIGTERM only sets a stop event and workers stop between cycles
+# (poller/main.py R50); 120s covers one 60s cycle plus notification drain
+# before systemd escalates to SIGKILL.
 TimeoutStopSec=120
 KillSignal=SIGTERM
 MemoryMax=1G
 CPUQuota=150%
+NoNewPrivileges=true
+PrivateTmp=true
 
 [Install]
 WantedBy=multi-user.target

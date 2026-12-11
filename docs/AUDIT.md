@@ -1,6 +1,7 @@
 # PlayFinder — Audit, UI/UX Review & Verification
 
-Updated 2026-11-27 (after the EGM goldfish review cycle). This supersedes the
+Updated 2026-11-27 (after the EGM goldfish review cycle), with a
+2026-12-11 addendum in §7 (formal/ops/drift audit line). This supersedes the
 earlier audits.
 
 ## 1. Verification evidence
@@ -119,6 +120,14 @@ TLA+ is intentionally omitted: the app has no concurrent protocol; the only
 background actor is a single periodic worker, whose safety property is the
 expiry invariant described above.
 
+Since the 2026-12-11 sync (§7) the same file also models the server poller
+pipeline — diff classification, WAF latch backoff, sequence allocation and
+cycle phases — against `poller/diff.py`, `poller/gate.py`, `poller/seq.py`
+and `poller/cycle.py`. The poller is concurrent (gate lock, worker threads),
+so the earlier "no concurrent protocol" note now applies to the Android app
+only; the Lean model covers the poller's sequential safety invariants, not
+thread interleavings.
+
 ## 6. Release checklist
 
 1. Replace the test AdMob app id and rewarded unit id.
@@ -128,3 +137,102 @@ expiry invariant described above.
    12+, ads disclosure.
 4. Test on a physical API 33+ device: grant push, background the app, confirm
    a notification, and confirm no duplicate alerts.
+
+## 7. Addendum 2026-12-11 — formal / ops / drift audit line
+
+Scope of this pass (directory-locked): `docs/formal/`, `ops/`,
+`fetch_data.py`, this file and `docs/designs/2026-11-27_DRIFT_REPORT.md`.
+`poller/`, `web/`, `worker/`, `android/`, `tests/` and `verification/` were
+read only. Label: TeddyM3HelenBot.
+
+### Module boundaries (current, verified against the tree)
+
+| Area | Owns | Boundary evidence |
+|---|---|---|
+| `poller/` | Server fetch/diff/gate/seq/notify, SQLite state | Pure `diff.py` (no IO); `cycle.py` owns cross-cutting rules R15/R21/R24/R25/R37; `gate.py` is the single serialised fetch point; `seq.py` never speaks R2 S3 directly, only the Worker `/seq` route |
+| `worker/` | Cloudflare mirror, data commits, `/seq` route | `wrangler.toml` name `smartplay-live-mirror` (current deployment name, not drift); secrets via `env.*` only |
+| `web/` | Pages site | Canonical/OG URLs and `DATA_BASE` all point at `PlayFinder` (see URL drift below); data read from the `data` branch raw URL |
+| `android/` | PlayFinder app | `com.playfinder.app`; device-local polling, no server push |
+| `ops/` | systemd units for the poller | Units reference `/opt/smartplay` (WorkingDirectory, `.env`, venv); no secrets in unit files |
+| `docs/formal/` | Lean invariant specification | Not compiled by CI; written spec, see §5 |
+| `verification/` | Guardrails + feature checks | `check_guardrails.py`: web gzip budget + banned-annotation scan over `poller/`, `worker/`, `web/`, `android/app/src/main/` |
+
+### Old URL drift (PR #58) — resolved in code
+
+The pre-rename URLs no longer appear in production code. Evidence at this
+audit: `web/index.html` canonical, `og:url`, `og:image`, `twitter:image`
+and `APP_URL` are all `https://hkteddychan.github.io/PlayFinder/…`;
+`DATA_BASE` is `https://raw.githubusercontent.com/hkteddychan/PlayFinder/data/`;
+`docs/RUNBOOK.md` and the head of `docs/VERIFICATION.md` use the same
+Pages URL; the Worker is reached as `smartplay-live-mirror.teddy-spot.workers.dev`
+(current deployment name in `worker/wrangler.toml`). No `smartplay-live`
+string remains in `ops/`, `fetch_data.py` or `docs/formal/`. Remaining
+mentions are historical/design records (`docs/ARCHITECTURE.md` D1 snapshot
+dated 2026-12-05, `docs/DATA_SPLIT.md` transition table, the dated
+2026-12-10 rows at the foot of `docs/VERIFICATION.md`, and the November
+rebuild specs) — those files are outside this pass's directory lock and are
+recorded here as documentation drift for their owners, not code drift.
+The PR number itself could not be re-verified from a depth-1 clone; the
+resolution claim rests on the code evidence above.
+
+### ops/ audit findings (fixed in this pass)
+
+- `smartplay-poller.service`: `Restart=always` + fixed `RestartSec=5` was
+  bounded only by the start limit (5 starts / 300s, then `OnFailure`
+  alert). Added exponential restart backoff (`RestartSteps=5`,
+  `RestartMaxDelaySec=300`; systemd 254+, ignored harmlessly by older
+  systemd) so a crash loop backs off before it trips the start limit.
+- Both units had `After=network-online.target` without `Wants=`, which does
+  not pull the target in; added `Wants=network-online.target` to both.
+- `smartplay-alert@.service` had no start timeout; curl was bounded by
+  `--max-time 10` only. Added `TimeoutStartSec=30`. No `Restart=` on the
+  oneshot alert is correct and unchanged.
+- Added `NoNewPrivileges=true` and `PrivateTmp=true` to both units.
+- Already correct, unchanged: `MemoryMax=1G`, `CPUQuota=150%`,
+  `TimeoutStopSec=120` (covers one 60s cycle plus notify drain; SIGTERM
+  only sets a stop event, `poller/main.py` R50), `KillSignal=SIGTERM`,
+  `User=ubuntu`, `WorkingDirectory=/opt/smartplay` matching the
+  `DB_PATH`/`COOKIES_PATH` defaults in `poller/config.py`, poller
+  `EnvironmentFile` required vs alert `EnvironmentFile=-` optional, and no
+  hardcoded secrets or old project name in either unit. The Telegram token
+  reaches the alert unit only via `/opt/smartplay/.env`; it appears in the
+  Bot API URL path because that API requires it there.
+- `systemd-analyze verify` (systemd 255) accepts both units; its only
+  complaint on the audit VM is that `/opt/smartplay/venv/bin/python` does
+  not exist there, which is the deployment path, not a unit error.
+
+### fetch_data.py hardening (fixed in this pass)
+
+- Writes were direct `open(..., 'wb')` to `data/<dataset>.json` and
+  `data/meta.json`: an interrupted run could leave a truncated file that
+  the next commit would publish. Both now write a temp file in the same
+  directory, fsync, then `os.replace` (atomic), with temp cleanup on
+  failure. A failed dataset keeps its previous complete file.
+- The request advertised `Accept-Encoding: gzip` but urllib never
+  decompresses, so a gzipped response would have failed JSON decoding.
+  The response is now decompressed when `Content-Encoding: gzip` is set.
+- Payload shape is validated (must be a JSON list) before writing, so an
+  error-shaped 200 response cannot overwrite good data.
+- `meta.json` now records `failed_datasets` so a partial mirror is visible
+  in the data itself. Exit behaviour is unchanged (the Actions job still
+  succeeds and commits what changed); making the job fail on partial data
+  is a workflow decision for the workflow owner.
+- Already correct, unchanged: 120s HTTP timeout, 3 attempts with 5s delay
+  per dataset, per-dataset exception isolation. The User-Agent no longer
+  carries the old project name.
+
+### Formal spec sync (this pass)
+
+`docs/formal/PlayFinder.lean` previously modelled only Android invariants.
+It now also models the poller pipeline, with rule numbers matching the
+Python sources: diff classification (`new`/`inc`/`dec`, unchanged emits
+nothing, `gone` requires `before > 0`), notification filtering (only
+`new`/`inc` notify; sale7 re-labelling never notifies), dataset isolation
+(R21: a failed sport emits no events), the WAF latch ladder
+90/150/240/300 with its cap and safe-mode cycle doubling (R15), sequence
+block allocation with no overlap, never-backwards counter and the
+1000-number degraded skip (R24/R58), and the cycle phase machine
+(fetch → diff → allocate → persist → notify, latch aborts before any
+write). No Lean toolchain was available on the audit VM, so the file was
+not machine-checked in this pass; it remains a written specification
+until a toolchain is pinned.

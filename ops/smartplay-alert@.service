@@ -1,10 +1,20 @@
 [Unit]
 Description=Play Finder failure alert for %i
+# The alert is a Telegram HTTPS call; wait for the network like the poller.
+Wants=network-online.target
+After=network-online.target
 
 [Service]
 Type=oneshot
+# No Restart=: a failed alert must not loop. curl is bounded by
+# --max-time 10 and the whole unit by TimeoutStartSec below.
+TimeoutStartSec=30
 # "-" so a missing file is not itself a failure; the guard below then logs.
 EnvironmentFile=-/opt/smartplay/.env
 # OnFailure=smartplay-alert@%n passes the failed unit name as the instance
 # (%i), e.g. smartplay-poller.service. A missing token only logs (W3).
+# The token comes from the environment file, never from this unit; it
+# appears in the Telegram API URL path because that API requires it there.
 ExecStart=/bin/sh -c 'if [ -z "$TG_TOKEN" ] || [ -z "$TG_CHAT" ]; then echo "smartplay-alert: TG_TOKEN/TG_CHAT missing, skipping"; exit 0; fi; curl -fsS --max-time 10 --data-urlencode chat_id="$TG_CHAT" --data-urlencode text="⚠️ Play Finder 失敗：%i — 請查看 journalctl -u %i" "https://api.telegram.org/bot$TG_TOKEN/sendMessage"'
+NoNewPrivileges=true
+PrivateTmp=true
