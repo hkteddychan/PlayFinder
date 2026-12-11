@@ -105,7 +105,6 @@ select:focus-visible, input:focus-visible { outline: none; border-color: var(--c
 button { background: var(--color-accent); color: var(--color-on-accent); border: none; height: var(--control-height); padding: 0 var(--space-4); border-radius: var(--radius-md); font-weight: 600; cursor: pointer; font-size: var(--font-base); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); }
 button:hover { filter: brightness(1.08); }
 button.secondary { background: var(--surface-card); border: 1px solid var(--border-default); color: var(--text-primary); }
-button.export { background: var(--color-success); color: #fff; }
 button.btn-primary { background: var(--color-primary); color: var(--color-on-primary); }
 /* stats — 大數字＋label 對齊 */
 .stats { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-3); }
@@ -290,7 +289,6 @@ footer a:hover { text-decoration: underline; }
         <label><input type="checkbox" id="f-only" checked> 淨係顯示有餘額</label>
       </div>
       <button class="secondary" id="f-refresh">更新</button>
-      <button id="f-export">保存 CSV</button>
     </div>
     <div class="stats" id="f-stats"></div>
     <div class="table-wrap">
@@ -299,7 +297,7 @@ footer a:hover { text-decoration: underline; }
         <tbody></tbody>
       </table>
     </div>
-    <div class="hint">點「保存 CSV」即可下載當前過濾結果（Excel 可直接開）。數據每 2 分鐘鏡像更新。</div>
+    <div class="hint">數據每 2 分鐘鏡像更新。</div>
   </div>
 
   <!-- ============ CHANGES TAB（最新改變） ============ -->
@@ -324,7 +322,6 @@ footer a:hover { text-decoration: underline; }
         <input type="text" id="c-search" placeholder="場地名...">
       </div>
       <button class="secondary" id="c-refresh">更新</button>
-      <button id="c-export">保存 CSV</button>
     </div>
     <div class="stats" id="c-stats"></div>
     <div class="table-wrap">
@@ -359,7 +356,6 @@ footer a:hover { text-decoration: underline; }
       <label class="f-check"><input type="checkbox" id="a-only"> 仍有餘額</label>
       <label class="f-check"><input type="checkbox" id="a-fcfs"> 可先到先得報名</label>
       <button class="secondary" id="a-refresh">更新</button>
-      <button id="a-export">保存 CSV</button>
     </div>
     <div class="stats" id="a-stats"></div>
     <div class="table-wrap">
@@ -421,7 +417,6 @@ footer a:hover { text-decoration: underline; }
           </div>
         </div>
         <button class="secondary" id="s-refresh">更新</button>
-        <button id="s-export">保存 CSV</button>
       </div>
       <div class="stats" id="s-stats"></div>
       <div class="table-wrap">
@@ -1026,13 +1021,6 @@ function renderChanges() {
     <div class="stat"><b style="font-size:13px">${prevTs ? prevTs : '—'} → ${genTs || '—'}</b><span>對比窗口 (HKT)</span></div>`;
 }
 
-function exportChanges() {
-  const rows = changesFilter();
-  const hdrs = ['Sport','Date','Venue','Facility','Start','End','Kind','CourtsBefore','CourtsAfter'];
-  const kn = { new: 'NEW', gone: 'GONE', chg: 'CHANGED' };
-  const out = rows.map(x => [SPORTS[x.sp]?.name||x.sp, x.date, x.venue, x.loc, fmtMin(x.sm), fmtMin(x.em), kn[x.kd]||x.kd, x.oldC, x.newC]);
-  download(`smartplay-changes-${new Date().toISOString().slice(0,10)}.csv`, toCSV(out, hdrs));
-}
 
 
 
@@ -1224,44 +1212,10 @@ function renderSessions() {
     <div class="stat"><b style="color:var(--color-warning)">${avgAlive != null ? avgAlive + ' 分' : '—'}</b><span>平均存活</span></div>`;
 }
 
-function exportSessions() {
-  const rows = sessionFilter();
-  const hdrs = ['Sport','Venue','Location','Date','Start','End','Status','Count','ReleasedAt','TakenAt','AliveMin','ReReleases'];
-  const out = rows.map(x => [SPORTS[x.sport]?.name || x.sport, x.v, x.loc, x.d, x.st, x.en, x.status, x.count, x.released, x.taken, x.alive, x.reCount]);
-  download(`smartplay-sessions-${new Date().toISOString().slice(0,10)}.csv`, toCSV(out, hdrs));
-}
 
-$('#s-export').addEventListener('click', exportSessions);
 $('#s-refresh').addEventListener('click', async e => { e.target.textContent = '拉緊…'; await loadSessions(); e.target.textContent = '更新'; });
 
-// ---------- EXPORT CSV ----------
-function toCSV(rows, headers) {
-  const esc = v => { const s = (v === null || v === undefined) ? '' : String(v); return '"' + s.replaceAll('"','""') + '"'; };
-  const lines = [headers.map(esc).join(',')];
-  rows.forEach(r => lines.push(r.map(esc).join(',')));
-  return lines.join('\n');
-}
-function download(name, content, type='text/csv;charset=utf-8') {
-  const blob = new Blob(['\ufeff' + content], { type });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
 
-function exportFacility() {
-  const rows = facilityFilter();
-  const hdrs = ['Sport','District','Venue','FacilityType','Date','Start','End','Courts','Address','Phone'];
-  const out = rows.map(x => [SPORTS[x._sport]?.name||x._sport, x.District_Name_TC, x.Venue_Name_TC, x.Facility_Type_Name_TC, x.Available_Date, x.Session_Start_Time, x.Session_End_Time, x.Available_Courts, x.Venue_Address_TC, x.Venue_Phone_No]);
-  download(`smartplay-${currentSport}-${new Date().toISOString().slice(0,10)}.csv`, toCSV(out, hdrs));
-}
-function exportActivity() {
-  const rows = activityFilter();
-  const hdrs = ['ActivityNo','Name','Type','District','Start','End','Day','Time','Venue','Fee','PlacesLeft','Quota','Target'];
-  const out = rows.map(x => [x.ACTIVITY_NO, x.TC_PGM_NAME, x.TC_ACT_TYPE_NAME, x.TC_DISTRICT, x.PGM_START_DATE, x.PGM_END_DATE, x.TC_DAY, x.PGM_START_TIME+'-'+x.PGM_END_TIME, x.TC_VENUE, x.FEE, x.PLACES_LEFT, x.QUOTA, x.TC_TARGET_GRP]);
-  download(`smartplay-activities-${new Date().toISOString().slice(0,10)}.csv`, toCSV(out, hdrs));
-}
 
 // ---------- EVENTS ----------
 document.querySelectorAll('.tabs .tab').forEach(b => b.onclick = () => {
@@ -1276,14 +1230,11 @@ document.querySelectorAll('.tabs .tab').forEach(b => b.onclick = () => {
 });
 ['#f-search','#f-time'].forEach(s => $(s).addEventListener('input', () => { renderFacility(); }));
 $('#f-only').addEventListener('change', renderFacility);
-$('#f-export').addEventListener('click', exportFacility);
 $('#f-refresh').addEventListener('click', async e => { e.target.textContent = '拉緊…'; await loadAll(); e.target.textContent = '更新'; });
 ['#c-sport','#c-kind','#c-search'].forEach(s => $(s).addEventListener('input', renderChanges));
 $('#c-refresh').addEventListener('click', loadChanges);
-$('#c-export').addEventListener('click', exportChanges);
 ['#a-search','#a-district','#a-type','#a-date'].forEach(s => $(s).addEventListener('input', renderActivity));
 $('#a-only').addEventListener('change', () => { saveFilters(); renderActivity(); });
-$('#a-export').addEventListener('click', exportActivity);
 $('#a-refresh').addEventListener('click', async e => { e.target.textContent = '拉緊…'; await loadActivity(); e.target.textContent = '更新'; });
 
 // ---------- NEW-DATA POLL（meta.json version check + update banner） ----------
