@@ -26,10 +26,8 @@ class SettingsViewModelTest {
             listOf(activity("A1", startDate = LocalDate.now().plusDays(1).toString()))
         )
         val vm = SettingsViewModel(slotDao, activityDao)
-        val job = launch {
-            vm.slotCount.collect {}
-            vm.activityCount.collect {}
-        }
+        val job = launch { vm.slotCount.collect {} }
+        val job2 = launch { vm.activityCount.collect {} }
         delay(50)
         assertEquals(2, vm.slotCount.value)
         assertEquals(1, vm.activityCount.value)
@@ -42,6 +40,7 @@ class SettingsViewModelTest {
         assertEquals(0, vm.slotCount.value)
         assertEquals(0, vm.activityCount.value)
         job.cancel()
+        job2.cancel()
     }
 
     @Test
