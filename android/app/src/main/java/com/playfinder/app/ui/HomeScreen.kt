@@ -872,7 +872,7 @@ private fun SlotRow(slot: SlotEntity, onCopy: (String) -> Unit, onWatch: () -> U
                             onClick = { menu = false; onWatch() }
                         )
                         DropdownMenuItem(
-                            text = { Text("開官方網頁") },
+                            text = { Text("開場地預訂頁面") },
                             onClick = { menu = false; DeepLink.openInBrowser(ctx) }
                         )
                         DropdownMenuItem(

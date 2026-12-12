@@ -57,7 +57,7 @@ fun SettingsScreen(vm: SettingsViewModel = hiltViewModel()) {
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Text(
-                        "本應用係第三方工具，與官方並無關聯。",
+                        "本應用係獨立第三方工具，與場地系統並無關聯。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -68,12 +68,12 @@ fun SettingsScreen(vm: SettingsViewModel = hiltViewModel()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("資料來源", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "康樂場地開放數據（data.smartplay.lcsd.gov.hk），" +
+                        "康樂場地開放數據，" +
                             "每 2 分鐘鏡像一次。",
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Text(
-                        "餘額以官方 App / 網站最終確認為準，本應用僅供參考。" +
+                        "餘額以場地預訂頁面最終確認為準，本應用僅供參考。" +
                             "請於報名前自行核實場地及時間。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant

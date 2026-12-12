@@ -328,7 +328,7 @@ header{position:sticky;top:0;z-index:600;background:rgba(8,20,38,.9);backdrop-fi
       </div>
       <button class="secondary" id="f-refresh">更新</button>
     </div>
-    <aside class="home-aside"><section class="aside-card"><h2>即時地圖 · 熱門場區</h2><div class="map-box" aria-hidden="true"><span class="map-pin" style="left:22%;top:24%"></span><span class="map-pin" style="left:62%;top:18%"></span><span class="map-pin" style="left:48%;top:52%"></span><span class="map-pin" style="left:72%;top:66%"></span></div><div id="hot-ranking"></div></section><section class="aside-card"><h2>官方直達預訂</h2><p class="hint" style="margin:0 0 12px">揀好場地時段後，去官方預訂系統完成預訂。</p><a class="book-cta" href="https://www.smartplay.lcsd.gov.hk/home" target="_blank" rel="noopener">官方預訂</a></section></aside><div class="quick-row" id="f-quick"></div>
+    <aside class="home-aside"><section class="aside-card"><h2>即時地圖 · 熱門場區</h2><div class="map-box" aria-hidden="true"><span class="map-pin" style="left:22%;top:24%"></span><span class="map-pin" style="left:62%;top:18%"></span><span class="map-pin" style="left:48%;top:52%"></span><span class="map-pin" style="left:72%;top:66%"></span></div><div id="hot-ranking"></div></section><section class="aside-card"><h2>直達場地預訂</h2><p class="hint" style="margin:0 0 12px">揀好場地時段後，去場地預訂頁面完成預訂。</p><a class="book-cta" href="https://www.smartplay.lcsd.gov.hk/home" target="_blank" rel="noopener">前往預訂</a></section></aside><div class="quick-row" id="f-quick"></div>
     <div class="stats" id="f-stats"></div>
     <div class="cards" id="f-cards" aria-live="polite"></div>
     <div class="table-wrap" id="f-table-wrap" style="display:none">
@@ -404,7 +404,7 @@ header{position:sticky;top:0;z-index:600;background:rgba(8,20,38,.9);backdrop-fi
         <tbody></tbody>
       </table>
     </div>
-    <div class="hint">全港康體活動搜尋（名額/報名以官方為準）。</div>
+    <div class="hint">全港康體活動搜尋（名額/報名以原預訂平台為準）。</div>
   </div>
 
   <div class="panel" id="panel-session" role="tabpanel" aria-label="session">
@@ -475,7 +475,7 @@ header{position:sticky;top:0;z-index:600;background:rgba(8,20,38,.9);backdrop-fi
           <div class="app-icon"><svg viewBox="0 0 48 48" role="img" aria-label="Play Finder"><circle cx="24" cy="24" r="21" fill="#0F172A"/><path d="M10 30a17 17 0 0 1 24-18" fill="none" stroke="#00E676" stroke-width="4" stroke-linecap="round"/><path d="M38 18a17 17 0 0 1-8 20" fill="none" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/><path d="M30 38a17 17 0 0 1-20-8" fill="none" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/><path d="M19 15l16 9-16 9z" fill="#00E676"/><circle cx="38" cy="12" r="3" fill="#FF6B00"/><circle cx="10" cy="36" r="3" fill="#FF3B30"/></svg></div>
           <div class="app-hero-text">
             <h2>Play Finder</h2>
-            <div class="app-sub">Play Finder 官方 Android App · 康樂場地餘額即時偵測</div>
+            <div class="app-sub">Play Finder Android App · 康樂場地餘額即時偵測</div>
             <div class="app-note">Android 8.0+ · debug 版本 · 自動更新（每次改動重新發佈）</div>
           </div>
           <a class="app-dl" href="https://www.playfinder.app/app-debug.apk" target="_blank" rel="noopener"
@@ -516,7 +516,7 @@ header{position:sticky;top:0;z-index:600;background:rgba(8,20,38,.9);backdrop-fi
   </div>
 
     <footer>
-    <b>注意：</b>餘額以官方 App 最終確認作準，本網站僅供參考。
+    <b>注意：</b>餘額以原預訂平台最終確認作準，本網站僅供參考。
     · <a href="privacy/">私隱政策</a> · <span id="foot-time"></span>
   </footer>
 </div>
@@ -1075,7 +1075,7 @@ function renderCards(rows) {
       + '<button class="fav-btn' + (fav ? ' on' : '') + '" data-fav="' + esc(x.Venue_Name_TC || '') + '" aria-label="收藏場地" aria-pressed="' + fav + '">' + (fav ? '★' : '☆') + '</button></div>'
       + '<div class="vcard-when">' + (x.Available_Date ? x.Available_Date.slice(5) + ' ' + weekdayCN(x.Available_Date) : '') + ' · ' + esc(x.Session_Start_Time) + '-' + esc(x.Session_End_Time) + '</div>'
       + '<div class="vcard-meta">' + esc(x.District_Name_TC || '') + ' · ' + esc(x.Facility_Type_Name_TC || '') + '</div>'
-      + '<div class="vcard-foot"><span class="tag sport"><span class="sport-dot" style="background:' + s.color + '"></span>' + s.name + '</span>' + st + '<button class="qchip share-btn" data-share="' + i + '" aria-label="複製空檔摘要">複製空檔</button><a class="book-btn" href="https://www.smartplay.lcsd.gov.hk/home" target="_blank" rel="noopener">官方預訂</a></div></article>';
+      + '<div class="vcard-foot"><span class="tag sport"><span class="sport-dot" style="background:' + s.color + '"></span>' + s.name + '</span>' + st + '<button class="qchip share-btn" data-share="' + i + '" aria-label="複製空檔摘要">複製空檔</button><a class="book-btn" href="https://www.smartplay.lcsd.gov.hk/home" target="_blank" rel="noopener">前往預訂</a></div></article>';
   }).join('') + (rows.length > 120 ? '<div class="cards-empty">顯示首 120 張卡（共 ' + rows.length + ' 個時段），收窄篩選睇更多。</div>' : '');
   wrap.querySelectorAll('[data-share]').forEach(b => b.onclick = async () => {
     const x = shown[+b.dataset.share], c = parseInt(x.Available_Courts || '0');
@@ -1443,7 +1443,7 @@ loadAll().then(() => loadChanges()).then(() => renderFacility()).catch(() => {})
 const APP_URL = 'https://www.playfinder.app/';
 const APK_URL = 'https://www.playfinder.app/app-debug.apk';
 async function shareApp(btn) {
-  const data = { title: 'PlayFinder 官方 Android App', text: '康樂場地餘額即時偵測，免費下載 PlayFinder：', url: APK_URL };
+  const data = { title: 'PlayFinder Android App', text: '康樂場地餘額即時偵測，免費下載 PlayFinder：', url: APK_URL };
   try {
     if (navigator.share) { await navigator.share(data); return; }
     throw new Error('unsupported');
