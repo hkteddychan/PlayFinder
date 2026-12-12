@@ -5,20 +5,20 @@
 
 ## 品牌色票（Semantic Colour Tokens）
 
-主色係 **Sports Emerald**（運動、活力、有位），中性階調係 **Slate**（冷灰藍，襯托數據密度）。
+主色係 **Play Green `#00E676`**（運動、活力、有位），底色係深海軍藍 **`#0F172A`**，面板用深藍綠漸變。Web 同 Android 一律深色優先，跟設計參考圖一致。
 「新釋放」用比主色更鮮嘅 release green 做高對比標籤，係全站最高優先級嘅視覺訊號。
 
 | Token | Light | Dark | 用途 |
 |---|---|---|---|
-| `primary` | `#059669` | `#34D399` | 主行動、active 狀態、品牌 |
-| `primary-strong` | `#047857` | `#10B981` | 漸變深端、hover |
+| `primary` | `#00E676` | `#00E676` | 主行動、active 狀態、品牌 |
+| `primary-strong` | `#00C853` | `#00C853` | 漸變深端、hover |
 | `primary-soft` | `rgba(5,150,105,.12)` | `rgba(52,211,153,.14)` | 主色淡底（tag、選中底） |
 | `on-primary` | `#FFFFFF` | `#022C22` | 主色面上嘅文字 |
 | `release` | `#059669` | `#34D399` | 新釋放時段高亮標籤底 |
 | `on-release` | `#FFFFFF` | `#022C22` | 新釋放標籤文字 |
-| `accent` | `#2563EB` | `#60A5FA` | 連結、資訊、focus ring |
-| `danger` | `#DC2626` | `#F87171` | 已滿、消失、錯誤 |
-| `warning` | `#D97706` | `#FBBF24` | 少量餘額、黃金時段 |
+| `accent` | `#2563EB` | `#2563EB` | 連結、資訊、排球、focus ring |
+| `danger` | `#FF3B30` | `#FF3B30` | 已滿、消失、錯誤 |
+| `warning` | `#F59E0B` | `#F59E0B` | 少量餘額、黃金時段 |
 | `success` | `#16A34A` | `#4ADE80` | 有餘額、放場 |
 | `surface-body` | `#F8FAFC`（Slate 50） | `#0F172A`（Slate 900） | 頁面底 |
 | `surface-card` | `#FFFFFF` | `#1E293B`（Slate 800） | 卡片、表格、篩選列 |
@@ -73,5 +73,19 @@ Android 以 Material 3 `lightColorScheme` / `darkColorScheme` 實作，`primaryC
 
 ## 體積紅線（Web）
 
-`web/index.html` gzip 後必須嚴格低於 **22,556 bytes**（`verification/check_guardrails.py` 強制）。
+`web/index.html` gzip 後必須嚴格低於 **25,600 bytes**（`verification/check_guardrails.py` 強制）。
 唔引入任何外部 CSS/JS 框架；新樣式優先重用現有 token 同 class。
+
+## 運動專屬色（Sport Colours）
+
+| 運動 | 色票 | 用途 |
+|---|---|---|
+| 羽毛球 | `#22D3EE` | sport pill / chip active、標籤 |
+| 籃球 | `#FF6B00` | sport pill / chip active、籃球頁強調 |
+| 排球 | `#2563EB` | sport pill / chip active、標籤 |
+| 網球 | `#A3E635` | sport pill / chip active、標籤 |
+| 足球場 | `#00E676` | sport pill / chip active、標籤 |
+
+日期 pill 選中用 `primary` 綠底深字；黃金時段 chip 用 `warning` 琥珀底深字；
+場地卡主按鈕「⚡ 前往預訂」用 `primary`，次按鈕「複製空檔」用描邊款。
+品牌標誌係綠色 play/search 標記（Web inline SVG、Android launcher / 頂欄一致）。

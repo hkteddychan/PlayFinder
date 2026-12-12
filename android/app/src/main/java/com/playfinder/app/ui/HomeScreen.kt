@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -47,6 +48,9 @@ import com.playfinder.app.core.FilterEngine
 import com.playfinder.app.core.SlotFilter
 import com.playfinder.app.core.SortMode
 import com.playfinder.app.data.local.entity.SlotEntity
+import com.playfinder.app.ui.theme.BrandAmber
+import com.playfinder.app.ui.theme.PlayFinderBrandTitle
+import com.playfinder.app.ui.theme.sportColor
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
@@ -60,14 +64,6 @@ val SPORTS = listOf(
     "volleyball" to ("🏐" to "排球"),
     "tennis" to ("🎾" to "網球"),
     "turf-soccer-pitch" to ("⚽" to "足球場")
-)
-
-val SPORT_COLORS = mapOf(
-    "turf-soccer-pitch" to androidx.compose.ui.graphics.Color(0xFF00E676),
-    "basketball" to androidx.compose.ui.graphics.Color(0xFFFF6B00),
-    "badminton" to androidx.compose.ui.graphics.Color(0xFF14B8A6),
-    "tennis" to androidx.compose.ui.graphics.Color(0xFF84CC16),
-    "volleyball" to androidx.compose.ui.graphics.Color(0xFF7C3AED)
 )
 
 private val HK = Locale.forLanguageTag("zh-Hant-HK")
@@ -126,11 +122,17 @@ fun HomeScreen(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
-                title = { Text("▶ Play Finder") },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    titleContentColor = MaterialTheme.colorScheme.onBackground,
+                    actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                ),
+                title = { PlayFinderBrandTitle("全港康樂場地即時餘額") },
                 actions = {
                     IconButton(onClick = {
                         val fine = ContextCompat.checkSelfPermission(
@@ -293,12 +295,13 @@ private fun HomeStatsStrip(all: List<SlotEntity>, visible: List<SlotEntity>, dis
     Card(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Column { Text("全港 18 區", style = MaterialTheme.typography.labelSmall); Text("${districts.size} 區", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) }
             Column { Text("今日可用", style = MaterialTheme.typography.labelSmall); Text("$todayCount 個", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) }
-            Column { Text("黃金時段", style = MaterialTheme.typography.labelSmall); Text("$golden 個", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) }
+            Column { Text("黃金時段", style = MaterialTheme.typography.labelSmall); Text("$golden 個", color = BrandAmber, fontWeight = FontWeight.Bold) }
             Column(Modifier.weight(1f)) { Text("熱門場區", style = MaterialTheme.typography.labelSmall); Text(hot.ifBlank { "—" }, color = MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
     }
@@ -320,13 +323,23 @@ private fun SportRow(selected: String, onSelect: (String) -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         items(SPORTS) { (key, meta) ->
+            val accent = sportColor(key)
             FilterChip(
                 selected = selected == key,
                 onClick = { onSelect(key) },
                 label = { Text("${meta.first} ${meta.second}") },
+                shape = RoundedCornerShape(50),
                 colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = SPORT_COLORS[key] ?: MaterialTheme.colorScheme.primary,
-                    selectedLabelColor = androidx.compose.ui.graphics.Color(0xFF0F172A)
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    labelColor = accent,
+                    selectedContainerColor = accent,
+                    // Blue (volleyball) needs a light label; the rest are
+                    // bright enough for dark navy text.
+                    selectedLabelColor = if (key == "volleyball") {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        MaterialTheme.colorScheme.onPrimary
+                    }
                 )
             )
         }
@@ -365,6 +378,12 @@ private fun FilterSummaryRow(
             },
             singleLine = true,
             shape = RoundedCornerShape(28.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
+            ),
             modifier = Modifier.weight(1f)
         )
         Spacer(Modifier.width(8.dp))
@@ -411,6 +430,11 @@ private fun ActiveFilterChips(filter: SlotFilter, onFilter: (SlotFilter) -> Unit
             InputChip(
                 selected = true,
                 onClick = remove,
+                colors = InputChipDefaults.inputChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                    selectedTrailingIconColor = MaterialTheme.colorScheme.onPrimary
+                ),
                 label = { Text(label) },
                 trailingIcon = {
                     Icon(Icons.Filled.Close, contentDescription = "移除", modifier = Modifier.size(16.dp))
@@ -434,7 +458,11 @@ private fun FilterSheet(
     var districtOpen by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.surface
+    ) {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -477,6 +505,12 @@ private fun FilterSheet(
                     FilterChip(
                         selected = filter.date.isBlank(),
                         onClick = { onFilter(filter.copy(date = "")) },
+                        shape = RoundedCornerShape(12.dp),
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        ),
                         label = { Text("全部") }
                     )
                 }
@@ -486,6 +520,12 @@ private fun FilterSheet(
                         onClick = {
                             onFilter(filter.copy(date = if (filter.date == d) "" else d))
                         },
+                        shape = RoundedCornerShape(12.dp),
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        ),
                         label = { Text(labelForDate(d)) }
                     )
                 }
@@ -495,6 +535,7 @@ private fun FilterSheet(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 TIME_RANGES.forEach { (label, from, to) ->
                     val selected = filter.fromMinute == from * 60 && filter.toMinute == to * 60
+                    val golden = from == 18 && to == 22
                     FilterChip(
                         selected = selected,
                         onClick = {
@@ -503,6 +544,25 @@ private fun FilterSheet(
                                 else filter.copy(fromMinute = from * 60, toMinute = to * 60)
                             )
                         },
+                        shape = RoundedCornerShape(50),
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = if (golden) {
+                                BrandAmber.copy(alpha = 0.16f)
+                            } else {
+                                MaterialTheme.colorScheme.surfaceVariant
+                            },
+                            labelColor = if (golden) {
+                                BrandAmber
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            selectedContainerColor = if (golden) {
+                                BrandAmber
+                            } else {
+                                MaterialTheme.colorScheme.primary
+                            },
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        ),
                         label = { Text(label) }
                     )
                 }
@@ -556,7 +616,7 @@ private val TIME_RANGES = listOf(
     Triple("全日", 0, 24),
     Triple("早上 6–12", 6, 12),
     Triple("下午 12–18", 12, 18),
-    Triple("黄昏 18–22", 18, 22),
+    Triple("黃金時段 18–22", 18, 22),
     Triple("夜間 22–24", 22, 24)
 )
 
@@ -585,7 +645,10 @@ private fun HeatmapCard(
     Card(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -668,7 +731,7 @@ private fun SyncBanner(
         Surface(
             color = MaterialTheme.colorScheme.errorContainer,
             contentColor = MaterialTheme.colorScheme.onErrorContainer,
-            shape = RoundedCornerShape(8.dp),
+            shape = RoundedCornerShape(12.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 2.dp)
@@ -786,9 +849,10 @@ private fun SlotRow(slot: SlotEntity, onCopy: (String) -> Unit, onWatch: () -> U
     val ctx = LocalContext.current
     val available = slot.available > 0
     val prime = FilterEngine.isPrimeTime(slot.date, slot.startTime)
+    val accent = sportColor(slot.sport)
+    val sportMeta = SPORTS.firstOrNull { it.first == slot.sport }?.second
     val summary = ShareText.slotSummary(
-        sportLabel = SPORTS.firstOrNull { it.first == slot.sport }?.second?.second
-            ?: slot.sport,
+        sportLabel = sportMeta?.second ?: slot.sport,
         venue = slot.venue,
         district = slot.district,
         facility = slot.facility,
@@ -799,66 +863,66 @@ private fun SlotRow(slot: SlotEntity, onCopy: (String) -> Unit, onWatch: () -> U
         available = slot.available
     )
 
-    ElevatedCard(
+    Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 4.dp),
-        shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 1.dp)
-    ) {
-    ListItem(
-        modifier = Modifier
-            .minimumInteractiveComponentSize()
+            .padding(horizontal = 12.dp, vertical = 4.dp)
             .combinedClickable(
                 onClick = { menu = true },
                 onLongClick = onWatch
             ),
-        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
-        headlineContent = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    slot.venue,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                if (prime) {
-                    Spacer(Modifier.width(6.dp))
-                    Surface(
-                        color = MaterialTheme.colorScheme.tertiaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                        shape = RoundedCornerShape(4.dp)
-                    ) {
-                        Text(
-                            "黄金時段",
-                            style = MaterialTheme.typography.labelSmall,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                        )
-                    }
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(Modifier.padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 10.dp)) {
+            Row(verticalAlignment = Alignment.Top) {
+                // Sport badge in the sport's accent colour.
+                Surface(
+                    color = accent.copy(alpha = 0.16f),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, accent.copy(alpha = 0.45f))
+                ) {
+                    Text(
+                        sportMeta?.first ?: "▶",
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 7.dp)
+                    )
                 }
-            }
-        },
-        supportingContent = {
-            Column {
-                Text(
-                    "${slot.date} · ${slot.startTime}–${slot.endTime}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    listOf(slot.district, slot.facility, slot.location)
-                        .filter { it.isNotBlank() }
-                        .joinToString(" · "),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        },
-        trailingContent = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                AvailabilityPill(available = available, count = slot.available)
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        slot.venue,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        listOf(slot.district, slot.facility, slot.location)
+                            .filter { it.isNotBlank() }
+                            .joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "${slot.date} · ${slot.startTime}–${slot.endTime}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+                // Star = favourite/watch this venue (same action as long-press).
+                IconButton(onClick = onWatch) {
+                    Text(
+                        "★",
+                        color = BrandAmber,
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.semantics { contentDescription = "收藏／追蹤場地" }
+                    )
+                }
                 Box {
                     IconButton(onClick = { menu = true }) {
                         Icon(
@@ -892,19 +956,53 @@ private fun SlotRow(slot: SlotEntity, onCopy: (String) -> Unit, onWatch: () -> U
                     }
                 }
             }
-        }
-    )
-        Row(
-            Modifier.padding(start = 8.dp, end = 8.dp, bottom = 4.dp),
-            horizontalArrangement = Arrangement.End
-        ) {
-            TextButton(
-                onClick = {
-                    DeepLink.shareText(ctx, summary, ctx.getString(R.string.action_share))
+
+            Spacer(Modifier.height(8.dp))
+            Row(
+                Modifier.padding(end = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                AvailabilityPill(available = available, count = slot.available)
+                if (prime) {
+                    Surface(
+                        color = BrandAmber.copy(alpha = 0.16f),
+                        contentColor = BrandAmber,
+                        shape = RoundedCornerShape(50),
+                        border = BorderStroke(1.dp, BrandAmber.copy(alpha = 0.45f))
+                    ) {
+                        Text(
+                            "黃金時段",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
                 }
-            ) { Text(stringResource(R.string.action_share)) }
-            TextButton(onClick = { onCopy(summary) }) {
-                Text(stringResource(R.string.action_copy))
+                Spacer(Modifier.weight(1f))
+                TextButton(
+                    onClick = {
+                        DeepLink.shareText(ctx, summary, ctx.getString(R.string.action_share))
+                    }
+                ) { Text(stringResource(R.string.action_share)) }
+            }
+
+            Spacer(Modifier.height(6.dp))
+            Row(
+                Modifier.padding(end = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedButton(
+                    onClick = { onCopy(summary) },
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    modifier = Modifier.weight(1f)
+                ) { Text("複製空檔") }
+                Button(
+                    onClick = { DeepLink.openInBrowser(ctx) },
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.weight(1f)
+                ) { Text("⚡ 前往預訂") }
             }
         }
     }
@@ -912,18 +1010,16 @@ private fun SlotRow(slot: SlotEntity, onCopy: (String) -> Unit, onWatch: () -> U
 
 @Composable
 private fun AvailabilityPill(available: Boolean, count: Int) {
+    val accent = if (available) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.error
+    }
     Surface(
-        color = if (available) {
-            MaterialTheme.colorScheme.primaryContainer
-        } else {
-            MaterialTheme.colorScheme.errorContainer
-        },
-        contentColor = if (available) {
-            MaterialTheme.colorScheme.onPrimaryContainer
-        } else {
-            MaterialTheme.colorScheme.onErrorContainer
-        },
-        shape = RoundedCornerShape(50)
+        color = accent.copy(alpha = 0.16f),
+        contentColor = accent,
+        shape = RoundedCornerShape(50),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.45f))
     ) {
         Row(
             Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -941,7 +1037,8 @@ private fun AvailabilityPill(available: Boolean, count: Int) {
             Spacer(Modifier.width(4.dp))
             Text(
                 if (available) "餘 $count 位" else "已滿",
-                style = MaterialTheme.typography.labelMedium
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold
             )
         }
     }
