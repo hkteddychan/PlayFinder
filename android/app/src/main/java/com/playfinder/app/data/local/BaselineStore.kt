@@ -23,15 +23,15 @@ private val Context.baselineDataStore by preferencesDataStore(name = "playfinder
  * so the baseline flag is persisted separately.
  */
 @Singleton
-class BaselineStore @Inject constructor(
+open class BaselineStore @Inject constructor(
     @ApplicationContext private val ctx: Context
 ) {
-    suspend fun hasBaseline(sport: String): Boolean =
+    open suspend fun hasBaseline(sport: String): Boolean =
         ctx.baselineDataStore.data
             .map { it[booleanPreferencesKey("baseline_$sport")] ?: false }
             .first()
 
-    suspend fun markBaseline(sport: String) {
+    open suspend fun markBaseline(sport: String) {
         ctx.baselineDataStore.edit {
             it[booleanPreferencesKey("baseline_$sport")] = true
         }

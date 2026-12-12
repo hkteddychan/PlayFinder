@@ -65,6 +65,12 @@ android {
         compose = true
         buildConfig = true
     }
+    testOptions {
+        unitTests {
+            // ViewModel tests exercise Log.w failure paths on the JVM.
+            isReturnDefaultValues = true
+        }
+    }
 }
 
 // Fail loudly when a release artifact is requested without signing material,
