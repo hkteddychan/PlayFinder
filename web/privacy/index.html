@@ -23,7 +23,8 @@
 body { font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif; background: var(--dark); color: var(--text); line-height: 1.7; }
 .container { max-width: 800px; margin: 0 auto; padding: 16px; }
 header { display: flex; align-items: center; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-.logo { font-size: 24px; text-decoration: none; }
+.logo { font-size: 24px; text-decoration: none; display: inline-flex; }
+.logo svg { width: 36px; height: 36px; display: block; }
 h1 { font-size: 20px; font-weight: 700; }
 h1 a { color: var(--text); text-decoration: none; }
 h1 a span { color: var(--green); }
@@ -48,7 +49,7 @@ footer a:hover { text-decoration: underline; }
 <body>
 <div class="container">
   <header>
-    <a class="logo" href="../" aria-label="返回 Play Finder">🎯</a>
+    <a class="logo" href="../" aria-label="返回 Play Finder"><svg viewBox="0 0 64 64" role="img" aria-label="Play Finder">  <rect  height="64" rx="16" fill="#0F172A"/>  <path d="M18 46V18h16.5c7.2 0 12 4.4 12 10.6 0 6.3-4.8 10.6-12 10.6H26v6.8H18zm8-14.2h8.1c2.8 0 4.6-1.6 4.6-3.9s-1.8-3.9-4.6-3.9H26v7.8z" fill="#00E676"/>  <path d="M40.5 40.5 50 50" stroke="#F8FAFC" stroke-width="4.2" stroke-linecap="round"/>  <circle cx="47.2" cy="24.2" r="3.1" fill="#F59E0B"/></svg></a>
     <h1><a href="../">Play <span>Finder</span></a></h1>
     <div class="meta"><a href="../">返回主頁</a></div>
   </header>
@@ -67,7 +68,7 @@ footer a:hover { text-decoration: underline; }
       <li>應用程式會顯示 AdMob 廣告。Google 可能按其政策處理裝置廣告識別碼及 IP 地址；我們不會收到這些資料。</li>
       <li>如尚未授予通知權限，「通知」分頁會顯示提示卡，系統權限對話框只在你點選後才出現。拒絕權限則無法使用推送，瀏覽功能不受影響。</li>
     </ul>
-    <p>如有查詢，可透過 <a href="https://www.playfinder.app/">Play Finder 網站</a> 提出。</p>
+    <p>如有查詢，可以電郵：<a href="mailto:hailychow.work@proton.me">hailychow.work@proton.me</a> 向Haily Chow提出。</p>
 
     <section class="en" lang="en">
       <h3>Play Finder Privacy Policy</h3>
@@ -82,7 +83,7 @@ footer a:hover { text-decoration: underline; }
         <li>The app displays AdMob ads. Google may process the device advertising ID and the device's IP address according to its own policies, as any app that serves ads does. We do not receive that information.</li>
         <li>A permission card appears on the Notifications tab whenever notification permission is missing; the system dialog is shown only if you tap it. Denying it leaves push unavailable; browsing is unaffected.</li>
       </ul>
-      <p>Contact: via the <a href="https://www.playfinder.app/">Play Finder website</a>.</p>
+      <p>Contact: via Ms Haily Chow at <a href="mailto:hailychow.work@proton.me">hailychow.work@proton.me</a></p>
     </section>
   </main>
 
