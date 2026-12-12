@@ -197,7 +197,7 @@ def test_meta_fields_and_hk_consistency(meta):
     generated = datetime.fromisoformat(meta["generated_utc"].replace("Z", "+00:00"))
     assert generated.tzinfo is not None
     assert meta["generated_hk"] == generated.astimezone(HKT).strftime("%Y-%m-%d %H:%M")
-    assert meta["datasets"] == SPORTS
+    assert meta["datasets"] == SPORTS + ["activity-prog"]
     assert isinstance(meta["total_records"], int) and meta["total_records"] > 0
 
 
