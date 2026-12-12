@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,6 +24,9 @@ import androidx.core.content.ContextCompat
 import com.playfinder.app.ads.RewardedAdManager
 import com.playfinder.app.alerts.Watchlist
 import com.playfinder.app.alerts.WatchlistStore
+import com.playfinder.app.ui.theme.BrandAmber
+import com.playfinder.app.ui.theme.PlayFinderBrandTitle
+import com.playfinder.app.ui.theme.sportColor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -45,7 +49,7 @@ private val PUSH_WINDOWS = listOf(
     PushWindow("全日", 0, 24 * 60),
     PushWindow("早上 6–12", 6 * 60, 12 * 60),
     PushWindow("下午 12–18", 12 * 60, 18 * 60),
-    PushWindow("黃昏 18–22", 18 * 60, 22 * 60),
+    PushWindow("黃金時段 18–22", 18 * 60, 22 * 60),
     PushWindow("夜間 22–24", 22 * 60, 24 * 60)
 )
 
@@ -89,9 +93,18 @@ fun AlertsScreen() {
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbar) },
-        topBar = { TopAppBar(title = { Text("通知") }) }
+        topBar = {
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    titleContentColor = MaterialTheme.colorScheme.onBackground
+                ),
+                title = { PlayFinderBrandTitle("放場通知") }
+            )
+        }
     ) { pad ->
         Column(
             Modifier
@@ -216,7 +229,12 @@ private fun PushStatusCard(
     val active = watchlist?.pushActive() == true
     val expiry = watchlist?.pushUntilEpoch ?: 0L
 
-    ElevatedCard(Modifier.fillMaxWidth()) {
+    Card(
+        Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -292,9 +310,11 @@ private fun PushStatusCard(
 
 @Composable
 private fun NotificationPermissionCard(onRequest: () -> Unit) {
-    ElevatedCard(
+    Card(
         Modifier.fillMaxWidth(),
-        colors = CardDefaults.elevatedCardColors(
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f)),
+        colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.errorContainer,
             contentColor = MaterialTheme.colorScheme.onErrorContainer
         )
@@ -314,7 +334,12 @@ private fun NotificationPermissionCard(onRequest: () -> Unit) {
 @Composable
 private fun SportsCard(watchlist: Watchlist?, onToggle: (String) -> Unit) {
     val watched = watchlist?.sports.orEmpty()
-    ElevatedCard(Modifier.fillMaxWidth()) {
+    Card(
+        Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("追蹤運動", style = MaterialTheme.typography.titleMedium)
             Text(
@@ -324,9 +349,26 @@ private fun SportsCard(watchlist: Watchlist?, onToggle: (String) -> Unit) {
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 SPORTS.forEach { (key, meta) ->
+                    val accent = sportColor(key)
                     FilterChip(
                         selected = key in watched,
                         onClick = { onToggle(key) },
+                        shape = RoundedCornerShape(50),
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            labelColor = accent,
+                            selectedContainerColor = accent,
+                            selectedLabelColor = if (key == "volleyball") {
+                                MaterialTheme.colorScheme.onSurface
+                            } else {
+                                MaterialTheme.colorScheme.onPrimary
+                            },
+                            selectedLeadingIconColor = if (key == "volleyball") {
+                                MaterialTheme.colorScheme.onSurface
+                            } else {
+                                MaterialTheme.colorScheme.onPrimary
+                            }
+                        ),
                         label = { Text("${meta.first} ${meta.second}") },
                         leadingIcon = if (key in watched) {
                             {
@@ -350,7 +392,12 @@ private fun SportsCard(watchlist: Watchlist?, onToggle: (String) -> Unit) {
 @Composable
 private fun WeekdayCard(watchlist: Watchlist?, onToggle: (Int) -> Unit) {
     val days = watchlist?.weekdays.orEmpty()
-    ElevatedCard(Modifier.fillMaxWidth()) {
+    Card(
+        Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("放場日子", style = MaterialTheme.typography.titleMedium)
             Text(
@@ -363,6 +410,12 @@ private fun WeekdayCard(watchlist: Watchlist?, onToggle: (Int) -> Unit) {
                     FilterChip(
                         selected = iso in days,
                         onClick = { onToggle(iso) },
+                        shape = RoundedCornerShape(12.dp),
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        ),
                         label = { Text("週$label") }
                     )
                 }
@@ -376,7 +429,12 @@ private fun WeekdayCard(watchlist: Watchlist?, onToggle: (Int) -> Unit) {
 private fun PushWindowCard(watchlist: Watchlist?, onSelect: (Int, Int) -> Unit) {
     val from = watchlist?.fromMinute ?: 0
     val to = watchlist?.toMinute ?: (24 * 60)
-    ElevatedCard(Modifier.fillMaxWidth()) {
+    Card(
+        Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("放場時段", style = MaterialTheme.typography.titleMedium)
             Text(
@@ -386,9 +444,29 @@ private fun PushWindowCard(watchlist: Watchlist?, onSelect: (Int, Int) -> Unit) 
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 PUSH_WINDOWS.forEach { w ->
+                    val golden = w.from == 18 * 60 && w.to == 22 * 60
                     FilterChip(
                         selected = from == w.from && to == w.to,
                         onClick = { onSelect(w.from, w.to) },
+                        shape = RoundedCornerShape(50),
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = if (golden) {
+                                BrandAmber.copy(alpha = 0.16f)
+                            } else {
+                                MaterialTheme.colorScheme.surfaceVariant
+                            },
+                            labelColor = if (golden) {
+                                BrandAmber
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            selectedContainerColor = if (golden) {
+                                BrandAmber
+                            } else {
+                                MaterialTheme.colorScheme.primary
+                            },
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        ),
                         label = { Text(w.label) }
                     )
                 }
@@ -401,7 +479,12 @@ private fun PushWindowCard(watchlist: Watchlist?, onSelect: (Int, Int) -> Unit) 
 @Composable
 private fun VenuesCard(watchlist: Watchlist?, onRemove: (String) -> Unit) {
     val venues = watchlist?.venues.orEmpty()
-    ElevatedCard(Modifier.fillMaxWidth()) {
+    Card(
+        Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("追蹤場地（最多 ${WatchlistStore.MAX_VENUES} 個）", style = MaterialTheme.typography.titleMedium)
             Text(
@@ -418,6 +501,11 @@ private fun VenuesCard(watchlist: Watchlist?, onRemove: (String) -> Unit) {
                     venues.sorted().forEach { v ->
                         InputChip(
                             selected = true,
+                            colors = InputChipDefaults.inputChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                                selectedTrailingIconColor = MaterialTheme.colorScheme.onPrimary
+                            ),
                             onClick = { onRemove(v) },
                             label = { Text(v) },
                             trailingIcon = {
@@ -438,7 +526,12 @@ private fun VenuesCard(watchlist: Watchlist?, onRemove: (String) -> Unit) {
 @Composable
 private fun QuietHoursCard(watchlist: Watchlist?, onToggle: (Boolean) -> Unit) {
     val enabled = watchlist?.quietHoursEnabled == true
-    ElevatedCard(Modifier.fillMaxWidth()) {
+    Card(
+        Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(
                 Modifier.fillMaxWidth(),
@@ -462,7 +555,12 @@ private fun QuietHoursCard(watchlist: Watchlist?, onToggle: (Boolean) -> Unit) {
 @Composable
 private fun DistrictsCard(watchlist: Watchlist?, onRemove: (String) -> Unit) {
     val districts = watchlist?.districts.orEmpty()
-    ElevatedCard(Modifier.fillMaxWidth()) {
+    Card(
+        Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("追蹤地區", style = MaterialTheme.typography.titleMedium)
             Text(
@@ -481,6 +579,11 @@ private fun DistrictsCard(watchlist: Watchlist?, onRemove: (String) -> Unit) {
                     districts.sorted().forEach { d ->
                         InputChip(
                             selected = true,
+                            colors = InputChipDefaults.inputChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                                selectedTrailingIconColor = MaterialTheme.colorScheme.onPrimary
+                            ),
                             onClick = { onRemove(d) },
                             label = { Text(d) },
                             trailingIcon = {

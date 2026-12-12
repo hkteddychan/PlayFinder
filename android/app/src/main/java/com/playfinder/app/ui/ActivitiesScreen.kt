@@ -2,6 +2,7 @@ package com.playfinder.app.ui
 
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -29,6 +30,8 @@ import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.playfinder.app.R
 import com.playfinder.app.data.local.entity.ActivityEntity
+import com.playfinder.app.ui.theme.PlayFinderBrandTitle
+import com.playfinder.app.ui.theme.sportColor
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -58,10 +61,16 @@ fun ActivitiesScreen(vm: ActivitiesViewModel = hiltViewModel()) {
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text("康體活動") },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    titleContentColor = MaterialTheme.colorScheme.onBackground,
+                    actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                ),
+                title = { PlayFinderBrandTitle("活動 / 波局") },
                 actions = {
                     IconButton(onClick = vm::refresh, enabled = !loading) {
                         if (loading) {
@@ -97,6 +106,12 @@ fun ActivitiesScreen(vm: ActivitiesViewModel = hiltViewModel()) {
                 },
                 singleLine = true,
                 shape = RoundedCornerShape(28.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 4.dp)
@@ -174,6 +189,12 @@ fun ActivitiesScreen(vm: ActivitiesViewModel = hiltViewModel()) {
                     FilterChip(
                         selected = range == r,
                         onClick = { vm.setRange(r) },
+                        shape = RoundedCornerShape(50),
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        ),
                         label = { Text(r.label) }
                     )
                 }
@@ -241,7 +262,7 @@ private fun ActivityCard(activity: ActivityEntity) {
     val ctx = LocalContext.current
     val available = activity.placesLeft > 0
 
-    ElevatedCard(
+    Card(
         Modifier
             .fillMaxWidth()
             .clickable {
@@ -251,7 +272,10 @@ private fun ActivityCard(activity: ActivityEntity) {
                     }
                     runCatching { ctx.startActivity(intent) }
                 }
-            }
+            },
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -267,7 +291,7 @@ private fun ActivityCard(activity: ActivityEntity) {
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (activity.type.isNotBlank()) Tag(activity.type)
+                if (activity.type.isNotBlank()) Tag(activity.type, sportColor(activity.type))
                 if (activity.district.isNotBlank()) Tag(activity.district)
             }
 
@@ -319,7 +343,9 @@ private fun ActivityCard(activity: ActivityEntity) {
                         )
                     }
                 ) { Text(stringResource(R.string.action_share)) }
-                TextButton(
+                OutlinedButton(
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     onClick = {
                         val ok = DeepLink.copyText(ctx, activity.name, summary)
                         Toast.makeText(
@@ -351,14 +377,15 @@ private fun ActivityCard(activity: ActivityEntity) {
                     modifier = Modifier.weight(1f)
                 )
                 if (activity.url.isNotBlank()) {
-                    FilledTonalButton(
+                    Button(
+                        shape = RoundedCornerShape(12.dp),
                         onClick = {
                             val intent = Intent(Intent.ACTION_VIEW, activity.url.toUri()).apply {
                                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             }
                             runCatching { ctx.startActivity(intent) }
                         }
-                    ) { Text("報名") }
+                    ) { Text("⚡ 前往預訂") }
                 }
             }
         }
@@ -367,18 +394,16 @@ private fun ActivityCard(activity: ActivityEntity) {
 
 @Composable
 private fun PlacesPill(available: Boolean, left: Int, quota: Int) {
+    val accent = if (available) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.error
+    }
     Surface(
-        color = if (available) {
-            MaterialTheme.colorScheme.primaryContainer
-        } else {
-            MaterialTheme.colorScheme.errorContainer
-        },
-        contentColor = if (available) {
-            MaterialTheme.colorScheme.onPrimaryContainer
-        } else {
-            MaterialTheme.colorScheme.onErrorContainer
-        },
-        shape = RoundedCornerShape(50)
+        color = accent.copy(alpha = 0.16f),
+        contentColor = accent,
+        shape = RoundedCornerShape(50),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.45f))
     ) {
         Row(
             Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -403,11 +428,16 @@ private fun PlacesPill(available: Boolean, left: Int, quota: Int) {
 }
 
 @Composable
-private fun Tag(text: String) {
+private fun Tag(
+    text: String,
+    accent: androidx.compose.ui.graphics.Color? = null
+) {
     Surface(
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        shape = RoundedCornerShape(50)
+        color = accent?.copy(alpha = 0.16f)
+            ?: MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = accent ?: MaterialTheme.colorScheme.onSecondaryContainer,
+        shape = RoundedCornerShape(50),
+        border = accent?.let { BorderStroke(1.dp, it.copy(alpha = 0.45f)) }
     ) {
         Text(
             text,
@@ -452,7 +482,12 @@ private fun SkeletonActivityList() {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         repeat(4) {
-            ElevatedCard(Modifier.fillMaxWidth()) {
+            Card(
+                Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            ) {
                 Column(
                     Modifier.padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
