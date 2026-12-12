@@ -27,6 +27,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -56,6 +57,30 @@ def _get(url: str, headers: dict | None = None) -> tuple[int, bytes]:
         return resp.status, resp.read()
 
 
+HEALTH_RETRIES = 2
+HEALTH_RETRY_DELAY = 1.0
+
+
+def _get_health_with_retry(url: str) -> tuple[int, bytes]:
+    """GET worker /health；連線層瞬斷最多重試 2 次（間隔 1 秒）。
+
+    只重試連線錯誤（URLError／連線重置／逾時）；HTTP 錯誤狀態
+    （HTTPError）係伺服器真回應，唔重試、直接拋出。
+    """
+    last_exc: Exception | None = None
+    for attempt in range(HEALTH_RETRIES + 1):
+        try:
+            return _get(url)
+        except urllib.error.HTTPError:
+            raise
+        except (urllib.error.URLError, ConnectionError, TimeoutError) as exc:
+            last_exc = exc
+            if attempt < HEALTH_RETRIES:
+                time.sleep(HEALTH_RETRY_DELAY)
+    assert last_exc is not None
+    raise last_exc
+
+
 def _parse_iso(value: str) -> datetime:
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
@@ -72,7 +97,7 @@ def check_pages() -> tuple[bool, str]:
 
 def check_worker_health() -> tuple[bool, str]:
     try:
-        status, body = _get(WORKER_HEALTH_URL)
+        status, body = _get_health_with_retry(WORKER_HEALTH_URL)
     except Exception as exc:
         return False, f"{WORKER_HEALTH_URL} | {now_hkt()} | FAIL — {exc}"
     if status != 200:

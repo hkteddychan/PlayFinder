@@ -87,3 +87,31 @@ LCSD API → CF Worker (*/2 cron) → commit main
 - Worker 每次發 Telegram 放場通知 → 同時寫入 notif-state（保留 60 批）
 - `notif.json` 只出最近 30 批、每批頭 8 個放場（輕量，CYD 一次過載入）
 - CYD UI：通知頁底部「記錄」tab → 批次列表 → 撳卡入批次詳情
+
+## 四隻 Bot 目錄邊界
+
+PlayFinder 由四隻 bot 分工維護，各守自己目錄，唔好跨界改人哋嘅嘢；
+跨目錄工作要 Teddy Sir 明確授權先可以做。
+
+| Bot | 專屬目錄／職責 |
+| --- | --- |
+| TeddyMuseBot | 後端與測試：`poller/`、`tests/`、`verification/`、`.github/workflows/` |
+| TeddyM1IdyBot | Web：`web/`、`worker/` |
+| TeddyM4HailyBot | Android：`android/` |
+| TeddyM3HelenBot | 形式驗證、運維與漂移審計：`docs/formal/`、`docs/`、`ops/`、`fetch_data.py` |
+
+- 開 PR 前照上面「品質守門員」跑 `python3 verification/check_guardrails.py && pytest -v`，完整輸出貼入 PR Description。
+- Commit／PR 標籤用自己隻 bot 嘅名（例如 `Label: TeddyM3HelenBot`），方便追蹤邊隻 bot 做。
+
+## /tmp 淺層 Clone 規則
+
+- 工作 clone 一律放 `/tmp`，用淺層 clone：`git clone --depth=1 https://github.com/hkteddychan/PlayFinder.git /tmp/<工作目錄>`。
+- `/tmp/pf-venv` 係共用 Python venv，**保留唔好刪、唔好重建**；要跑 pytest／Playwright 就用佢入面嘅 python。
+- `main` 每約 2 分鐘有 mirror 數據 commit，publish／開 PR 前先 fetch 最新 `main` 再 rebase。
+- 完成、PR 開好之後清走自己嘅 `/tmp` 工作 clone，唔好留低殘骸；截圖等驗收產物只放 `/tmp`，切勿 commit 入倉庫。
+
+## 群組 @Bot 名前綴放行規則
+
+- 群組入面，bot 只回應**直接 @ 自己個名**嘅訊息（例如 `@TeddyM3HelenBot …`）。
+- 訊息 @ 咗其他 bot 就唔好插嘴、唔好轉述，就算嗰句係回覆自己嘅訊息都一樣。
+- 派工訊息寫明邊隻 bot 負責邊部分；唔係派畀自己嗰部分唔好搶做，有疑問先問 Teddy Sir。
