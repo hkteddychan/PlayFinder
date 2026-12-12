@@ -2,7 +2,6 @@ package com.playfinder.app.ui
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.playfinder.app.data.ActivityRepository
 import com.playfinder.app.data.local.entity.ActivityEntity
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -17,6 +16,10 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import com.playfinder.app.core.AppDispatchers
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import javax.inject.Inject
@@ -33,6 +36,12 @@ enum class ActivityRange(val label: String, val days: Int?) {
 class ActivitiesViewModel @Inject constructor(
     private val repo: ActivityRepository
 ) : ViewModel() {
+
+    private val scope = CoroutineScope(SupervisorJob() + AppDispatchers.main)
+
+    override fun onCleared() {
+        scope.cancel()
+    }
 
     private val _loading = MutableStateFlow(false)
     private val _error = MutableStateFlow<String?>(null)
@@ -51,19 +60,19 @@ class ActivitiesViewModel @Inject constructor(
     val lastSync: StateFlow<Long?> = _lastSync.asStateFlow()
 
     private val allRows: StateFlow<List<ActivityEntity>> = repo.observeAll()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        .stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val districts: StateFlow<List<String>> = allRows
         .map { rows -> rows.map { it.district }.filter { it.isNotBlank() }.distinct().sorted() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        .stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val types: StateFlow<List<String>> = allRows
         .map { rows -> rows.map { it.type }.filter { it.isNotBlank() }.distinct().sorted() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        .stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val debouncedSearch: StateFlow<String> = _search
         .debounce(SEARCH_DEBOUNCE_MS)
-        .stateIn(viewModelScope, SharingStarted.Eagerly, "")
+        .stateIn(scope, SharingStarted.Eagerly, "")
 
     /** Room query re-runs whenever a filter changes; search is applied in memory. */
     val visible: StateFlow<List<ActivityEntity>> = combine(_district, _type, _range) { d, t, r ->
@@ -76,7 +85,7 @@ class ActivitiesViewModel @Inject constructor(
     }.combine(debouncedSearch) { rows, q ->
         if (q.isBlank()) rows
         else rows.filter { it.name.contains(q, true) || it.venue.contains(q, true) }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    }.stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     init {
         refresh()
@@ -107,7 +116,7 @@ class ActivitiesViewModel @Inject constructor(
 
     fun refresh() {
         if (_loading.value) return
-        viewModelScope.launch {
+        scope.launch {
             _loading.value = true
             _error.value = null
             runCatching { repo.refresh() }

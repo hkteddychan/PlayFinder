@@ -2,6 +2,8 @@ package com.playfinder.app.ui
 
 import com.playfinder.app.core.SlotFilter
 import com.playfinder.app.data.PlayFinderRepository
+import com.playfinder.app.core.AppDispatchers
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -18,7 +20,7 @@ class HomeViewModelTest {
 
     @Before
     fun setUp() {
-        TestMain.install()
+        AppDispatchers.main = Dispatchers.Unconfined
     }
 
     private fun viewModel(api: FakeLcsdApi, dao: FakeSlotDao = FakeSlotDao()): HomeViewModel {
