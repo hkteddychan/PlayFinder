@@ -9,11 +9,17 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import java.io.IOException
 import java.time.LocalDate
 
 class ActivitiesViewModelTest {
+
+    @Before
+    fun setUp() {
+        TestMain.install()
+    }
 
     private val today: LocalDate = LocalDate.now()
 

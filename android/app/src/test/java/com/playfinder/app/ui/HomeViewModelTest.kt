@@ -10,10 +10,16 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import java.io.IOException
 
 class HomeViewModelTest {
+
+    @Before
+    fun setUp() {
+        TestMain.install()
+    }
 
     private fun viewModel(api: FakeLcsdApi, dao: FakeSlotDao = FakeSlotDao()): HomeViewModel {
         val repo = PlayFinderRepository(api, dao, FakeReleaseEventDao(), FakeBaselineStore())
