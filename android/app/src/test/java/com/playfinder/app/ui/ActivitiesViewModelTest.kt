@@ -1,6 +1,8 @@
 package com.playfinder.app.ui
 
 import com.playfinder.app.data.ActivityRepository
+import com.playfinder.app.core.AppDispatchers
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -18,7 +20,7 @@ class ActivitiesViewModelTest {
 
     @Before
     fun setUp() {
-        TestMain.install()
+        AppDispatchers.main = Dispatchers.Unconfined
     }
 
     private val today: LocalDate = LocalDate.now()

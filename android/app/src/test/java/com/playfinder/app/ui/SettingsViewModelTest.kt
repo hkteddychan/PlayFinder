@@ -1,5 +1,7 @@
 package com.playfinder.app.ui
 
+import com.playfinder.app.core.AppDispatchers
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -14,7 +16,7 @@ class SettingsViewModelTest {
 
     @Before
     fun setUp() {
-        TestMain.install()
+        AppDispatchers.main = Dispatchers.Unconfined
     }
 
     @Test

@@ -2,7 +2,6 @@ package com.playfinder.app.ui
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.playfinder.app.core.FilterEngine
 import com.playfinder.app.core.SlotFilter
 import com.playfinder.app.core.SortMode
@@ -20,6 +19,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import com.playfinder.app.core.AppDispatchers
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -30,6 +33,12 @@ private data class SortSpec(val mode: SortMode, val lat: Double?, val lon: Doubl
 class HomeViewModel @Inject constructor(
     private val repo: PlayFinderRepository
 ) : ViewModel() {
+
+    private val scope = CoroutineScope(SupervisorJob() + AppDispatchers.main)
+
+    override fun onCleared() {
+        scope.cancel()
+    }
 
     private val _all = MutableStateFlow<List<SlotEntity>>(emptyList())
     private val _loading = MutableStateFlow(false)
@@ -62,7 +71,7 @@ class HomeViewModel @Inject constructor(
      */
     private val debouncedSearch: StateFlow<String> = _searchInput
         .debounce(SEARCH_DEBOUNCE_MS)
-        .stateIn(viewModelScope, SharingStarted.Eagerly, "")
+        .stateIn(scope, SharingStarted.Eagerly, "")
 
     val districts: StateFlow<List<String>> = _all
         .map { rows ->
@@ -71,12 +80,12 @@ class HomeViewModel @Inject constructor(
                 .distinct()
                 .sorted()
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        .stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Dates that actually exist in the cache — the feed only publishes ~8 days. */
     val availableDates: StateFlow<List<String>> = _all
         .map { rows -> rows.map { it.date }.filter { it.isNotBlank() }.distinct().sorted() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        .stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /**
      * Derived state, so Room writes and filter/sort changes both recompose the
@@ -95,11 +104,11 @@ class HomeViewModel @Inject constructor(
             FilterEngine.apply(rows, SlotFilter(search = query))
         }
         FilterEngine.sort(searched, spec.mode, spec.lat, spec.lon)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    }.stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val heatmap: StateFlow<IntArray> = visible
         .map { FilterEngine.heatmap(it) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), IntArray(24))
+        .stateIn(scope, SharingStarted.WhileSubscribed(5_000), IntArray(24))
 
     init {
         observe(_sport.value)
@@ -151,14 +160,14 @@ class HomeViewModel @Inject constructor(
 
     private fun observe(sport: String) {
         observeJob?.cancel()
-        observeJob = viewModelScope.launch {
+        observeJob = scope.launch {
             repo.observeSlots(sport).collectLatest { _all.value = it }
         }
     }
 
     fun refresh() {
         if (_loading.value) return
-        viewModelScope.launch {
+        scope.launch {
             _loading.value = true
             _error.value = null
             runCatching { repo.refreshSport(_sport.value) }
