@@ -1,24 +1,14 @@
-name: Publish debug APK
+name: Publish signed release APK
 
-# Publishes the Play Finder debug APK as a GitHub Release asset so it is
-# downloadable WITHOUT a GitHub login via the stable URL:
-#   https://github.com/hkteddychan/PlayFinder/releases/latest/download/app-debug.apk
-# [#10] Keeps a single stable tag (app-debug) and overwrites its asset on
-# every publish, so the link above always serves the newest debug build.
+# Formal release: pushing a version tag (v*) builds the signed release APK
+# with the repo signing secrets (KEYSTORE_B64 / KEYSTORE_PASS / KEY_ALIAS /
+# KEY_PASS) and publishes it as a GitHub Release for that tag.
+# Debug APK publishing on main pushes lives in android-apk.yml.
 
 on:
   push:
-    branches: [main]
-    paths:
-      - 'android/app/**'
-      - 'android/build.gradle.kts'
-      - 'android/settings.gradle.kts'
-      - 'android/gradle.properties'
-      - 'android/gradle/**'
-      - 'android/gradlew'
-      - 'android/gradlew.bat'
-      - '.github/workflows/android-apk.yml'
-      - '.github/workflows/android-apk-release.yml'
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 permissions:
@@ -29,7 +19,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -52,20 +43,30 @@ jobs:
         working-directory: android
         run: ./gradlew --no-daemon testDebugUnitTest
 
-      - name: Debug APK
+      - name: Signed release APK
         working-directory: android
-        run: ./gradlew --no-daemon assembleDebug
+        env:
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+        run: |
+          echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > release-signing.jks
+          printf 'storeFile=release-signing.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KEYSTORE_PASS" "$KEY_ALIAS" "$KEY_PASS" > keystore.properties
+          ./gradlew --no-daemon assembleRelease
 
-      - name: Publish to stable Release tag (app-debug)
+      - name: Remove signing material
+        if: always()
+        working-directory: android
+        run: rm -f keystore.properties release-signing.jks
+
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: app-debug
-          name: Play Finder debug APK
+          name: PlayFinder ${{ github.ref_name }}
           body: |
-            Play Finder Android debug APK — 自動更新。
+            PlayFinder ${{ github.ref_name }} — 公共康體場地與活動即時查詢及提醒應用
 
-            - 下載：下方 `app-debug.apk`
-            - 穩定連結：`releases/latest/download/app-debug.apk`
-            - debug 簽名，僅供側載測試；安裝時允許「未知來源」
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+            - 下載：下方 `app-release.apk`（正式簽名版）
+            - 安裝時允許「未知來源」
+          files: android/app/build/outputs/apk/release/app-release.apk
           make_latest: true
