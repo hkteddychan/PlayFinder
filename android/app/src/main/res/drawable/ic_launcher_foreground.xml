@@ -4,20 +4,15 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- shuttlecock head -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,34 m-9,0 a9,9 0,1 0,18 0 a9,9 0,1 0,-18 0" />
-    <!-- feathers -->
+        android:fillColor="#00E676"
+        android:pathData="M32,76V34h22c9.4,0 15.6,5.7 15.6,13.8S63.4,61.6 54,61.6H42V76H32zm10,-23.2h11c3.6,0 5.9,-2.1 5.9,-5.1s-2.3,-5.1-5.9,-5.1H42v10.2z" />
     <path
         android:strokeColor="#FFFFFF"
-        android:strokeWidth="4"
+        android:strokeWidth="5.5"
         android:strokeLineCap="round"
-        android:pathData="M47,42 L37,72 M54,43 L54,74 M61,42 L71,72" />
-    <!-- skirt -->
+        android:pathData="M62,64 L76,78" />
     <path
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="3"
-        android:strokeLineCap="round"
-        android:pathData="M35,72 Q54,84 73,72" />
+        android:fillColor="#F59E0B"
+        android:pathData="M72,40 m-4,0 a4,4 0,1 0,8 0 a4,4 0,1 0,-8 0" />
 </vector>
