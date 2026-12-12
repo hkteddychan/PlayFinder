@@ -197,7 +197,10 @@ def test_meta_fields_and_hk_consistency(meta):
     generated = datetime.fromisoformat(meta["generated_utc"].replace("Z", "+00:00"))
     assert generated.tzinfo is not None
     assert meta["generated_hk"] == generated.astimezone(HKT).strftime("%Y-%m-%d %H:%M")
-    assert meta["datasets"] == SPORTS + ["activity-prog"]
+    # mirror 重新產生 meta.json 時 datasets 未必包 activity-prog：
+    # 必須齊五個 SPORTS，額外 dataset 只准係已知嘅 activity-prog。
+    assert set(SPORTS) <= set(meta["datasets"]) <= set(SPORTS) | {"activity-prog"}
+    assert len(meta["datasets"]) == len(set(meta["datasets"]))
     assert isinstance(meta["total_records"], int) and meta["total_records"] > 0
 
 
