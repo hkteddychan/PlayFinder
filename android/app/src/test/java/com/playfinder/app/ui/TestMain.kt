@@ -2,14 +2,14 @@ package com.playfinder.app.ui
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainCoroutineDispatcher
-import sun.misc.Unsafe
 import kotlin.coroutines.CoroutineContext
 
 /**
  * Installs an Unconfined Dispatchers.Main for JVM unit tests without
  * kotlinx-coroutines-test. The Android Main dispatcher factory ties on
  * load priority and its loader cache is a final field, so the cached
- * dispatcher is swapped through Unsafe.
+ * dispatcher is swapped through Unsafe (reached reflectively because
+ * the Android bootclasspath hides sun.misc at compile time).
  */
 object TestMain {
     private val dispatcher = object : MainCoroutineDispatcher() {
@@ -25,10 +25,16 @@ object TestMain {
             isAccessible = true
         }.get(null)
         val field = loaderClass.getDeclaredField("dispatcher")
-        val unsafeField = Unsafe::class.java.getDeclaredField("theUnsafe").apply {
+
+        val unsafeClass = Class.forName("sun.misc.Unsafe")
+        val unsafe = unsafeClass.getDeclaredField("theUnsafe").apply {
             isAccessible = true
-        }
-        val unsafe = unsafeField.get(null) as Unsafe
-        unsafe.putObject(instance, unsafe.objectFieldOffset(field), dispatcher)
+        }.get(null)
+        val offset = unsafeClass
+            .getMethod("objectFieldOffset", java.lang.reflect.Field::class.java)
+            .invoke(unsafe, field) as Long
+        unsafeClass
+            .getMethod("putObject", Any::class.java, Long::class.javaPrimitiveType, Any::class.java)
+            .invoke(unsafe, instance, offset, dispatcher)
     }
 }
